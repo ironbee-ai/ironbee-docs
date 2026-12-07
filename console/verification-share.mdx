@@ -118,7 +118,7 @@ Before a public page leaves IronBee, its text is masked. Your team still sees ev
 - **A secret in a known format**, anywhere in a text: a `Bearer` or `Basic` credential, a password in a URL, a JWT, a private key, and the keys of about 110 services, such as GitHub, GitLab, Slack, Stripe, OpenAI, Anthropic, Google and AWS.
 - **The same value elsewhere.** A value masked for its name, when it's at least 12 characters long with a letter and a digit, is masked wherever else it appears in the same part of the page. The page has two parts: the run and its verdict (the summary, the findings, and a scenario's steps, inputs and values), and the evidence (the actions, the network, the traces and the logs).
 
-The words `true` and `false`, and a count under a name such as `max_tokens` (not `auth_tokens`), can't be a credential, so they usually stay visible in headers, attributes and JSON bodies, even under a name that says it's a secret. They're masked in a cookie, and wherever IronBee can't be sure, such as in a body that was cut short or a log line.
+The words `true` and `false`, and a count under a name such as `max_tokens` (not `auth_tokens`), can't be a credential, so they usually stay visible in headers, attributes and JSON bodies, even under a name that says it's a secret. They're masked in a cookie, and in a text IronBee can't read as a whole, such as a body that was cut short or a log line, when the same name also holds something that has to be masked.
 
 The values of your project's [secrets](/console/secrets#masking) are masked as the run records them, and the agent is asked to name a credential in what it reports and never write its value.
 
