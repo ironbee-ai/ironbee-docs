@@ -114,11 +114,11 @@ With no such pull request, or after a newer push moved the pull request's head d
 | Cancelled | Cancelled | Verification canceled |
 | Your team is out of credits | Neutral | IronBee did not run this verification · out of credits this month |
 
-The check's summary holds the verdict's summary, then **Findings**, one line each with the severity, the place and the title, and closes with the credits the run used: "Used N IronBee credits." or "No IronBee credits were used."
+The check's summary holds the verdict's summary, then **Findings**, one line each with the severity, the place and the title, and closes with the credits the run used: "Used N IronBee credits." or "No IronBee credits were used." The check's **Details** link opens the run's [verification detail](/console/verification-detail) page in the console, or its public page on a project that [shares its verifications](/console/verification-share).
 
 When your team's credits for the month are used up, a deployment gets no run. Its check closes neutral with the title above and the summary "This team's IronBee credits for this month are used up. Verifications start again when the credits reset or the team's allowance is raised." See [Credit usage](/console/usage) and [Pricing](/console/pricing).
 
-When IronBee doesn't start a run for a deployment for another reason, the check reads **IronBee did not verify this deployment** and gives the reason. The check's **Details** link opens the run's [verification detail](/console/verification-detail) page in the console, or its public page on a project that [shares its verifications](/console/verification-share).
+When IronBee doesn't start a run for a deployment for another reason, the check reads **IronBee did not verify this deployment** and gives the reason.
 
 **Inline comments.** For a real verdict, IronBee posts one GitHub review with an inline comment on each finding whose line is in the pull request's diff. The review is a comment: it never approves a pull request or requests changes. Each comment holds:
 1. An **Open in IronBee** button, which opens the finding on the run's verification page, or on its public page on a project that shares its verifications.
