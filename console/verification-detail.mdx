@@ -6,6 +6,8 @@ keywords: ["recording", "screenshots", "network requests", "traces", "logs"]
 
 Every verification run has a **Verification Details** page. Open it by clicking a row in a project's [Verifications](/console/verifications) list, by following the link in a GitHub check, a GitLab pipeline status, a Bitbucket build status, a Vercel check, a Netlify deploy card or the GitHub Action's report, or with the **Open in IronBee** button on the run's comment on a pull request or merge request. The same button on an inline comment opens the page on that comment's [finding](#findings).
 
+When the project [shares its verifications](/console/verification-share), the links on the pull request or merge request and the CI report's link open the run's public page instead, which anyone can read with no account. Its **Open in console** opens this page.
+
 The page brings together everything the run did:
 - what it saw, in the recording and screenshots
 - what it did, in the actions
@@ -155,6 +157,8 @@ All three follow the playback: they show what happened up to the selected step o
 ## Share a view
 
 The page's URL keeps the selected tab, panel, step and screenshot, and the [finding](#findings) open in the dialog. Copy it to point a teammate at the exact moment you are looking at.
+
+When the project [shares its verifications](/console/verification-share) and the run is one of those it shares, the header has **Copy public link**. It copies the address of the run's public page, which anyone can open with no account. The public page's URL keeps the open finding and the selected tab in the same way.
 
 ---
 

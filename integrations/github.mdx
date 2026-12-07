@@ -114,14 +114,14 @@ With no such pull request, or after a newer push moved the pull request's head d
 | Cancelled | Cancelled | Verification canceled |
 | Your team is out of credits | Neutral | IronBee did not run this verification · out of credits this month |
 
-The check's summary holds the verdict's summary, then **Findings**, one line each with the severity, the place and the title, and closes with the credits the run used: "Used N IronBee credits." or "No IronBee credits were used."
+The check's summary holds the verdict's summary, then **Findings**, one line each with the severity, the place and the title, and closes with the credits the run used: "Used N IronBee credits." or "No IronBee credits were used." The check's **Details** link opens the run's [verification detail](/console/verification-detail) page in the console, or its public page on a project that [shares its verifications](/console/verification-share).
 
 When your team's credits for the month are used up, a deployment gets no run. Its check closes neutral with the title above and the summary "This team's IronBee credits for this month are used up. Verifications start again when the credits reset or the team's allowance is raised." See [Credit usage](/console/usage) and [Pricing](/console/pricing).
 
-When IronBee doesn't start a run for a deployment for another reason, the check reads **IronBee did not verify this deployment** and gives the reason. The check's **Details** link opens the run's [verification detail](/console/verification-detail) page in the console.
+When IronBee doesn't start a run for a deployment for another reason, the check reads **IronBee did not verify this deployment** and gives the reason.
 
 **Inline comments.** For a real verdict, IronBee posts one GitHub review with an inline comment on each finding whose line is in the pull request's diff. The review is a comment: it never approves a pull request or requests changes. Each comment holds:
-1. An **Open in IronBee** button, which opens the finding on the run's verification page.
+1. An **Open in IronBee** button, which opens the finding on the run's verification page, or on its public page on a project that shares its verifications.
 2. The severity and the kind, with the same marks as [code review](/code-review/on-github#the-review-body): correctness, security, or editorial for the wording the app shows.
 3. The finding, in bold, then **Happens when:** and **Then:**, and **Seen:** and **Impact:**.
 4. The fix: a suggestion you can apply with **Commit suggestion** when it replaces lines around the finding, otherwise a code block under **Fix**, or a **Fix:** note in words.
@@ -130,14 +130,16 @@ When IronBee doesn't start a run for a deployment for another reason, the check 
 A finding outside the diff gets no inline comment; it's listed in the comment's table. A later run of the same type deletes the earlier run's inline comments and posts its own.
 
 **The comment.** IronBee also posts one comment per verification type, and edits it in place on every re-run. The comment contains:
-- an **Open in IronBee** button and the **IronBee Verification** heading
+- an **Open in IronBee** button, which opens the run's page in the console, or its public page on a project that shares its verifications, and the **IronBee Verification** heading
 - the verdict, such as **✅ Verification passed** on the commit, **❌ Verification failed** or **⚪ Verification not applicable**
 - on a fail, the findings count by severity, and a table of the findings, each linked to its inline comment
 - folded **Summary**, **Checks** and **Important files changed**
-- a link to **View the full verification**
+- a link to **View the full verification**, to the same page
 - the credits the run used
 
 A Web and an API project on the same commit each get their own check, review and comment. A cancelled run and one that couldn't complete get the check only. When a newer run of the same type on the same commit has already posted, a Vercel or Netlify run only completes its check, and other runs post nothing. A run bound to a pull request that was cancelled or ended without a verdict gets no check at all.
+
+**On a project that shares its verifications.** When the project [shares its verifications](/console/verification-share) and the run is one it shares, the check's **Details** link, the **Open in IronBee** buttons and **View the full verification** open the run's public page, which anyone can read with no account. A link is chosen when IronBee writes it. Turning sharing on reaches an open pull request at its next run, when the comment is written again. Once sharing is off, a link already posted opens a page that says no verification is shared there, with **Open in console** for your team.
 
 The App has to have the repository among its repositories. IronBee posts nothing for a run in a repository the App doesn't cover, such as one left out of an installation on **Only select repositories**; a GitHub Action run there reports through the action's own comment. `@ironbee-ai retract` doesn't remove what a verification run posted.
 

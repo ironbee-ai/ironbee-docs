@@ -142,7 +142,7 @@ When the repository's workspace is [connected to IronBee](/integrations/bitbucke
 Bitbucket has no step summary. In every mode, the pipe prints the report in the step log under **IronBee Verification Report**, and saves it as `report.md` in the step's [artifacts](/bitbucket-pipe/advanced/evidence). The report is plain Markdown, because Bitbucket shows HTML as text.
 
 A run on IronBee reports:
-- the verdict and a link to the run in the IronBee Console
+- the verdict and **View the verification**, a link to the run's public page when the project [shares its verifications](/console/verification-share), otherwise to the run in the IronBee Console
 - the summary, and the **Checks**, **Issues** and **Suggested fixes** from the verdict
 - after a fix, a link to the verification before the fix
 - a **No verification ran** or **No verdict** banner, with the reason, when the run couldn't produce a verdict

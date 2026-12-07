@@ -131,7 +131,7 @@ Every `true`/`false` input also accepts `1`/`0`, `yes`/`no` and `on`/`off`. Any 
 | `verdict` | `pass`, `fail`, `not_applicable` or `unknown` |
 | `mode` | Where the verification ran: `platform` or `local` |
 | `job_id` | The verification run's id. Platform mode only; after a fix, the re-verification's id |
-| `job_url` | Link to the run in the IronBee Console. Platform mode only, once the run has started |
+| `job_url` | Link to the run: its public page when the project [shares its verifications](/console/verification-share), otherwise the run in the IronBee Console. Platform mode only, once the run has started |
 | `artifacts_url` | Download URL for the evidence artifact. Local mode only; evidence from a run on IronBee is in the console. Empty on GitHub Enterprise Server too, where the artifact version gives no address |
 | `platform_publishes` | `true` when IronBee publishes the run on the repository itself: the check on the commit, and on a pull request its review and comment. The action then posts no report comment. `false` otherwise, and always in local mode |
 

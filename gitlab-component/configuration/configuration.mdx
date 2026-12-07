@@ -174,7 +174,7 @@ The job writes its outputs as a dotenv report. A later job that `needs: [ironbee
 | `IRONBEE_VERDICT` | `pass`, `fail`, `not_applicable` or `unknown` |
 | `IRONBEE_MODE` | Where the verification ran: `platform` or `local` |
 | `IRONBEE_JOB_ID` | The verification run's id. Platform mode only; after a fix, the re-verification's id |
-| `IRONBEE_JOB_URL` | Link to the run in the IronBee Console. Platform mode only, once the run has started |
+| `IRONBEE_JOB_URL` | Link to the run: its public page when the project [shares its verifications](/console/verification-share), otherwise the run in the IronBee Console. Platform mode only, once the run has started |
 | `IRONBEE_ARTIFACTS_URL` | Where to browse the job's evidence artifacts. Local mode only; evidence from a run on IronBee is in the console |
 | `IRONBEE_PLATFORM_PUBLISHES` | `true` when IronBee publishes the run on the repository itself: the status on the commit, and on a merge request its comments and summary note. The component then posts no report note. `false` otherwise, and always in local mode |
 
