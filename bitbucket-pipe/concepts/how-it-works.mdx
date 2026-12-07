@@ -54,7 +54,7 @@ flowchart TD
     Fix commits end in `[skip ci]`, so a fix doesn't start a pipeline that verifies it again.
   </Step>
   <Step title="Report">
-    The report is posted as a pull request comment, updated in place on later runs. It links to the run in the IronBee Console. When IronBee publishes the run on the pull request itself, the pipe posts no comment. Bitbucket has no step summary, so the report is also printed in the step log under **IronBee Verification Report** and saved as `report.md` in the step's artifacts.
+    The report is posted as a pull request comment, updated in place on later runs. It links to the run's public page when the project [shares its verifications](/console/verification-share), and to the run in the IronBee Console otherwise. When IronBee publishes the run on the pull request itself, the pipe posts no comment. Bitbucket has no step summary, so the report is also printed in the step log under **IronBee Verification Report** and saved as `report.md` in the step's artifacts.
   </Step>
   <Step title="Pass or fail">
     The last step fails the pipe, and with it the step, when the verification fails or ends without a verdict.
@@ -81,7 +81,7 @@ To verify the application without the repository, for example a private reposito
 
 ## Where results appear
 
-- **On the pull request:** the pipe's report comment, with a link to the run in the console. When the repository's [Bitbucket workspace is connected](/integrations/bitbucket), IronBee publishes a run on IronBee itself instead: a build status on the verified commit and, on a pull request, inline comments and a summary comment. The pipe then leaves its comment out.
+- **On the pull request:** the pipe's report comment, with a link to the run. When the repository's [Bitbucket workspace is connected](/integrations/bitbucket), IronBee publishes a run on IronBee itself instead: a build status on the verified commit and, on a pull request, inline comments and a summary comment. The pipe then leaves its comment out.
 - **In the pipeline:** the report in the step log, the step's pass or fail result, and the step's artifacts. The `IRONBEE_VERDICT`, `IRONBEE_MODE`, `IRONBEE_JOB_ID`, `IRONBEE_JOB_URL`, `IRONBEE_ARTIFACTS_URL` and `IRONBEE_PLATFORM_PUBLISHES` [outputs](/bitbucket-pipe/configuration/configuration#outputs) are available to the step's `after-script` on every run, and to its later script lines when the pipe passes.
 - **In the IronBee Console:** runs on IronBee appear on the project's **Verifications** tab with the trigger **Bitbucket Pipelines**. The project is the Bitbucket project unless you set `IRONBEE_PROJECT`. See [Verifications](/console/verifications).
 

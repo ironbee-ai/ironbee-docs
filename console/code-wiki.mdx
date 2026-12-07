@@ -99,62 +99,56 @@ After a refresh, the next one has to wait a while. Until then, IronBee says **Re
 
 ## Share the wiki with a public link
 
-An owner or an admin can make a repository's wiki readable through a public link. Anyone with the link reads the wiki in their browser. They need no IronBee account.
+An owner or an admin can make a public repository's wiki readable by anyone. A visitor reads it in their browser and needs no IronBee account.
+
+Only a public repository's wiki can be shared: one on github.com, gitlab.com or bitbucket.org that everyone can see. The wiki of a private repository can't be shared, and neither can the wiki of a repository on a [GitHub Enterprise](/integrations/github-enterprise) host or a [GitLab Self-Managed or Dedicated](/integrations/gitlab-self-managed) instance registered to your account.
 
 The link shows every page of the wiki: how the repository is laid out, its file paths, its commands and the titles of merged pull requests. It gives no access to the repository itself.
 
-### Create the link
+### Turn sharing on
 
 1. Click **Share**, next to **Refresh**.
-2. In **Share this wiki**, choose when the link expires and whether file references link to the repository's host. See [Change the link](#change-the-link).
-3. Click **Create public link**.
-4. Click **Copy link** to copy the address, or **Open** to open it in a new tab.
+2. **Share this wiki** says what the link shows. Click **Create public link**.
+3. Click **Copy link** to copy the address, or **Open** to open it in a new tab.
 
-<img className="ib-shot ib-shot-light" src="/images/console/code-wiki/wiki-share-create-light.png" alt="The Share this wiki dialog before a link exists, with what the link shows, the Link expires menu, the Link file references to GitHub switch and the Create public link button" />
-<img className="ib-shot ib-shot-dark" src="/images/console/code-wiki/wiki-share-create-dark.png" alt="The Share this wiki dialog before a link exists, with what the link shows, the Link expires menu, the Link file references to GitHub switch and the Create public link button" />
+<img className="ib-shot ib-shot-light" src="/images/console/code-wiki/wiki-share-create-light.png" alt="The Share this wiki dialog before sharing is on, with what the link shows and the Create public link button" />
+<img className="ib-shot ib-shot-dark" src="/images/console/code-wiki/wiki-share-create-dark.png" alt="The Share this wiki dialog before sharing is on, with what the link shows and the Create public link button" />
 
-While the link is open, the button reads **Public link**. Members and billing admins see **Public link on** in its place: they can see that the wiki is public, but not the link's address.
+The address is `console.ironbee.ai/share/code-wiki/` followed by the [project id](/console/project-settings#general). It doesn't expire and stays the same: turning sharing off and on again gives the same address, and so does renaming the repository.
 
-### Change the link
+While the wiki is shared, the button reads **Public link**. Members and billing admins see **Public link on** in its place.
 
-Click **Public link** to open the dialog again. It shows the link, when it was created, and:
+### Turn sharing off
 
-<img className="ib-shot ib-shot-light" src="/images/console/code-wiki/wiki-share-manage-light.png" alt="The Share this wiki dialog of an open link, with the Public link address, Copy link, the Link expires menu, the Link file references to GitHub switch, Reset link and Turn off sharing" />
-<img className="ib-shot ib-shot-dark" src="/images/console/code-wiki/wiki-share-manage-dark.png" alt="The Share this wiki dialog of an open link, with the Public link address, Copy link, the Link expires menu, the Link file references to GitHub switch, Reset link and Turn off sharing" />
+Click **Public link** to open the dialog again. It shows the address with **Copy link** and **Open**, the day sharing was turned on, and **Turn off sharing**.
 
-| Setting | What it does |
-|---------|--------------|
-| **Link expires** | **Never**, or in 7, 30 or 90 days. An expired link opens nothing. The dialog then says **This link has expired**: pick a new expiry to open it again at the same address |
-| **Link file references to GitHub**, or to GitLab or Bitbucket | On: the sources in the wiki link to the files on the repository's host. A visitor without access to the repository lands on the host's not-found page. Off: the references are shown as text |
-| **Reset link** | Writes a new address. The current one stops working for everyone who has it |
-| **Turn off sharing** | The link stops working for everyone who has it. Sharing again later writes a new address |
+<img className="ib-shot ib-shot-light" src="/images/console/code-wiki/wiki-share-manage-light.png" alt="The Share this wiki dialog while sharing is on, with the Public link address, Copy link, Open, the date it was created and Turn off sharing" />
+<img className="ib-shot ib-shot-dark" src="/images/console/code-wiki/wiki-share-manage-dark.png" alt="The Share this wiki dialog while sharing is on, with the Public link address, Copy link, Open, the date it was created and Turn off sharing" />
 
-**Reset link** and **Turn off sharing** ask you to confirm first.
+**Turn off sharing** asks you to confirm first. The link then stops working for everyone who has it.
 
 ### What a visitor sees
 
-The link opens the wiki alone, with none of the console around it: the page list, the pages with their sources, when the wiki was written, and a switch between the light and dark theme. A visitor can't refresh the wiki or see anything else in your account.
+The link opens the wiki alone, with none of the console around it: the page list, the pages with their sources linked to the files on the repository's host, when the wiki was written, and a switch between the light and dark theme. A visitor can't refresh the wiki or see anything else in your account. Search engines are asked not to index the page.
 
 <img className="ib-shot ib-shot-light" src="/images/console/code-wiki/wiki-public-light.png" alt="A wiki opened through its public link: the repository's name and Code wiki in the top bar with the theme switch, the page list on the left and the Overview page" />
 <img className="ib-shot ib-shot-dark" src="/images/console/code-wiki/wiki-public-dark.png" alt="A wiki opened through its public link: the repository's name and Code wiki in the top bar with the theme switch, the page list on the left and the Overview page" />
 
 | The page says | What it means |
 |---------------|---------------|
-| **This link does not open a wiki** | The link expired or was turned off, or the address is incomplete. Ask whoever shared it for a new link |
+| **This link does not open a wiki** | Sharing was turned off, the repository is no longer public, or the address is incomplete |
 | **This wiki is being written** | The first pages aren't ready yet. The page shows them when they are |
 
 ### When the link stops working
 
-A link opens nothing while:
+A shared wiki opens nothing while:
 
-- it's past its expiry
+- the repository is private. When it's made private, the link stops working within 5 minutes on GitLab and Bitbucket. On GitHub it usually stops at once, and within the hour at the latest
 - the wiki is off for the repository, or for the whole account
 - the project is archived
 - the repository is no longer connected
 
-The link itself is kept. It opens the wiki again, at the same address, once that changes. Until then, **Share** is unavailable and says why, and the dialog of an open link says that the link opens nothing for now. You can still reset it or turn it off.
-
-When an owner or an admin leaves the account, or their role changes to member or billing admin, every public link in the account gets a new address. Copy the new address from the dialog and share it again.
+Sharing stays on, and the wiki opens again at the same address once that changes. Until then, the button reads **Share** again, and its dialog says **Sharing is on for this wiki, and nothing is shared now.** with the reason, and offers only **Turn off sharing**. While sharing is off, **Share** is unavailable for any of these reasons and says why.
 
 ---
 
@@ -181,7 +175,7 @@ When a run met a failure of your account's BYOM endpoint, a note under the band,
 |--------|:-----:|:-----:|:------:|:-------------:|
 | Read the wiki | Yes | Yes | Yes | Yes |
 | **Refresh** | Yes | Yes | Yes | No |
-| Create, change and turn off the [public link](#share-the-wiki-with-a-public-link) | Yes | Yes | No | No |
+| Turn the [public link](#share-the-wiki-with-a-public-link) on and off | Yes | Yes | No | No |
 | Change [Code wiki settings](/console/code-wiki-settings) | Yes | Yes | No | No |
 
 See [Roles and permissions](/console/roles).

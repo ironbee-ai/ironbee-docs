@@ -1,0 +1,164 @@
+---
+title: Share a repository's verifications
+sidebarTitle: Share verifications
+description: Open a public repository's verification runs to anyone, with no account, at the Limited or Full level, and see what masking hides and what it doesn't.
+keywords: ["public link", "public verification", "open source", "share evidence"]
+---
+
+An owner or an admin can open a public repository's verification runs to anyone. Each run then has a public page that a contributor or a reviewer reads in their browser, with no IronBee account: the verdict, the findings, the steps, the screenshots and the recording, and as much of the network as you choose. The links IronBee writes on the pull request or merge request, and the CI report's link, open that page in place of the console.
+
+Sharing is off until you turn it on. For the code wiki's public link, see [Share the wiki](/console/code-wiki#share-the-wiki-with-a-public-link).
+
+---
+
+## Which projects can share
+
+Only a project whose repository is public can share: a repository on github.com, gitlab.com or bitbucket.org that everyone can see, connected through the [GitHub App](/integrations/github), a [GitLab group](/integrations/gitlab) or a [Bitbucket workspace](/integrations/bitbucket).
+
+These can't share:
+
+- a private repository
+- a repository on a [GitHub Enterprise](/integrations/github-enterprise) host or a [GitLab Self-Managed or Dedicated](/integrations/gitlab-self-managed) instance registered to your account
+- a Vercel, Netlify or CLI project
+- an archived project
+
+---
+
+## Turn sharing on
+
+1. Open the project's **Settings** tab, then **General**.
+2. Find **Share this repository's verifications**. While sharing is off, the card says what becomes public.
+3. Turn on the switch. Sharing starts at **Limited**.
+4. Under **What a visitor sees**, pick **Limited** or **Full**. The change takes effect at once.
+
+{/* Screenshot to add: images/console/verifications/verification-share-off-{light,dark}.png, the card while sharing is off, with the warning and the switch. */}
+
+Before you turn it on, the card says:
+
+> Every verification of this repository in this project becomes public, past and future. Scheduled scenarios and runs started from the console become public from now on. Anyone can open them, with no account. Screenshots and recordings show what the application showed. Full adds the network's queries, headers and bodies, the traces' attributes, the logs and the agent's raw tool calls. Masking hides known secret names and formats, not every secret, and no personal data: names, emails and whatever else the application shows are published as they are. The agent's own summary can quote a value it saw.
+
+While sharing is on, the card shows the level and the form of the address, `console.ironbee.ai/share/verifications/<verification id>`. Every run has its own address, so the card has none to copy. Copy a run's address from its page instead. See [Get a run's public address](#get-a-runs-public-address).
+
+{/* Screenshot to add: images/console/verifications/verification-share-on-{light,dark}.png, the card while sharing is on and served, with Limited and Full and the Address line. */}
+
+When the project can't share, the switch is unavailable and the card says why, such as **The repository is private. Only a public repository's verifications can be shared.**
+
+Owners and admins turn sharing on and off. Members and billing admins see the card and **Only owners and admins can change this setting.**
+
+---
+
+## Which runs become public
+
+- **Every run that names the repository**, past and future, whatever started it: the GitHub Action, the GitLab component, the Bitbucket Pipe, `ironbee verify` and the API, a pull request's run or a push's.
+- **Runs started from the console and scheduled scenario runs**, but only those that start after you turn sharing on. Turning sharing off and on again starts that moment anew.
+
+These are never shared:
+
+- a run that names another repository, even when it reports to this project
+- a run from CI or the API that names no repository, such as one with `--no-repo` or `ironbee_bind_repository: 'false'`
+- a run from before the repository was renamed: it names the old name
+- a CLI verification cycle, which has no public page
+
+Nothing lists the shared runs. A visitor opens a run by its address.
+
+---
+
+## Get a run's public address
+
+A shared run's address is `console.ironbee.ai/share/verifications/` followed by the run's id. Get it from:
+
+- **Copy public link** in the header of the run's [Verification Details](/console/verification-detail#share-a-view) page. It shows only while the run is shared.
+- The links IronBee writes on the pull request or merge request, such as the check's **Details** link and **Open in IronBee**. See [What appears on the pull request](/integrations/github#what-appears-on-the-pull-request).
+- The CI report's **View the verification** link, and the `job_url` or `IRONBEE_JOB_URL` output.
+
+A link is chosen when IronBee writes it. Turning sharing on reaches an open pull request at its next run, when the comment is written again.
+
+---
+
+## What a visitor sees
+
+The public page shows the run alone, with none of the console around it. The top bar shows the run's name, **Public view · Limited** or **Public view · Full**, and **Open in console**, which opens the run's page in the console for your team. Under it, the page names the repository, with links to the commit and the pull request or merge request. Then come the same panels as the [Verification detail](/console/verification-detail) page.
+
+{/* Screenshot to add: images/console/verifications/verification-public-{light,dark}.png, a shared run's public page at Full, with the bar, the repository line, the steps, the stage and the result. */}
+
+| | Limited | Full adds |
+|---|---|---|
+| **The run** | Its name, status and timing, the repository, the commit and the pull request | Its description, its trigger and its attempts |
+| **The verdict** | The summary, the checks, the findings with their suggested fixes, and a scenario's steps and their results | A scenario's inputs and the values it captured |
+| **Steps** | Each call's tool, reason, status and timing, and a request's method, URL and status | Each call's whole input, output and error |
+| **Screenshots and the recording** | Yes | Yes |
+| **Network** | Each request's method, URL without its query, status, duration and size | Its query, headers, cookies and bodies |
+| **Traces** | Each span's name, service, timing and status | The spans' attributes and events, and the services' attributes |
+| **Logs** | How many there are | Every record |
+
+Where Limited shows less, the panel says once that the console and a Full share show more.
+
+Neither level shows your credits, your [BYOM](/console/byom) model, the run's ids, its tickets' criteria or its [callbacks](/console/verifications#callbacks). A run that ended without a verdict reads **Verification was canceled.** or **IronBee could not complete this verification.**, never its error. A finding shows no part of the pull request's diff: its suggested fix shows as code on its own.
+
+The page keeps a few more limits:
+
+- A long run's page holds the first part of its actions, requests, spans and logs, at most 1,000 of each, and says so. The recording and a scenario's steps are always there. The console has the rest.
+- A very long text, such as a large response body, is cut at 64 KB, and the page says so.
+- A link that the agent wrote, or that came from the application, shows as text. Only the links IronBee builds itself stay links: the repository, the commit, the pull request and its comments.
+- While a run is going, the page reads it again every 10 seconds. There's no live view. The recording arrives after the run ends.
+- Evidence follows your account's retention. Once it's gone, the page keeps the verdict, the summary and the findings, and says **This verification has no evidence to show.**
+- The addresses of screenshots and the recording work for an hour. The page asks for new ones by itself.
+- Search engines are asked not to index the page.
+
+---
+
+## What masking hides
+
+Before a public page leaves IronBee, its text is masked. Your team still sees everything in the console. A masked value reads `[masked]`.
+
+- **A value under a name that says it's a secret**, such as a password, a token, an API key, a session or an authorization, in a header, a body, an attribute or a scenario's input. Every cookie's value is masked too.
+- **A secret in a known format**, anywhere in a text: a `Bearer` or `Basic` credential, a password in a URL, a JWT, a private key, and the keys of about 110 services, such as GitHub, GitLab, Slack, Stripe, OpenAI, Anthropic, Google and AWS.
+- **The same value elsewhere.** A value masked for its name is masked wherever else it appears on the same page.
+
+The values of your project's [secrets](/console/secrets#masking) are masked as the run records them, and the agent is asked to name a credential in what it reports and never write its value.
+
+When masking a page takes too long, the rest of it reads `[withheld]` and the page says **Part of this verification took too long to mask and is withheld here. The console shows it.**
+
+### What masking doesn't catch
+
+- **Personal data.** Names, emails and whatever else the application shows are published as they are.
+- **A value the agent quoted.** The summary, a finding or a step's reason can repeat a value the agent saw.
+- **A secret with an ordinary name and no known format**, such as a random token in the path of a reset link.
+- **Screenshots and the recording.** They show what the application showed, and can't be masked.
+
+Share only an application whose pages and test accounts you're ready to publish, and keep **Limited** unless visitors need the headers and bodies.
+
+---
+
+## Turn sharing off
+
+Turn off the switch on the card, or click **Turn off sharing** while the card says the runs aren't shared now. Every public page of the project stops working at once. A link already posted then opens a page that says **No verification is shared at this address**, with **Open in console** for your team.
+
+You can always turn sharing off, on an archived project too.
+
+---
+
+## When sharing stops by itself
+
+Sharing stays on, and the public pages open nothing, while:
+
+- the repository is private. When it's made private, its pages stop working within 5 minutes on GitLab and Bitbucket. On GitHub they usually stop at once, and within the hour at the latest
+- the repository is no longer connected
+- the project is archived
+
+The card then says why, such as **Only people with access to the repository can see it now, so its verifications are not shared. Sharing comes back by itself when everyone can see it again.**, and offers only **Turn off sharing**. Sharing comes back by itself once that changes.
+
+When the repository is renamed, sharing follows it. Runs after the rename are shared, and runs from before it are not.
+
+---
+
+## What's next?
+
+<CardGroup cols={2}>
+  <Card title="Verification detail" icon="file-search" href="/console/verification-detail">
+    Read a run's recording, steps, network and result in the console.
+  </Card>
+  <Card title="Code wiki" icon="book-open" href="/console/code-wiki">
+    Share a public repository's wiki with a link.
+  </Card>
+</CardGroup>

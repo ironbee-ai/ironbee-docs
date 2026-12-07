@@ -51,7 +51,7 @@ flowchart TD
     - A fix whose re-verification fails is not pushed.
   </Step>
   <Step title="Report">
-    The report is written to the workflow run's summary and posted as a pull request comment, updated in place on later runs. It links to the run in the IronBee Console. When IronBee publishes a run on IronBee on the pull request itself, the action posts no comment. See [The report](/github-action/guides/running-in-ci#the-report).
+    The report is written to the workflow run's summary and posted as a pull request comment, updated in place on later runs. It links to the run's public page when the project [shares its verifications](/console/verification-share), and to the run in the IronBee Console otherwise. When IronBee publishes a run on IronBee on the pull request itself, the action posts no comment. See [The report](/github-action/guides/running-in-ci#the-report).
   </Step>
   <Step title="Pass or fail">
     The last step fails the job when the verification fails or ends without a verdict.
@@ -77,7 +77,7 @@ To verify the application without the repository, for example a private reposito
 
 ## Where results appear
 
-- **On the pull request:** the action's report comment, with a link to the run in the console. When the [IronBee GitHub App](/integrations/github) covers the repository, IronBee publishes a run on IronBee itself instead: the **IronBee Verification** check, an inline comment on each finding in the diff and a comment with the result. The action then leaves its own comment out.
+- **On the pull request:** the action's report comment, with a link to the run. When the [IronBee GitHub App](/integrations/github) covers the repository, IronBee publishes a run on IronBee itself instead: the **IronBee Verification** check, an inline comment on each finding in the diff and a comment with the result. The action then leaves its own comment out.
 - **In the workflow run:** the job summary and the job's pass or fail result. The `verdict`, `mode`, `job_id`, `job_url`, `artifacts_url` and `platform_publishes` [outputs](/github-action/configuration/configuration#outputs) are available to later steps.
 - **In the IronBee Console:** runs on IronBee appear on the project's **Verifications** tab with the trigger **GitHub Actions**. The project is the repository's GitHub project unless you set `ironbee_project`. See [Verifications](/console/verifications).
 

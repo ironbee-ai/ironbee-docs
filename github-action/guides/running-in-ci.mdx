@@ -178,7 +178,7 @@ The action writes the report to the workflow run's summary and posts it as a pul
 When the [IronBee GitHub App](/integrations/github) covers the repository, IronBee publishes a run on IronBee itself, on any event: the **IronBee Verification** check on the verified commit and, on a pull request, an inline comment on each finding in the diff, with a suggestion where one applies, and a comment with the result. The action then posts no report comment and doesn't update an earlier one; the report stays in the job summary, and the `platform_publishes` output is `true`. A run on your runner always reports through the action's comment. When a fix round re-verifies an app on the runner, the re-verification posts on the pull request too, and its comments replace the first run's. See [What appears on the pull request](/integrations/github#what-appears-on-the-pull-request).
 
 A run on IronBee reports:
-- the verdict and a link to the run in the IronBee Console
+- the verdict and **View the verification**, a link to the run's public page when the project [shares its verifications](/console/verification-share), otherwise to the run in the IronBee Console
 - the summary, and the **Checks**, **Issues** and **Suggested fixes** from the verdict
 - after a fix, a link to the verification before the fix
 - a **No verification ran** or **No verdict** banner, with the reason, when the run couldn't produce a verdict

@@ -15,7 +15,7 @@ The evidence of a run on IronBee is in the IronBee Console:
 - the actions the agent took
 - network requests, traces and logs
 
-Open it from the **View session in IronBee Console** link in the [report](/github-action/guides/running-in-ci#the-report), from the `job_url` output, or from the project's **Verifications** tab. See [Verification detail](/console/verification-detail).
+Open it from the **View the verification** link in the [report](/github-action/guides/running-in-ci#the-report), from the `job_url` output, or from the project's **Verifications** tab. When the project [shares its verifications](/console/verification-share), the link and the output open the run's public page, which anyone can read with no account. Otherwise they open the run in the console. See [Verification detail](/console/verification-detail).
 
 When the app ran on your runner, the action also uploads the `ironbee-application-log` artifact. It holds:
 - the app's output
@@ -60,6 +60,8 @@ The report's links point at `console.ironbee.ai`. To use a different host, set `
     ironbee_api_key: ${{ secrets.IRONBEE_API_KEY }}
     ironbee_console_url: 'console.example.com'
 ```
+
+The link to a run's public page comes from IronBee itself, so this setting doesn't change it.
 
 ---
 

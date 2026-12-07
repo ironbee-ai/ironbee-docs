@@ -25,7 +25,7 @@ The account page opens with [**Code wiki for this account**](#turn-the-code-wiki
 **Code wiki for this account** is one switch over every repository of the account. It's on until an owner or an admin turns it off. A flip applies at once, apart from **Save changes**.
 
 - **On:** IronBee writes a wiki for every repository whose own switch is on.
-- **Off:** no wiki is written, refreshed or shown, whatever each repository's switch says. **Refresh** is unavailable, and every [public link](/console/code-wiki#share-the-wiki-with-a-public-link) opens nothing. Each repository's settings page says **The code wiki is off for this account, so this repository's wiki is not written or served whatever its switch below says.**, with **Turn it on in the account's settings**.
+- **Off:** no wiki is written, refreshed or shown, whatever each repository's switch says. **Refresh** is unavailable, and no wiki is public through its [public link](/console/code-wiki#share-the-wiki-with-a-public-link). Each repository's settings page says **The code wiki is off for this account, so this repository's wiki is not written or served whatever its switch below says.**, with **Turn it on in the account's settings**.
 
 Turning it off never changes a repository's own switch, stops a run that's already going, or deletes a page: a run that was queued fails when it would start. Turning it on again queues nothing by itself, and the pages show again as they were. A repository with no wiki yet gets its first build, usually within a few minutes. One whose first build was waiting when the switch went off shows **No wiki yet: the first run failed**, and gets its next try a day after that build was queued, or now with **Refresh**. A push made while the switch was off isn't read later: every other wiki catches up at its next push to the default branch or a **Refresh**.
 
@@ -64,7 +64,7 @@ The **Status** column reads:
 | **Not written yet** | "the first build starts within a few minutes" |
 | **Off** | "off for this repository", with how many pages are kept |
 
-A change takes effect on the repository's next write. Turning a wiki off keeps its pages but stops showing them, and its [public link](/console/code-wiki#share-the-wiki-with-a-public-link) opens nothing. Turning it on writes them again within a few minutes, unless the wiki was refreshed or turned on a short while before. Changing the language or the cadence starts no run of its own.
+A change takes effect on the repository's next write. Turning a wiki off keeps its pages but stops showing them, and the wiki is no longer public through its [public link](/console/code-wiki#share-the-wiki-with-a-public-link). Turning it on writes them again within a few minutes, unless the wiki was refreshed or turned on a short while before. Changing the language or the cadence starts no run of its own.
 
 If no repository is connected yet, the table reads **No repository connected**: "A wiki is written for repositories connected through the GitHub App, a GitLab group or a Bitbucket workspace." See [GitHub App](/integrations/github), [GitLab](/integrations/gitlab) and [Bitbucket](/integrations/bitbucket).
 
@@ -78,7 +78,7 @@ If no repository is connected yet, the table reads **No repository connected**: 
 A repository's page opens with **Write a wiki for this repository**:
 
 - **On:** the wiki is written from the default branch and kept current as it moves, while [**Code wiki for this account**](#turn-the-code-wiki-off-for-the-account) is on.
-- **Off:** nothing new is written. The pages already written are kept, not shown. A [public link](/console/code-wiki#share-the-wiki-with-a-public-link) to the wiki opens nothing while it's off.
+- **Off:** nothing new is written. The pages already written are kept, not shown. While it's off, the wiki is no longer public through its [public link](/console/code-wiki#share-the-wiki-with-a-public-link).
 
 Under the switch, a line counts the settings this repository follows and the ones it sets itself, such as **Settings: 2 of 2 follow the account, 0 set here**. It links to **Account settings** and, when the repository sets something, offers **Reset all to account settings**.
 
