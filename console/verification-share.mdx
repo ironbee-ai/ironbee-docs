@@ -116,7 +116,7 @@ Before a public page leaves IronBee, its text is masked. Your team still sees ev
 
 - **A value under a name that says it's a secret**, such as a password, a token, an API key, a session or an authorization, in a header, a body, an attribute or a scenario's input. Every cookie's value is masked too.
 - **A secret in a known format**, anywhere in a text: a `Bearer` or `Basic` credential, a password in a URL, a JWT, a private key, and the keys of about 110 services, such as GitHub, GitLab, Slack, Stripe, OpenAI, Anthropic, Google and AWS.
-- **The same value elsewhere.** A value masked for its name is masked wherever else it appears on the same page.
+- **The same value elsewhere.** A value masked for its name, when it's at least 12 characters long with a letter and a digit, is masked wherever else it appears in the same part of the page. The page has two parts: the run and its verdict (the summary, the findings, and a scenario's steps, inputs and values), and the evidence (the actions, the network, the traces and the logs).
 
 The values of your project's [secrets](/console/secrets#masking) are masked as the run records them, and the agent is asked to name a credential in what it reports and never write its value.
 
@@ -125,7 +125,8 @@ When masking a page takes too long, the rest of it reads `[withheld]` and the pa
 ### What masking doesn't catch
 
 - **Personal data.** Names, emails and whatever else the application shows are published as they are.
-- **A value the agent quoted.** The summary, a finding or a step's reason can repeat a value the agent saw.
+- **A short value seen again.** A value masked for its name is looked for elsewhere only when it's at least 12 characters long with a letter and a digit. A shorter one can show wherever else it appears.
+- **A value the agent quoted.** The summary, a finding or a step's reason can repeat a value the agent saw. A value masked in a request isn't looked for in the summary or the findings, which are in the other part of the page and are the agent's own text. The agent is asked to name a credential and never write its value, but a value it copies there anyway can show.
 - **A secret with an ordinary name and no known format**, such as a random token in the path of a reset link.
 - **Screenshots and the recording.** They show what the application showed, and can't be masked.
 
