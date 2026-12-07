@@ -118,6 +118,8 @@ Before a public page leaves IronBee, its text is masked. Your team still sees ev
 - **A secret in a known format**, anywhere in a text: a `Bearer` or `Basic` credential, a password in a URL, a JWT, a private key, and the keys of about 110 services, such as GitHub, GitLab, Slack, Stripe, OpenAI, Anthropic, Google and AWS.
 - **The same value elsewhere.** A value masked for its name, when it's at least 12 characters long with a letter and a digit, is masked wherever else it appears in the same part of the page. The page has two parts: the run and its verdict (the summary, the findings, and a scenario's steps, inputs and values), and the evidence (the actions, the network, the traces and the logs).
 
+The words `true` and `false`, and a count under a name about tokens, such as `max_tokens`, stay visible even under a name that says it's a secret, since they can't be a credential.
+
 The values of your project's [secrets](/console/secrets#masking) are masked as the run records them, and the agent is asked to name a credential in what it reports and never write its value.
 
 When masking a page takes too long, the rest of it reads `[withheld]` and the page says **Part of this verification took too long to mask and is withheld here. The console shows it.**
@@ -127,7 +129,8 @@ When masking a page takes too long, the rest of it reads `[withheld]` and the pa
 - **Personal data.** Names, emails and whatever else the application shows are published as they are.
 - **A short value seen again.** A value masked for its name is looked for elsewhere only when it's at least 12 characters long with a letter and a digit. A shorter one can show wherever else it appears.
 - **A value the agent quoted.** The summary, a finding or a step's reason can repeat a value the agent saw. A value masked in a request isn't looked for in the summary or the findings, which are in the other part of the page and are the agent's own text. The agent is asked to name a credential and never write its value, but a value it copies there anyway can show.
-- **A secret with an ordinary name and no known format**, such as a random token in the path of a reset link.
+- **A secret with no telling name in front of it and no known format**, such as a random token in the path of a reset link.
+- **Values in forms and queries.** A value in a multipart form field, in an HTML form field or a page attribute (such as a hidden field's value), or in an argument written inside a query (such as a GraphQL inline argument) isn't read under its name, so its name alone doesn't mask it.
 - **Screenshots and the recording.** They show what the application showed, and can't be masked.
 
 Share only an application whose pages and test accounts you're ready to publish, and keep **Limited** unless visitors need the headers and bodies.
