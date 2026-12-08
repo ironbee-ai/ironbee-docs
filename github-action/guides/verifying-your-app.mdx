@@ -12,6 +12,34 @@ Without a target, the run stops at the plan step, before verifying anything.
 
 ---
 
+## A web application or an API
+
+`verification_type` says what the run verifies:
+
+| Value | Verifies | How |
+|-------|----------|-----|
+| `web`, the default | A web application | In a browser |
+| `api` | An API | By calling it: HTTP, GraphQL, gRPC and WebSocket requests, and the responses they get |
+
+Both take the same target, an app on the runner or a deployed URL, and both run on IronBee or on your runner.
+
+```yaml
+- uses: ironbee-ai/ironbee-action@v1
+  with:
+    ironbee_api_key: ${{ secrets.IRONBEE_API_KEY }}
+    verification_type: api
+    app_start_command: 'npm start'
+    app_port: '8080'
+```
+
+With `api`:
+- **On IronBee**, the run calls your API instead of opening a browser. A [pull request from a fork](/github-action/guides/running-in-ci#forks) is verified the same way as for a web application.
+- **On your runner**, the agent verifies through the backend platform. The action turns it on and the browser off, whatever `ironbee_browser_devtools`, `ironbee_backend_devtools` and `ironbee_extra_config` say, and installs no browser. The Node.js, Python and terminal platforms apply as you set them. See [Local-mode platforms](/github-action/guides/verification-platforms).
+- The changeset decides which endpoints are verified, as it decides which pages are for a web application.
+- A deployed API that answers `401` or `403` [logs a warning](#an-api-that-needs-credentials) and the run goes on.
+
+---
+
 ## An app on the runner
 
 Describe how your app is installed, built and started, and the port it listens on:
@@ -83,7 +111,7 @@ Point `app_url` at a public address:
 ```
 
 The install, build and start commands aren't used. Before the verification starts, the action requests the URL once. On IronBee, the request carries `app_headers` and `app_secret_headers`, as the verification does; on your runner, it carries none. It doesn't follow a redirect:
-- A `401` or `403` answer fails the run, because the verification would only see a login page.
+- A `401` or `403` answer fails the run, because the verification would only see a login page. With `verification_type: api`, it logs a warning instead. See [An API that needs credentials](#an-api-that-needs-credentials).
 - A redirect logs a warning naming where it leads. The verification follows it and reports on the page it lands on.
 - An unreachable URL logs a warning, because IronBee may reach addresses your runner can't.
 
@@ -107,6 +135,13 @@ A preview behind deployment protection or SSO answers `401` or `403`, and the re
 On your runner, the headers aren't used, so a preview that answers `401` or `403` is refused whatever they hold. Verify the app on the runner instead.
 
 A sign-in redirect is logged, not refused, and a login page served with `200` can't be told apart from your app by its status code. In both cases, the verdict describes the login page.
+
+### An API that needs credentials
+
+With `verification_type: api`, a `401` or `403` answer to the action's first request logs a warning and the run goes on: an API answers that to a call without credentials, and there is no login page to report on. Give the verification the credentials:
+
+- **On IronBee**, pass them in `app_secret_headers`, or say in `verification_prompt` how to get them. The first request carries the headers you gave, so a `401` or `403` that answers `app_secret_headers` means the credentials in them aren't valid for the API. `app_headers` is for values that aren't credentials.
+- **On your runner**, the headers aren't used, so say in `verification_prompt` how to get them.
 
 For headers that aren't secret, such as `x-e2e: 1`, use `app_headers`. Their values are stored as plain text.
 

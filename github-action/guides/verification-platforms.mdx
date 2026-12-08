@@ -6,7 +6,7 @@ description: Choose the IronBee DevTools platforms the agent verifies through wh
 When the verification runs on your GitHub runner (local mode), the agent verifies through IronBee DevTools, the same platforms the [CLI uses](/cli/concepts/how-it-works). You choose which platforms it gets.
 
 <Note>
-  These inputs apply to local mode only. On IronBee, the run verifies your web app in a browser, and the action logs a warning if you set them. See [Platform and local verification](/github-action/concepts/verification-modes).
+  These inputs apply to local mode only. On IronBee, the run verifies your web app in a browser, or calls your API with `verification_type: api`, and the action logs a warning if you set them. See [Platform and local verification](/github-action/concepts/verification-modes).
 </Note>
 
 ---
@@ -21,7 +21,7 @@ When the verification runs on your GitHub runner (local mode), the agent verifie
 | Python | `ironbee_python_devtools` | `false` | The Python runtime through debugpy: tracepoints, exceptions, logs, thread dumps |
 | Terminal | `ironbee_terminal_devtools` | `false` | CLI, REPL and TUI programs, driven through a pseudo-terminal |
 
-Only the browser runs by default. Turn on the others when those layers are part of the change:
+Only the browser runs by default. With [`verification_type: api`](/github-action/guides/verifying-your-app#a-web-application-or-an-api), only the backend platform does: the action turns it on and the browser off whatever these inputs say, and installs no browser. Turn on the others when those layers are part of the change:
 
 ```yaml
 - uses: ironbee-ai/ironbee-action@v1
