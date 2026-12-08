@@ -32,6 +32,7 @@ Owners and admins can start from the console. Open **Integrations** in the sideb
     GitHub sends you back to IronBee.
     - If you aren't signed in, IronBee asks **Which IronBee account is this for?** **Sign in** connects the installation to your account. **Continue with GitHub** uses the IronBee user of your GitHub account and creates one if it has none.
     - GitHub's confirmation of the installation can arrive a moment after you do. Until then the page reads **Waiting for GitHub**, and goes on by itself as soon as GitHub confirms.
+    - If you signed up with Google or with an email address, IronBee can't tell from your sign-in which GitHub account installed the App. The page then reads **Confirm this installation is yours** at once: click **Confirm with GitHub** and authorize as the GitHub account that installed the App, asked for it, or approved the request as an organization owner.
     - On **Connect GitHub to IronBee**, check the **GitHub organization** and the **Repositories**, pick the **IronBee account** and click **Connect**. When you installed the App yourself and administer exactly one account, this happens automatically.
 
     <img className="ib-shot ib-shot-light" src="/images/console/integrations/github-choose-account-light.png" alt="The Which IronBee account is this for? screen, with the Sign in and Continue with GitHub buttons" />
@@ -176,6 +177,7 @@ Changes on GitHub flow back automatically:
 | A repository reads **Not enabled** under **Integrations > GitHub** | It didn't become a project when the App took it in. Choose **Enable** in its actions menu |
 | **Already connected elsewhere** | The installation is connected to another IronBee account. Uninstall and reinstall the App to move it |
 | **GitHub has not confirmed this installation yet** | GitHub's confirmation hasn't reached IronBee. Click **Check again** shortly. If it keeps waiting, uninstall the IronBee App in your organization's GitHub settings and install it again, or email [support@ironbee.ai](mailto:support@ironbee.ai) |
+| **Confirmed and still not connected?** under **Confirm this installation is yours** | GitHub's confirmation may not have reached IronBee, or the installation is no longer pending. Click **Check again**, or uninstall the IronBee App in GitHub and install it again. If it keeps failing, email [support@ironbee.ai](mailto:support@ironbee.ai) |
 | **This installation is no longer pending** | The installation expired or was already connected. Run the installation again from GitHub |
 | Nothing is reviewed or analyzed in an organization of a GitHub Enterprise Cloud enterprise | The organization or the enterprise keeps an IP allow list without IronBee's address. See [IP allow lists](/integrations/github-enterprise#ip-allow-lists) |
 
