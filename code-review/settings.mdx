@@ -9,7 +9,21 @@ Code review settings decide when a review runs, what it looks at, what it writes
 - **The account:** open **Settings > Code review**, or **Code review > Settings** in the sidebar. The page is marked **All repositories**, and its values are the defaults of every repository. It opens with [**Code review for this account**](#turn-code-review-off-for-the-account), the account's switch.
 - **One repository:** open the project, go to its **Settings** tab and select **Code review**. The page is marked **This repository only**.
 
-Both pages show the same form, in four sections: [Triggers](#triggers), [Review](#review), [Output](#output) and [On the pull request](#on-the-pull-request). The tabs above the form jump to each one, and mark a section that holds a refused value.
+Both pages show the same [list of settings](#find-and-open-a-setting), in four groups: [When a review runs](#when-a-review-runs), [What it looks at](#what-it-looks-at), [What a review writes](#what-a-review-writes) and [On the pull request](#on-the-pull-request).
+
+---
+
+## Find and open a setting
+
+Each setting is one line: its name, and its value in words. A setting that is on or off keeps its switch on the line.
+
+- **Open a setting:** click anywhere on its line. It opens in place on its explanation, its choices and where its value comes from. Any number of settings can be open at once, and `Esc` closes the one you're in.
+- **Search:** type in **Find a setting** above the list, or press `/` to go there. The search looks at names, explanations and choices.
+- **Narrow the list:** a repository's page has the views **All settings** and **Set here**, the settings the repository holds a value of its own for. The account page has **All settings** and **Repositories differ**, the settings some repository holds its own value for.
+
+A setting you changed and haven't saved reads **Edited**, and one the console refused reads **Refused**. Both stay in the list whatever the view and the search.
+
+The [command palette](/console/search#command-palette) finds each of these settings by name, from anywhere in the console, and opens the page on it.
 
 ---
 
@@ -17,9 +31,9 @@ Both pages show the same form, in four sections: [Triggers](#triggers), [Review]
 
 A repository follows the account for every setting until you change that setting on the repository's page.
 
-- **On a repository's page:** change a control, and the line under it reads **Set for this repository**. Click **Reset to account default** to follow the account again.
+- **On a repository's page:** a setting the repository holds reads **Set here** on its line, and **Set for this repository** when it's open, with the account's value beside it. A setting it doesn't hold says **Follows the account**, with the value. Click **Reset to account default** to follow the account again.
 - **On the account page:** a value you set reads **Set for the account**. Click **Reset to IronBee default** to go back to IronBee's default, listed in the tables below.
-- **Repositories that differ:** under a row on the account page, **1 repository differs** or **N repositories differ** counts the repositories that hold their own value of that setting. Changing the account's value doesn't change theirs.
+- **Repositories that differ:** on the account page, **1 repository differs** or **N repositories differ** counts the repositories that hold their own value of that setting. Changing the account's value doesn't change theirs.
 
 Some settings exist at one level only:
 
@@ -28,7 +42,7 @@ Some settings exist at one level only:
 
 ### Example comment
 
-Beside the form, **Example comment** shows one fixed review comment, not generated, drawn the way the settings on the page would write it. A row with an eye mark changes the example as you change it, so you can see the effect before you save.
+Beside the list, **Example comment** shows one fixed review comment, not generated, drawn the way the settings on the page would write it. It changes as you change a setting it depends on, so you can see the effect before you save.
 
 ---
 
@@ -87,9 +101,7 @@ When your account uses the [self-hosted runner](/code-review/self-hosted-runner/
 
 ---
 
-## Triggers
-
-When a review runs.
+## When a review runs
 
 | Setting | Options | Default | What it does |
 |---------|---------|---------|--------------|
@@ -98,16 +110,16 @@ When a review runs.
 | **Draft pull requests** | **Wait until ready**, **Review drafts too** | **Wait until ready** | Whether a draft gets automatic reviews |
 | **Pull requests opened by bots** | **Not reviewed**, **Reviewed** | **Not reviewed** | Dependency updates and the like. A person's push to a bot's pull request is reviewed either way |
 
-On a repository's page, this section also holds [Target branches, Skip by label and Skip by title](#repository-only-lists).
+On a repository's page, this group also holds [Target branches, Skip by label and Skip by title](#repository-only-lists).
 
 <img className="ib-shot ib-shot-light" src="/images/console/code-review/settings-triggers-light.png" alt="The account Code review page marked All repositories, with the section tabs and the Triggers section: Review new repositories automatically, Automatic reviews, Draft pull requests and Pull requests opened by bots" />
 <img className="ib-shot ib-shot-dark" src="/images/console/code-review/settings-triggers-dark.png" alt="The account Code review page marked All repositories, with the section tabs and the Triggers section: Review new repositories automatically, Automatic reviews, Draft pull requests and Pull requests opened by bots" />
 
 ---
 
-## Review
+## What it looks at
 
-What a review looks at, and how deeply.
+What a review reads, and how deeply.
 
 | Setting | Options | Default | What it does |
 |---------|---------|---------|--------------|
@@ -131,13 +143,11 @@ Under **Review depth**, the console shows what a review at the chosen depth cost
 | **Duplication and dead code** | Re-implemented helpers, duplicated or unused code, repeated work |
 | **Language and framework gotchas** | The classic mistakes of the language and framework, named one by one |
 
-On a repository's page, this section also holds [Paths to ignore](#repository-only-lists).
+On a repository's page, this group also holds [Paths to ignore](#repository-only-lists).
 
 ---
 
-## Output
-
-What a review writes.
+## What a review writes
 
 | Setting | Options | Default | What it does |
 |---------|---------|---------|--------------|
@@ -167,14 +177,14 @@ See [Code review on GitHub](/code-review/on-github) for the check, the comments 
 
 ## Repository-only lists
 
-A repository's page adds four lists to the form. Type an entry and press Enter, or click the list's add button. Entries are trimmed, an entry already in the list isn't added twice, and each entry has a remove button.
+A repository's page adds four lists, each a setting of its own that reads **This repository only** when it's open. Type an entry and press Enter, or click the list's add button. Entries are trimmed, an entry already in the list isn't added twice, and each entry has a remove button.
 
-| List | Section | Add button | What an entry matches |
+| List | Group | Add button | What an entry matches |
 |------|---------|------------|-----------------------|
-| **Target branches** | Triggers | **Add a branch pattern** | The branch a pull request merges into, such as `main` or `release/*`. Pull requests into other branches get no automatic review. Empty: all branches |
-| **Skip by label** | Triggers | **Add a label** | A label on the pull request, such as `no-review`, in any case. A pull request with one of these labels gets no automatic review |
-| **Skip by title** | Triggers | **Add a word** | A word in the pull request's title, such as `WIP`, in any case and as a whole word, so `WIP` doesn't match `Wipe`. A pull request whose title contains one gets no automatic review |
-| **Paths to ignore** | Review | **Add a path pattern** | Files left out of the review, such as `gen/**` or `**/*.snap`. The review says how many files it left out |
+| **Target branches** | When a review runs | **Add a branch pattern** | The branch a pull request merges into, such as `main` or `release/*`. Pull requests into other branches get no automatic review. Empty: all branches |
+| **Skip by label** | When a review runs | **Add a label** | A label on the pull request, such as `no-review`, in any case. A pull request with one of these labels gets no automatic review |
+| **Skip by title** | When a review runs | **Add a word** | A word in the pull request's title, such as `WIP`, in any case and as a whole word, so `WIP` doesn't match `Wipe`. A pull request whose title contains one gets no automatic review |
+| **Paths to ignore** | What it looks at | **Add a path pattern** | Files left out of the review, such as `gen/**` or `**/*.snap`. The review says how many files it left out |
 
 The three trigger lists only stop automatic reviews. A person who asks for a review with `@ironbee-ai review` or **Review now** still gets one.
 
@@ -195,18 +205,18 @@ No entry can be blank or hold control or text-direction characters. When a list 
 
 ## Save your changes
 
-The bar under the form counts what you changed, such as **2 unsaved changes**, and says when the change applies:
+While something is unsaved, a bar under the list counts what you changed, such as **2 unsaved changes**, and says when the change applies:
 
 - **Account page:** at the next pull request of every repository that follows the account.
 - **Repository page:** at the repository's next pull request event. A check on GitHub, a pipeline status on GitLab, or a build status on Bitbucket, keeps its result until the next review.
 
-Click **Save changes** to save, or **Discard** to drop your changes. If the console refuses a value, the row says why and its section's tab is marked. If you leave the page with unsaved changes, **Leave without saving?** asks you to **Leave** or **Keep editing**.
+Click **Save changes** to save, or **Discard** to drop your changes. If the console refuses a value, its setting reads **Refused** and says why. If you leave the page with unsaved changes, **Leave without saving?** asks you to **Leave** or **Keep editing**.
 
 ---
 
 ## Who can change settings
 
-Everyone in the account can see code review settings, at both levels. Only owners and admins can change them. Others see **Owners and admins change these settings; you can see them.** above a read-only form. See [Roles and permissions](/console/roles).
+Everyone in the account can see code review settings, at both levels. Only owners and admins can change them. Others see **Owners and admins change these settings; you can see them.** above a read-only list. See [Roles and permissions](/console/roles).
 
 An archived project's page is read-only for everyone, and says **This project is archived. Unarchive it to change its code review settings.** See [Project settings](/console/project-settings).
 

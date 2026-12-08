@@ -58,7 +58,7 @@ Each rule and memory has a level, optional paths and optional categories.
 
 **Paths:** globs from the repository root, such as `src/**` or `app/**/*.ts`, separated by commas. `*` matches within one path segment and `**` across segments. Empty means the whole repository.
 
-**Categories:** the focus areas the item is for, as in [Code review settings](/code-review/settings#review). None checked means every category.
+**Categories:** the focus areas the item is for, as in [Code review settings](/code-review/settings#what-it-looks-at). None checked means every category.
 
 | Category | In a repository file |
 |----------|----------------------|
@@ -209,7 +209,7 @@ IronBee also reads rules, memories and skills from Markdown files in the reposit
 
 The file's name, without `.md`, is the item's name: `.ironbee/rules/no-raw-sql.md` is the rule `no-raw-sql`. A skill takes the `name` in its `SKILL.md`'s front matter, or the file's name when there's none.
 
-These files aren't listed on the **Rules** and **Memories** pages. The **Rules and memories from the repository** setting turns them on or off; it's on by default. See [Code review settings](/code-review/settings#review).
+These files aren't listed on the **Rules** and **Memories** pages. The **Rules and memories from the repository** setting turns them on or off; it's on by default. See [Code review settings](/code-review/settings#what-it-looks-at).
 
 ### Where IronBee looks
 
