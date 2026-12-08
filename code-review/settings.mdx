@@ -127,6 +127,7 @@ What a review reads, and how deeply.
 | **Focus areas** | **Bugs and logic**, **Security**, **Docs, names and tests** | All three | Each area is its own pass over the change. **Bugs and logic** is always on |
 | **Extra checks** | See the next table | None | Kinds of findings the focus areas leave out on purpose |
 | **Rules and memories from the repository** | On, Off | On | Reads the team's `.ironbee/` files from the pull request's base branch. See [Repository files](/code-review/rules-and-memories#repository-files) |
+| **Tickets** | **Automatic**, **Always**, **Never** | **Automatic** | Reads the tickets a pull request names and uses them as context. **Automatic** keeps a public repository's pull requests to that repository's own issues, and a pull request from a fork of a public repository gets no more than that even under **Always**. It holds for verification runs too. See [Tickets](/code-review/tickets#public-repositories) |
 
 Under **Review depth**, the console shows what a review at the chosen depth costs in credits, with a **See the rate card** link to [Credit usage](/console/usage#what-a-job-costs). While your account runs its jobs on its own model with [BYOM](/byom/overview), the price shown is the BYOM price, and the line says so. For plans, see [Pricing](/console/pricing).
 
@@ -155,6 +156,7 @@ On a repository's page, this group also holds [Paths to ignore](#repository-only
 | **Pull request summary** | On, Off | On | A walkthrough of the change for the approver: its impact, what changed, where to look. See [the summary](/code-review/on-github#the-pull-request-summary) |
 | **Suggested fixes** | On, Off | On | A ready-to-apply fix where one is clear |
 | **Diagrams** | On, Off | On | A small diagram on a finding about order, state or a path. See [the examples](/code-review/on-github#diagrams) |
+| **Write results back to tickets** | On, Off | On | Posts the review's and the verification's result as one comment on each ticket, and keeps it up to date. Off writes nothing more and leaves what's on a ticket. See [On the ticket](/code-review/tickets#on-the-ticket) |
 | **Comment language** | English, Deutsch, Español, Français, Português (Brasil), 日本語, 한국어, 中文, Türkçe, Русский | English | The language of comments, the review body, the summary and answers. Code, names and suggested fixes stay as they are. The [code wiki](/console/code-wiki-settings#defaults) is written in it too while its **Wiki language** is **Same as the comment language** |
 
 ---

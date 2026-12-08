@@ -382,7 +382,8 @@
                   "code-review/overview",
                   "code-review/on-github",
                   "code-review/on-gitlab",
-                  "code-review/on-bitbucket"
+                  "code-review/on-bitbucket",
+                  "code-review/tickets"
                 ]
               },
               {

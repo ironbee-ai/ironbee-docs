@@ -160,7 +160,7 @@ For code review, see [Code review on GitLab merge requests](/code-review/on-gitl
 A verification run with a verdict, from the GitLab component on IronBee, `ironbee verify` or a Vercel or Netlify deployment of a project in the group, posts on the merge request through the connection:
 - the **IronBee Verification** pipeline status, or **IronBee Verification · API** for an API run, on the verified commit
 - an inline comment on each finding whose line is in the merge request's diff, with a suggested fix when there is one
-- one summary note per verification type, edited in place on later runs
+- one summary note per verification type, edited in place on later runs. When the merge request names [tickets](/code-review/tickets#in-a-verification), the note has a **Tickets** block with each acceptance criterion as **Passed**, **Failed** or **Not tested**
 
 When IronBee posts the run itself, the GitLab component leaves its own report note out. See [The report](/gitlab-component/guides/running-in-ci#the-report).
 

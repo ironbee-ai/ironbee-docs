@@ -1,0 +1,213 @@
+---
+title: Tickets in code review and verification
+sidebarTitle: Tickets
+description: IronBee reads the tickets a pull request names in Jira, Linear, GitHub and GitLab, checks each acceptance criterion, and writes the result on the ticket.
+keywords: ["Jira", "Linear", "GitHub issues", "GitLab issues", "acceptance criteria", "definition of done", "linked issues", "issue tracker", "work item"]
+---
+
+A pull request usually says which tickets it's for. IronBee reads those tickets and uses them three ways:
+
+- **Code review** gets them as context, and its summary says which of each ticket's acceptance criteria the code implements.
+- **Verification** checks the criteria on the running application, with proof.
+- **The ticket** gets one link to the pull request and one comment with both results, rewritten by every later review or verification.
+
+Nothing here blocks a merge, changes a verdict or uses credits.
+
+---
+
+## Where tickets come from
+
+| Tickets | What you connect | Which ones a pull request gets |
+|---------|------------------|--------------------------------|
+| GitHub issues | The [GitHub App](/integrations/github), with nothing more | The issues GitHub says the pull request closes |
+| GitLab issues | The [GitLab connection](/integrations/gitlab), with nothing more | The issues GitLab says the merge request closes |
+| Jira work items | A [Jira Cloud site](/integrations/jira) | The ones whose key or address the pull request names |
+| Linear issues | A [Linear workspace](/integrations/linear) | The ones whose key or address the pull request names |
+
+Jira and Linear tickets are read for pull requests on every host, Bitbucket included. Bitbucket's own issue tracker isn't read.
+
+---
+
+## How a pull request names a ticket
+
+**GitHub and GitLab issues** come from the host's own links: the issues the pull request or merge request closes, such as one named with `Closes #214` in the description. IronBee reads at most three of them.
+
+**Jira and Linear tickets** are found by their key or their address, in three places:
+
+| Where | What counts |
+|-------|-------------|
+| The branch name | A key in any letter case, such as `feature/pay-482-refunds` |
+| The title | A key in upper case, such as `PAY-482` |
+| The description | A key in upper case, or the ticket's Jira or Linear address |
+
+A key is read only when a connection lists its prefix: `PAY-482` is a ticket when a connected Jira site has a project `PAY`, or a connected Linear workspace has a team `PAY` the application sees. There is nothing to map between repositories and projects. Anything else that looks like a key, such as `UTF-8`, is left alone.
+
+A few rules hold for every source:
+
+- Only the author's text is read. IronBee's own summary in the description isn't, and neither are commit messages or comments.
+- A review or a run carries at most five tickets, the host's issues first.
+- Tickets are read when a review or a verification run starts. An edit to a ticket changes nothing by itself: the next push, or `@ironbee-ai review`, reads it again.
+- A ticket that is missing, that IronBee isn't allowed to read or that its tracker doesn't answer for in time is left out, and the review or the run goes on without it.
+
+### What IronBee reads from a ticket
+
+The title and the description. On Jira, also the fields named **Acceptance Criteria**, **AC**, **Definition of Done** or **Requirements**. It doesn't read comments or sub-tasks.
+
+IronBee works out the acceptance criteria from that text, up to 12 a ticket. A ticket with no criteria is still read as context. A long description is cut at 8,000 characters, and criteria are read before descriptions when several tickets share the room.
+
+---
+
+## In a code review
+
+The tickets go to the review as context, on GitHub, GitLab and Bitbucket alike: the reviewer knows what the change is meant to do.
+
+With **Pull request summary** on, the summary gains a **Tickets** section, after the change in numbers and before **Impact**. Each ticket gets a line with its key, linked to the ticket, its title and its counts, then a row for each criterion:
+
+> **Tickets**
+>
+> [`PAY-482`](https://example.atlassian.net/browse/PAY-482) Refund a partially shipped order · 2 of 4 implemented in the code · 1 not implemented · 1 unclear from the code
+> - **Implemented** The refund amount excludes shipped items · The amount is summed over unshipped lines only
+> - **Implemented** A refund over the paid total is refused · The handler rejects it before any call to the provider
+> - **Not implemented** The customer gets an email with the refunded items · No mail is sent on this path
+> - **Unclear** The refund reaches the payment provider within a minute · Timing can't be read from the code
+
+| Word | What it means |
+|------|---------------|
+| **Implemented** | The code of the change does what the criterion asks |
+| **Not implemented** | The code doesn't do it |
+| **Unclear** | The code alone can't show it either way |
+
+Each row carries one sentence on why, and the file and line it rests on where there is one. A ticket that states no criteria gets its line alone: "states no criteria; read as context".
+
+What to know about the section:
+
+- **It never holds a merge.** A criterion that isn't implemented is no finding by itself, and the **IronBee review** check follows the review's findings as before. A ticket is often split over several pull requests.
+- **It's judged again at every review.** A follow-up review judges every criterion at the new head and carries nothing over. `@ironbee-ai review` on an unchanged head rewrites the section only when a ticket changed.
+- **It needs the summary.** With **Pull request summary** off, the tickets still reach the review as context, and code review reports no per-criterion result.
+- **A long section is shortened.** Past its room on the page it gives up the sentences first, then rows from the last ticket, with a line saying how many more criteria there are. Every ticket keeps its line.
+
+A pull request that names no ticket is reviewed exactly as before.
+
+---
+
+## In a verification
+
+A verification run gets the tickets when it's tied to a pull request of a project's repository:
+
+- a Vercel or Netlify deployment whose commit has an open pull request
+- a run from the GitHub Action, the GitLab component, the Bitbucket Pipe or `ironbee verify` that names a pull request, or a commit that has an open one
+
+A run you start in the console, a scenario and a schedule get none.
+
+The run reads the tickets itself, when it starts, by the same rules as a review. It doesn't take the review's list, since it can run before, after or without one. It checks every criterion it can observe on the running application and answers each with proof:
+
+| Word | What it means |
+|------|---------------|
+| **Passed** | The run saw the application do what the criterion asks |
+| **Failed** | The run saw it not do it |
+| **Not tested** | The run couldn't confirm it either way. It doesn't mean the criterion failed |
+
+**Criteria never change the verdict.** Pass or fail, the checks and the findings judge the application as they would with no ticket. A run can pass over a failed criterion, and then the verdict line says so, such as **Pass** with "1 ticket criterion failed" beside it.
+
+The criteria appear in three places:
+
+- **On the pull request**, in the run's summary comment, as a **Tickets** block: a line for each ticket, such as "`PAY-482` · 2 of 4 passed in this run · 1 failed · 1 not tested", then a row for each criterion with its proof.
+- **In the console**, on the run's **Tickets** tab. See [Verification detail](/console/verification-detail#tickets).
+- **On the ticket**, in IronBee's comment.
+
+---
+
+## On the ticket
+
+With **Write results back to tickets** on, the default, each ticket a pull request names gets:
+
+| Tracker | A link to the pull request | A comment |
+|---------|----------------------------|-----------|
+| Jira | Yes, among the work item's links | Yes |
+| Linear | Yes, unless the issue already links the pull request | Yes |
+| GitHub and GitLab issues | No. The host already shows the link | Yes |
+
+There is one comment for each pull request and ticket, and IronBee edits it in place. It holds:
+
+- **IronBee** and the pull request, linked, with **Open in IronBee** to the pull request's page in the console
+- **Code review**: the commit and the review's result, the counts, and a row for each criterion
+- **Verification**, one part for each type the pull request was verified with, such as **Verification (web)**: the commit and the verdict, **Open the run**, the counts, and a row for each criterion with its proof
+- when it was last updated, and "Each new review or verification rewrites this comment."
+
+A ticket with no criteria still gets the link and the comment, which says "The ticket states no acceptance criteria." A result that changes nothing writes nothing again. IronBee never moves a ticket to another status.
+
+On a Jira Service Management project, the comment is an internal one, so the customer who raised the request doesn't see it. See [Jira](/integrations/jira#what-ironbee-reads-and-writes).
+
+### When nothing is written
+
+| What happened | Why |
+|---------------|-----|
+| **Write results back to tickets** is off | Nothing more is written. What's already on a ticket stays |
+| The pull request comes from a fork of a public repository | Anyone can open one, so nothing is written on a ticket for it |
+| The issue is in another repository that is public, or whose visibility IronBee doesn't know | The comment could publish a private review's notes on a public issue |
+| The GitHub installation hasn't approved the permission to write issues | GitHub asks each installation to approve it. Once an owner does, the next result writes the comment. See [What the App uses its access for](/integrations/github#what-the-app-uses-its-access-for) |
+| The ticket's connection is suspended, or the ticket is gone | Connect the site or the workspace again |
+| The tracker didn't answer in time | The next review or verification writes the comment |
+
+The pull request's [**Tickets** card](/code-review/pull-requests#tickets) in the console says which of these applies to each ticket.
+
+---
+
+## Public repositories
+
+A pull request on a public repository is readable by anyone, and so is what IronBee writes on it. The **Tickets** setting decides which tickets such a pull request may show:
+
+| **Tickets** | Private repository | Public repository |
+|-------------|--------------------|-------------------|
+| **Automatic**, the default | Every ticket the pull request names | Only the repository's own issues that the public can see |
+| **Always** | Every ticket | Every ticket. A pull request from a fork gets what **Automatic** gives |
+| **Never** | None | None |
+
+- A repository whose visibility IronBee doesn't know counts as public.
+- A GitLab confidential issue, or an issue of a project that keeps its issues to members, isn't one the public can see.
+- Under **Automatic**, a public repository's pull request shows no Jira or Linear ticket, and no issue of another repository, even one it closes.
+
+Set **Always** on a public repository only when its tickets may be quoted in public.
+
+---
+
+## Settings
+
+Two [code review settings](/code-review/settings) cover tickets, for the account and, where a repository sets its own, for that repository. They hold for verification runs too:
+
+| Setting | Options | Default | Where |
+|---------|---------|---------|-------|
+| **Tickets** | **Automatic**, **Always**, **Never** | **Automatic** | **What it looks at** |
+| **Write results back to tickets** | On, Off | On | **What a review writes** |
+
+Owners and admins change them, and connect Jira and Linear.
+
+---
+
+## What isn't covered
+
+- **The self-hosted runner.** A review on the [self-hosted runner](/code-review/self-hosted-runner/overview) gets no tickets.
+- **`ironbee review`.** A [local review](/cli/guides/code-review) from the CLI gets none either.
+- **Jira Data Center** and **Bitbucket's issue tracker.**
+- **Ticket events.** IronBee doesn't react to a ticket being edited, moved or commented on.
+
+The CLI has its own, separate way to work with a ticket from inside an agent session, with a token of your own: `/ironbee-issue-track`. It doesn't use these connections. See [Issue tracking](/cli/guides/issue-tracking).
+
+---
+
+## What's next?
+
+<CardGroup cols={2}>
+  <Card title="Jira" icon="/images/icons/jira.svg" href="/integrations/jira">
+    Connect a Jira Cloud site.
+  </Card>
+  <Card title="Linear" icon="/images/icons/linear.svg" href="/integrations/linear">
+    Connect a Linear workspace.
+  </Card>
+  <Card title="Settings" icon="settings" href="/code-review/settings">
+    The two ticket settings, for the account and for a repository.
+  </Card>
+  <Card title="Pull requests" icon="git-pull-request" href="/code-review/pull-requests">
+    The pull request page and its Tickets card.
+  </Card>
+</CardGroup>

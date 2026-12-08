@@ -80,7 +80,7 @@ A repository stays a project while the App covers it. To stop reviewing one, tur
 | Access | Why |
 |--------|-----|
 | Repository contents (read and write) | Read the code to review a pull request, to write the code wiki and to scan the default branch when code security is on, and check out the commit under verification during a run. The write access is what GitHub requires to resolve a review thread; IronBee uses it for nothing else |
-| Issues (read) | Read the issues a pull request links to, and receive the `@ironbee-ai` commands in pull request comments |
+| Issues (read and write) | Read the issues a pull request links to, receive the `@ironbee-ai` commands in pull request comments, and write IronBee's comment on the issues a pull request closes. GitHub asks each installation to approve the write access; until an owner approves it, IronBee reads the issues and writes no comment on them. See [Tickets](/code-review/tickets#on-the-ticket) |
 | Pull requests (read and write) | Find the pull request behind a commit, post a verification's result as a comment with inline comments on its findings, and post code reviews, their replies and the summary in the description |
 | Checks (read and write) | Open the **IronBee Verification** check on the commit and complete it with the verdict, and set the **IronBee review** check |
 | Email addresses (read) | Sign up and sign in with GitHub |
@@ -134,6 +134,7 @@ A finding outside the diff gets no inline comment; it's listed in the comment's 
 - an **Open in IronBee** button, which opens the run's page in the console, or its public page on a project that shares its verifications, and the **IronBee Verification** heading
 - the verdict, such as **✅ Verification passed** on the commit, **❌ Verification failed** or **⚪ Verification not applicable**
 - on a fail, the findings count by severity, and a table of the findings, each linked to its inline comment
+- **Tickets**, when the pull request names tickets: each ticket's acceptance criteria as **Passed**, **Failed** or **Not tested**, with the proof. Criteria never change the verdict; a pass over a failed one adds "1 ticket criterion failed" to the verdict line. See [Tickets](/code-review/tickets#in-a-verification)
 - folded **Summary**, **Checks** and **Important files changed**
 - a link to **View the full verification**, to the same page
 - the credits the run used

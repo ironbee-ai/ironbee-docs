@@ -53,6 +53,12 @@ Every finding has a severity, **Critical**, **High**, **Medium** or **Low**, and
 
 ---
 
+## Tickets
+
+IronBee reads the tickets a pull request names: the GitHub or GitLab issues it closes, and the Jira and Linear tickets whose key is in its branch, title or description, once you connect [Jira](/integrations/jira) or [Linear](/integrations/linear). The review takes them as context, the summary says which of their acceptance criteria the code implements, and each ticket gets a comment with the result. See [Tickets](/code-review/tickets).
+
+---
+
 ## Code wiki
 
 IronBee writes a [code wiki](/console/code-wiki) of each repository the GitHub App covers or you pick in a GitLab group or a Bitbucket workspace, from its default branch: what the code does, where to start, how its parts depend on each other, and one page for each area, with every claim linked to the lines it comes from. It's written again as pull requests merge, and it uses no credits.

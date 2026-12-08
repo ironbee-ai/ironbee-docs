@@ -203,6 +203,29 @@ The card appears once IronBee has published a review of the pull request. A pull
 
 ---
 
+## Tickets
+
+Under the summary, the **Tickets** card lists the [tickets](/code-review/tickets) the pull request names, with how many there are, such as **2 tickets**. A pull request with no ticket has no card.
+
+Each ticket's row shows its key and title, with **Open in Jira**, **Open in Linear**, **Open on GitHub** or **Open on GitLab**, and under them:
+
+- **Code review**: the counts, such as **2 of 4 implemented in the code · 1 not implemented · 1 unclear**, and the commit they were judged at, such as **judged at a1b2c3d**. A ticket with no criteria reads **The ticket states no acceptance criteria.**
+- **Verification**, one line for each type, such as **Verification (web)**: the verdict, with **1 ticket criterion failed** beside it when a criterion didn't hold, the counts, and **Open the run**.
+- **Show the criteria** opens each criterion with its word and the sentence or the proof behind it. A review says **Implemented**, **Not implemented** or **Unclear**; a run says **Passed**, **Failed** or **Not tested**.
+- The comment: **Comment on the ticket updated 2h ago.**, or why there is none.
+
+| Line | What it means |
+|------|---------------|
+| **Nothing is written on the ticket: the pull request comes from a fork of a public repository.** | Expected. See [When nothing is written](/code-review/tickets#when-nothing-is-written) |
+| **Nothing is written on the issue: it is in another repository that is public, or whose visibility is not known.** | Expected, so that a review's notes don't land on a public issue |
+| **The comment was not written: the installation has not approved the permission to write issues.** | An owner of the GitHub organization approves the App's updated permissions. The next result writes the comment |
+| **The comment was not written: the ticket's connection is suspended or no longer this account's.** | Connect the Jira site or the Linear workspace again |
+| **The comment was not written: the ticket was not found.** | The ticket was deleted or moved |
+| **The comment was not written: the connection does not cover the issue's repository.** | The issue is in a repository the GitHub App or the GitLab connection doesn't reach |
+| **The comment was not written: the tracker did not answer in time. The next review or verification writes it.** | Nothing to do |
+
+---
+
 ## Jobs and settings in effect
 
 The rail on the left of the page has two parts. In a narrow window, it moves under the findings.

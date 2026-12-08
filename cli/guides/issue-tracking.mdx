@@ -11,6 +11,10 @@ IronBee can connect your project to an **issue tracker** - [Jira](#set-up-jira),
 Several trackers can be connected at once - one integration surface carries all of them.
 
 <Note>
+  This page covers the CLI's own integration, which runs in your agent session with a token of yours. IronBee's cloud reads tickets too, through the [Jira](/integrations/jira) and [Linear](/integrations/linear) connections in the console: code review and verification runs check a pull request against its tickets and write the result back. The two are separate. See [Tickets](/code-review/tickets).
+</Note>
+
+<Note>
   The issue-tracker integration is a **cross-cutting integration** (like telemetry or privacy mode), not a verification cycle: its tools never gate completion and don't count as verification evidence.
 </Note>
 

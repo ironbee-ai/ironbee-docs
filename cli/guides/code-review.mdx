@@ -191,6 +191,8 @@ These are the console's [code review settings](/code-review/settings#what-it-loo
 - `--checks`: `lint`, `style`, `defensive`, `tests`, `cleanup` and `pitfalls` are the **Extra checks** **Linter rules**, **Style and typos**, **Input checks and error handling**, **Missing tests**, **Duplication and dead code** and **Language and framework gotchas**.
 - `--no-knowledge` turns off **Rules and memories from the repository**. See [Rules and memories](/code-review/rules-and-memories#in-ironbee-review).
 
+A local review gets no [tickets](/code-review/tickets): the **Tickets** setting applies to reviews of a pull request on the host.
+
 Each setting resolves on its own: the flag, then the personal file, then `config.local.json`, then `config.json`, then the global config. A setting set nowhere isn't sent, so the repository's setting, the account's or the default applies. A flag with a value outside its list is an error, and the run exits `1`. A config value outside its list is warned about and not sent.
 
 ---
