@@ -326,7 +326,15 @@ Click a row to open it in the [finding dialog](#the-finding-dialog).
 
 The filters and the open finding are kept in the page's address, so a copied link opens the same view.
 
-With no findings, the list says **No findings on this pull request**: IronBee hasn't published a review, or it had nothing to say. When the filters hide every finding, it says **No finding matches these filters**.
+With no findings, the list says why:
+
+| The list says | When |
+|---------------|------|
+| **Reviewing this pull request**, **Findings show up here once the review ends.** | A review is running |
+| **Looks good to me**, with the commit IronBee reviewed and **found nothing to change** | The pull request's status is **Passed** or **Reviewed** |
+| **No findings on this pull request** | Anything else: IronBee hasn't published a review here, or it had nothing to say |
+
+When the filters hide every finding, the list says **No finding matches these filters**.
 
 ---
 
