@@ -51,7 +51,7 @@ Only `ironbee_api_key` is required. Every run also needs a target: `app_url`, or
 | Input | Default | Mode | Description |
 |-------|---------|------|-------------|
 | `ironbee_browser_devtools` | `true` | Local | Web UI, DOM, console, accessibility, screenshots, recording |
-| `ironbee_backend_devtools` | `false` | Local | HTTP, gRPC, GraphQL, WebSocket, databases, logs |
+| `ironbee_backend_devtools` | `false` | Local | HTTP, gRPC, GraphQL, WebSocket, databases, logs. Always on with `verification_type: api`, and the browser always off |
 | `ironbee_node_devtools` | `false` | Local | Node.js runtime: tracepoints, exceptions, variables, HTTP capture |
 | `ironbee_python_devtools` | `false` | Local | Python runtime through debugpy: tracepoints, exceptions, logs, thread dumps |
 | `ironbee_terminal_devtools` | `false` | Local | CLI, REPL and TUI programs through a pseudo-terminal. Gives the agent a shell on the runner |
@@ -88,6 +88,7 @@ A run on IronBee that only verifies needs no Anthropic credential.
 
 | Input | Default | Mode | Description |
 |-------|---------|------|-------------|
+| `verification_type` | `web` | Both | What the run verifies. `web` verifies a web application in a browser. `api` verifies an API by calling it: HTTP, GraphQL, gRPC and WebSocket. See [A web application or an API](/github-action/guides/verifying-your-app#a-web-application-or-an-api) |
 | `verification_prompt` | Empty | Both | Additional instructions for the verification. A comment command's instruction replaces it for that run |
 | `verification_auto` | `true` | Both | Set `false` to verify only when asked by name, with a comment command or a manual dispatch. Every other event, schedules and deployments included, then does nothing. See [Turning automatic verification off](/github-action/guides/running-in-ci#turning-automatic-verification-off) |
 | `verification_command` | `/ironbee-verify` | Both | The comment command that starts a run on an `issue_comment` event. Its instruction can be up to 4,000 characters. See [Verify from a pull request comment](/github-action/guides/comment-trigger) |
@@ -128,7 +129,7 @@ Every `true`/`false` input also accepts `1`/`0`, `yes`/`no` and `on`/`off`. Any 
 
 | Output | Description |
 |--------|-------------|
-| `verdict` | `pass`, `fail`, `not_applicable` or `unknown` |
+| `verdict` | `pass`, `fail`, `not_applicable` or `unknown`. `not_applicable` means the run verified nothing. See [The job result](/github-action/guides/running-in-ci#the-job-result) |
 | `mode` | Where the verification ran: `platform` or `local` |
 | `job_id` | The verification run's id. Platform mode only; after a fix, the re-verification's id |
 | `job_url` | Link to the run: its public page when the project [shares its verifications](/console/verification-share), otherwise the run in the IronBee Console. Platform mode only, once the run has started |

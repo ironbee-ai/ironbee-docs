@@ -71,10 +71,11 @@ Which platforms should require verification?
 
   [x] browser   web UI · DOM · console · a11y · screenshots · recording
   [ ] node      Node.js runtime · tracepoints · logpoints · exceptions · variables · logs · HTTP capture
-  [ ] python    Python runtime (debugpy) · tracepoints · logpoints · exceptions · thread dumps · logs · HTTP capture
+  [ ] python    Python runtime (debugpy) · tracepoints · logpoints · exceptions · logs · HTTP capture · thread dumps
   [ ] backend   HTTP · gRPC · GraphQL · WebSocket · DB · logs
-  [ ] android   device/emulator · taps · swipes · screenshots · UI snapshots · Logcat · HTTP
-  [ ] terminal  CLI / REPL / TUI driving over a PTY · send keys · capture output · exit codes
+  [ ] android   Android device / emulator · UI interactions · screenshots · Logcat · HTTP capture
+  [ ] ios       iOS Simulator (macOS only) · UI interactions · screenshots · logs · accessibility audit
+  [ ] terminal  CLI · REPL · TUI · PTY drive · output capture
 ```
 
 The picker also offers an **`s` "suggest"** key. Press it to have IronBee analyze your project with a headless prompt and **replace** the current selection with a recommended set of cycles; you can still adjust it before pressing Enter. All three clients can run the analysis - Claude Code, Codex, and Cursor - and when several are selected it uses the highest-priority one (`claude > codex > cursor`). It's opt-in (nothing runs until you press `s`), and if the analysis is cancelled (Esc), times out, or fails, your current selection is kept.
@@ -85,16 +86,18 @@ When the analysis finishes, IronBee **replaces** your checkboxes with its recomm
 
 <img src="/images/cli/platform-selection_suggest.png" alt="Platform multi-select after suggestion with browser, node, and backend checked as the recommended set" style={{borderRadius:'8px',width:'100%'}} />
 
-Skip the prompt with `--platforms` (a comma-separated subset of `browser,node,python,backend,android,terminal`):
+Skip the prompt with `--platforms` (a comma-separated subset of `browser,node,python,backend,android,ios,terminal`):
 
 | Command | What it does |
 |---------|--------------|
 | `ironbee install --platforms browser,node` | Enable just these two |
 | `ironbee install --platforms ""` | Disable all cycles (including the default-on browser) |
 
-The selection is written to the committed project config before the artifacts render, so it's equivalent to running the [`ironbee browser` / `node` / `python` / `backend` / `android` / `terminal`](/cli/guides/verification#enable-or-disable-a-platform) toggles. Install records the **full** platform state explicitly - an `enable` flag for every cycle (`browser`, `node`, `python`, `backend`, `android`, `terminal`) - so the committed `config.json` plainly shows what's on and what's off. In a non-interactive shell with no `--platforms` flag (or in monitoring-only mode, including a just-chosen `--mode monitor`), the platform config is left untouched.
+The selection is written to the committed project config before the artifacts render, so it's equivalent to running the [`ironbee browser` / `node` / `python` / `backend` / `android` / `ios` / `terminal`](/cli/guides/verification#enable-or-disable-a-platform) toggles. Install records the **full** platform state explicitly - an `enable` flag for every cycle (`browser`, `node`, `python`, `backend`, `android`, `ios`, `terminal`) - so the committed `config.json` plainly shows what's on and what's off. In a non-interactive shell with no `--platforms` flag (or in monitoring-only mode, including a just-chosen `--mode monitor`), the platform config is left untouched.
 
 In a git repository, install warns you when an enabled platform matches no tracked file, so a cycle that would never run doesn't go unnoticed. With the browser off, Node, Python and Backend without their own patterns watch every code file of their language. See [Configuration](/cli/configuration/configuration#verification-cycles).
+
+**Mobile projects.** In a React Native or Flutter project the picker starts with `ios` and `android` checked, and install then asks which of them a change to the shared code verifies on. With `ios` on, an interactive install on a Mac also checks Xcode, the simulator runtime and the simulators, under the heading `iOS Simulator`. On any other system it tells you that the iOS cycle is recorded in the config for teammates who have a Mac, and never activates on this machine. See [Mobile verification](/cli/guides/mobile).
 
 ### Choosing your project checks
 
@@ -113,7 +116,7 @@ With no flag, checks are offered only on an interactive terminal and skipped oth
 
 ### DevTools prefetch (warming the first MCP start)
 
-The devtools MCP server is launched via `npx` against a [pinned version](#the-devtools-pin), so the very first start on a machine downloads the package **and** the Playwright browser binaries - cold enough to blow past some MCP hosts' startup timeout. To avoid that, `ironbee install` finishes by **prefetching** the pinned devtools into the npx cache (with live download progress), matched to the browsers your rendered setup actually needs. A prefetch failure never fails the install - the first MCP start just installs lazily instead.
+The devtools MCP server is launched via `npx` against a [pinned version](#the-devtools-pin), so the very first start on a machine downloads the package **and** the Playwright browser binaries - cold enough to blow past some MCP hosts' startup timeout. To avoid that, `ironbee install` finishes by **prefetching** the pinned devtools into the npx cache (with live download progress), matched to the browsers your rendered setup actually needs. With the iOS cycle on, on a Mac that has Xcode and a simulator runtime, it also builds the iOS runner the first verification would otherwise build. A prefetch failure never fails the install - the first MCP start just installs lazily instead.
 
 It runs automatically on an interactive install (skipped under `--json`, in a non-interactive shell, or when installing from the [TUI](/cli/guides/interactive-mode), which tips you to run it standalone) and is controlled with a tri-state flag:
 

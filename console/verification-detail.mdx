@@ -59,6 +59,9 @@ After a run, the recording replays what the run saw:
 - Change the speed: the smart speed moves quickly through idle stretches.
 - Go fullscreen.
 - Keep the actions, the network and the logs synced to the playback position.
+- Fold the card to its header with **Collapse the recording**, so the result gets the room. A folded recording pauses, and opening a screenshot unfolds the card again.
+
+A recording of an iOS or Android [CLI verification cycle](/cli/guides/mobile) plays inside a phone or tablet frame, and turns with the device when the app goes to landscape. The **Device frame** button, left of fullscreen, hides the frame and shows it again; the console remembers your choice in this browser. The file itself stays as the device recorded it, so in picture in picture and in a downloaded copy the landscape moments play on their side.
 
 The recording is uploaded when the run ends, so it can take a moment to appear. Until it does, the play control is disabled, and a step without a screenshot of its own shows why on the stage:
 
@@ -99,6 +102,7 @@ The result panel shows the verdict of the run:
 | **Findings** | Each problem the run found, worst first, with its suggested fix. See [Findings](#findings) |
 | **Issues** | Each problem found, with where it happened and the evidence behind it |
 | **Suggested fixes** | The changes the run suggests for the issues. They are suggestions, not applied fixes |
+| **Tickets** | For a run tied to a pull request that names tickets: each ticket's acceptance criteria, checked on the running application. See [Tickets](#tickets) |
 
 When the verdict lists findings, the tabs are **Summary**, **Checks** and **Findings**, and a link to **Issues** or **Suggested fixes** opens **Findings**. The count on **Findings** takes the color of the worst finding's severity. Otherwise, as on a passing run, an older run or a CLI verification cycle, the tabs are **Summary**, **Checks**, **Issues** and **Suggested fixes**.
 
@@ -127,6 +131,18 @@ The sections follow in this order. A section with nothing to show is left out.
 4. **Where this rests**: other places in the code the finding relies on, each linked to the file at the verified commit.
 
 The footer shows where the finding stands in the list, such as **3 of 5**, and the buttons **Previous** and **Next**. **Next** names the next finding's file and line, such as **Next: src/cart.ts:42**. Press `←` and `→` to move, and `Esc` to close.
+
+### Tickets
+
+**Tickets** shows on a run that judged the [tickets](/code-review/tickets#in-a-verification) of its pull request. Each ticket is listed with its key, linked to the ticket, and its counts, such as **2 of 4 passed in this run · 1 failed · 1 not tested**, then a row for each criterion:
+
+| Word | What it means |
+|------|---------------|
+| **Passed** | The run saw the application do what the criterion asks |
+| **Failed** | The run saw it not do it |
+| **Not tested** | The run couldn't confirm it either way on the running app. It doesn't mean the criterion failed. The reason is written under it, after **Why:** |
+
+Each row carries the proof behind its word. A criterion never decides the verdict: on a passing run with a failed criterion, the tab says "The run passed, but 1 ticket criterion failed. A failed criterion does not fail the run.", and the verdict reads **Pass, 1 ticket criterion failed**.
 
 ---
 

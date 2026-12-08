@@ -57,7 +57,7 @@ ironbee config set --personal review.includeUntracked true
 
 **Type coercion:** `set` parses values as JSON when it can (`true`, `42`, `[...]`, `{...}`) and falls back to a plain string otherwise. Pass `--json` to force strict JSON parsing.
 
-**Automatic re-render:** when you change a key that affects installed client artifacts (anything under `verification`, `service`, `collector`, `browser`, `node`, `python`, `backend`, `android`, `terminal`, `telemetry`, `privacy`, `codex`, `runtime`, `integrations`, or the `*DevTools` overrides), the CLI automatically re-renders your hooks, MCP entries, skill, rule, and permissions. Pass `--no-rerender` to skip. After a global write on an artifact-affecting key, the CLI offers to propagate it to every registered project. `--apply-all` accepts without prompting, `--no-apply-all` declines. Nested keys that are read live, such as `verification.context`, `verification.changes`, `verification.checks` and the allow-lists, take effect without a re-render.
+**Automatic re-render:** when you change a key that affects installed client artifacts (anything under `verification`, `service`, `collector`, `browser`, `node`, `python`, `backend`, `android`, `ios`, `terminal`, `telemetry`, `privacy`, `codex`, `runtime`, `integrations`, or the `*DevTools` overrides), the CLI automatically re-renders your hooks, MCP entries, skill, rule, and permissions. Pass `--no-rerender` to skip. After a global write on an artifact-affecting key, the CLI offers to propagate it to every registered project. `--apply-all` accepts without prompting, `--no-apply-all` declines. Nested keys that are read live, such as `verification.context`, `verification.changes`, `verification.checks` and the allow-lists, take effect without a re-render.
 
 <Info>
   Restart your editor or agent session after changing an artifact-affecting key; it takes effect on the next session.
@@ -151,11 +151,11 @@ Placeholders resolve for **runtime consumers** (checks, context injection, the c
 
 ## Verification cycles
 
-The six cycles: `browser`, `node`, `python`, `backend`, `android`, and `terminal`, share the same set of keys (replace `<cycle>` with `browser`, `node`, `python`, `backend`, `android`, or `terminal`):
+The seven cycles: `browser`, `node`, `python`, `backend`, `android`, `ios`, and `terminal`, share the same set of keys (replace `<cycle>` with `browser`, `node`, `python`, `backend`, `android`, `ios`, or `terminal`):
 
 | Key | Type | Description |
 |-----|------|-------------|
-| `<cycle>.enable` | `boolean` | Explicit on/off. Written `false` by `ironbee <cycle> disable`, stripped by `ironbee <cycle> enable`. Browser is the only cycle on by default; node, python, backend, android, and terminal are opt-in. |
+| `<cycle>.enable` | `boolean` | Explicit on/off. Written `false` by `ironbee <cycle> disable`, stripped by `ironbee <cycle> enable`. Browser is the only cycle on by default; node, python, backend, android, ios, and terminal are opt-in. |
 | `<cycle>.verifyPatterns` | `string[]` | Files that trigger the cycle. **Four states:** unset → built-in code defaults · `[]` → hard-disable · non-empty → custom patterns (replaces defaults). |
 | `<cycle>.additionalVerifyPatterns` | `string[]` | Extra patterns appended to `verifyPatterns` (or to the defaults when it's unset). Ignored when `verifyPatterns` is `[]`. |
 | `<cycle>.alwaysRequired` | `string[]` | Tools the agent must use before the cycle passes (all-of). Sensible per-cycle defaults apply. *Advanced.* |
@@ -170,6 +170,7 @@ The six cycles: `browser`, `node`, `python`, `backend`, `android`, and `terminal
 | `python` | Opt-in | When enabled: server/api/app `.py` paths, Django (`views.py`/`urls.py`/`models.py`/`tasks.py`), Flask/FastAPI (`app.py`/`main.py`), WSGI/ASGI entry points |
 | `backend` | Opt-in | When enabled: 13 multi-language code defaults (ts/js/py/go/java/rb/cs/rs/kt/scala/ex/php/clj) |
 | `android` | Opt-in | When enabled: standard Android project layouts (Gradle, Kotlin/Java source trees, resources) |
+| `ios` | Opt-in | When enabled: Swift and Objective-C sources, storyboards and xibs, asset catalogs, strings files, `Info.plist`. Active on macOS only |
 | `terminal` | Opt-in | When enabled: CLI / TUI / shell paths - `cli/`, `cmd/`, `commands/`, and `bin/` trees (at any depth), CLI entrypoints, and shell scripts |
 
 When the browser cycle is off, `node`, `python` and `backend` without their own `verifyPatterns` use a broad language glob instead of the lists above: every JS and TS file for `node` (`**/*.{ts,tsx,js,jsx,mjs,cjs}`), every `.py` file for `python`, and a multi-language code glob for `backend`.
@@ -259,6 +260,20 @@ The exact default patterns each cycle uses when `verifyPatterns` is unset:
     **/AndroidManifest.xml
     ```
   </Accordion>
+  <Accordion title="iOS default verify patterns">
+    Covers native iOS sources and resources (applies once the cycle is enabled):
+
+    ```
+    ios/**/*.{swift,m,mm,h}
+    **/*.swift
+    **/*.{storyboard,xib}
+    **/*.xcassets/**
+    **/*.{strings,xcstrings}
+    **/Info.plist
+    ```
+
+    Shared React Native and Flutter code isn't in this list or in Android's. `ironbee install` asks which mobile platforms it verifies on and adds it to their `additionalVerifyPatterns`; see [Mobile verification](/cli/guides/mobile#react-native-and-flutter-projects).
+  </Accordion>
   <Accordion title="Terminal default verify patterns">
     Covers CLI entrypoints, command trees, and shell scripts (applies once the cycle is enabled). Note these are **extension-scoped** - a `README.md` or a fixture inside `cli/` doesn't activate the cycle:
 
@@ -284,7 +299,7 @@ The exact default patterns each cycle uses when `verifyPatterns` is unset:
 </Note>
 
 <Note>
-  Prefer the [`ironbee browser` / `node` / `python` / `backend` / `android` / `terminal` commands](/cli/guides/verification#enable-or-disable-a-platform) for turning cycles on and off; they write `<cycle>.enable` and re-render artifacts for you. Reach for `verifyPatterns` only when you need to change *which files* a cycle covers.
+  Prefer the [`ironbee browser` / `node` / `python` / `backend` / `android` / `ios` / `terminal` commands](/cli/guides/verification#enable-or-disable-a-platform) for turning cycles on and off; they write `<cycle>.enable` and re-render artifacts for you. Reach for `verifyPatterns` only when you need to change *which files* a cycle covers.
 </Note>
 
 ```json
@@ -475,7 +490,7 @@ Links each agent turn to the pull request it produced on GitHub, the merge reque
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| `console.url` | `string` | derived: `https://console.<domain>` | Explicit Console base URL override, used to build the `🔗 View in IronBee` timeline deep-links in [issue-tracker reports](/cli/guides/issue-tracking#using-it-ironbee-issue-track). Normally unset - it derives from [`service.domain`](#service-identity), which `ironbee login` persists, so self-hosted consoles link correctly. Read live. |
+| `console.url` | `string` | derived: `https://console.<domain>` | Explicit Console base URL override, used to build the `🔗 View in IronBee` links in [issue-tracker reports](/cli/guides/issue-tracking#using-it-ironbee-issue-track). Normally unset - it derives from [`service.domain`](#service-identity), which `ironbee login` persists, so self-hosted consoles link correctly. Read live. |
 
 ---
 
@@ -543,7 +558,7 @@ All cycles are served by a single **`ironbee-devtools`** compose MCP server, cus
 </Note>
 
 <Info>
-  The legacy per-cycle keys (`browserDevTools`, `nodeDevTools`, `pythonDevTools`, `backendDevTools`, `androidDevTools`, `terminalDevTools`) still exist for back-compat but **no longer feed the compose server** - use `ironbeeDevTools` to customize the one server that serves every cycle.
+  The legacy per-cycle keys (`browserDevTools`, `nodeDevTools`, `pythonDevTools`, `backendDevTools`, `androidDevTools`, `terminalDevTools`) still exist for back-compat but **no longer feed the compose server** - use `ironbeeDevTools` to customize the one server that serves every cycle. The iOS cycle has no legacy key; its [settings](/cli/guides/mobile#settings) go under `ironbeeDevTools.env`.
 </Info>
 
 ---
@@ -552,7 +567,7 @@ All cycles are served by a single **`ironbee-devtools`** compose MCP server, cus
 
 These sections auto-enable when a collector is configured and rarely need manual tuning. Browse them with `ironbee config list` or the [TUI](/cli/guides/interactive-mode) Configuration area:
 
-- **`recording:`** session recording for the browser and Android cycles (`recording.enable`); the node, python, backend, and terminal cycles never trigger it.
+- **`recording:`** session recording for the browser, Android and iOS cycles (`recording.enable`); the node, python, backend, and terminal cycles never trigger it.
 - **`jobQueue:`** the file-backed background queue that feeds the collector: `jobQueue.enable`, and the flush thresholds `jobQueue.autoFlushSizeBytes` (default `32768`) and `jobQueue.autoFlushIntervalSeconds` (default `60`).
 
 ---

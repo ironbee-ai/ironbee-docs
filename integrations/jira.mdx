@@ -1,0 +1,142 @@
+---
+title: Jira
+description: Connect a Jira Cloud site so IronBee reads the tickets a pull request names, checks the change against them and writes the result on each ticket.
+icon: "/images/icons/jira.svg"
+keywords: ["Jira", "Jira Cloud", "Atlassian", "work item", "issue tracker", "acceptance criteria", "Forge app", "Jira Service Management"]
+---
+
+The Jira connection links a Jira Cloud site to your IronBee account. IronBee works on the site through its own app, which a site admin installs, and never under your name. The connection gives IronBee:
+
+- **Ticket context.** IronBee reads the Jira work items a pull request or merge request names, and gives them to the code review and to the verification runs of that pull request. Each one says which of the ticket's acceptance criteria the change meets.
+- **Results on the ticket.** Each ticket gets one link to the pull request and one comment, which every later review or verification rewrites.
+
+[Tickets](/code-review/tickets) covers how a pull request names a ticket, what the review and the verification report, and what the comment holds.
+
+<Note>
+  Only Jira Cloud is supported; Jira Data Center isn't. The connection works with repositories on GitHub, GitLab and Bitbucket alike. It makes no repository a project and starts no review or run by itself, and reading and writing tickets uses no credits.
+</Note>
+
+---
+
+## Connect a site
+
+You need:
+- the **owner** or **admin** role in IronBee
+- to be a Jira admin of the site, who can install apps
+
+IronBee is an app on Atlassian's Forge platform. Connecting takes two parts: an admin installs the app on the site, then connects the site to your IronBee account from the app's page in Jira. Atlassian doesn't bring you back to IronBee after the install, so the second part starts in Jira.
+
+In the console, open **Integrations** in the sidebar, select **Jira** and click **Install on Jira**, or **Install on another site** once one is connected. **Connect Jira** opens and walks through four steps, **Install**, **Open in Jira**, **Connect** and **Confirm**:
+
+<Steps>
+  <Step title="Install the app on your Jira site">
+    Click **Open Atlassian's installation page**. Atlassian's page opens and asks which site to install on. Pick the site and install the app. Keep the console's window open and come back to it.
+  </Step>
+  <Step title="Open the IronBee page in Jira">
+    In Jira, click the gear at the top right, then **Marketplace apps**, then **IronBee** in the side menu.
+  </Step>
+  <Step title="Connect to IronBee">
+    On the IronBee page, click **Connect to IronBee**, then open the link that appears under the button, **Finish connecting in IronBee**. The link works once, for ten minutes, and only a Jira admin of the site gets one.
+  </Step>
+  <Step title="Confirm in IronBee">
+    The link opens **Connect Jira to IronBee** in the console, in a new tab, for the IronBee account you're working in: "Connect the Jira site **site** to **account**?" Click **Confirm**. Nothing is connected until an owner or admin of the account does.
+  </Step>
+</Steps>
+
+While you're in Jira, the **Connect Jira** dialog waits for the confirmation and updates by itself; **Check now** reads the connection again. It ends on **Jira is connected**. The site's project keys are listed within a few minutes.
+
+The Jira admin and the IronBee owner or admin can be two people: the admin sends the link, and the owner or admin opens it within the ten minutes.
+
+The IronBee page in Jira says whether the site is connected to an IronBee account. Once it is, the page shows no **Connect to IronBee** button.
+
+### If the connect fails
+
+| Message | What it means |
+|---------|---------------|
+| **This page opens from Jira** | The address carries no link from a site's IronBee page. In Jira, open **Settings > Marketplace apps > IronBee** and click **Connect to IronBee** |
+| **This link is no longer valid** | A link from the site's IronBee page lasts 10 minutes and connects once. Click **Connect to IronBee** in Jira again for a new one |
+| **Your role cannot connect a Jira site here** | Connecting takes the owner or admin role on the IronBee account you're working in. Switch to an account where you have it, or ask one of its owners or admins to open the link |
+| **Your IronBee sign-in was lost** | The connect can't finish without it, and nothing was connected. Sign in again, then open the link again |
+| **This site belongs to another IronBee account** | A Jira site connects to one account at a time. An owner or admin of that account can disconnect it, and then a new link connects it here |
+| **The connection could not be completed right now**, **Could not complete the connection** | Nothing was connected. Click **Try again**. If it keeps failing, click **Connect to IronBee** in Jira again for a new link |
+
+On the IronBee page itself, the page says "Only a Jira admin can connect a site.": for anyone else, **Connect to IronBee** answers with an error and gives no link.
+
+---
+
+## Project keys
+
+A connected site has no repositories to pick. Its row on **Integrations > Jira** shows the **Site** and its **Project keys**, with how many were listed and when.
+
+IronBee finds a ticket by its key. A key such as `PAY-482` belongs to the site whose project keys include `PAY`, so there is nothing to map between repositories and Jira projects: a pull request of any repository in the account can name a ticket of any project the connection sees.
+
+IronBee lists a site's project keys when it connects, once a day, and when you click **Refresh**, at most once an hour. A ticket of a new Jira project is read once the project's key is listed:
+
+| After **Refresh** | What it means |
+|-------------------|---------------|
+| **The project keys will be listed again** | The listing runs within a few minutes, and the count on the row follows it |
+| **A listing was tried within the last hour** | A site is asked at most once an hour. Refresh again later |
+
+Until the first listing, the row reads **First listing still to come**.
+
+---
+
+## What IronBee reads and writes
+
+**It reads** a ticket's title and description, and the fields named **Acceptance Criteria**, **AC**, **Definition of Done** or **Requirements**. It doesn't read a ticket's comments or its sub-tasks. IronBee reads a ticket only when a pull request names it, and the app listens to no events on the site, so an edit to a ticket changes nothing until the pull request's next review or verification.
+
+**It writes** two things on a ticket a pull request names:
+- a link to the pull request, among the ticket's links
+- one comment with the review's and the verifications' results, which each new one rewrites
+
+It never moves a ticket to another status, and it creates no tickets.
+
+**Service projects.** On a ticket of a Jira Service Management project, the comment is an internal one. The customer who raised the request doesn't see the comment or the link in the portal, and gets no email about them.
+
+When an admin installs the app, Atlassian asks to let it read and write the site's work items. Everything IronBee writes appears as the app's own user.
+
+To stop the writing and keep the reading, turn off **Write results back to tickets**. See [Tickets](/code-review/tickets#settings).
+
+---
+
+## Managing the connection
+
+Each site's row shows its status, **Active** or **Suspended**. Only owners and admins can refresh and disconnect. An account can connect more than one site.
+
+**Suspended.** When Jira stops letting IronBee's app into the site, the row reads **This connection is suspended**, with the reason:
+
+| Reason | What to do |
+|--------|------------|
+| "The app is no longer installed on this site, or its token expired." | Install the app again if it was removed, then click **Connect to IronBee** on the site's IronBee page |
+| "The app was installed again on this site. Press Connect on the site's IronBee page." | Click **Connect to IronBee** on the site's IronBee page |
+| "Jira refused the app on this site." | Click **Connect to IronBee** on the site's IronBee page |
+
+The site's tickets aren't read until it's connected again. Reviews and verification runs go on without them.
+
+**Disconnect.** Click **Disconnect** on the site's row. IronBee stops reading the site's tickets and writing its results on them. What it already wrote stays on the tickets, and the app stays installed on the Jira site, where an admin can remove it. To connect again, click **Connect to IronBee** on the site's IronBee page.
+
+---
+
+## Troubleshooting
+
+| Symptom | Likely cause |
+|---------|--------------|
+| Atlassian doesn't come back to IronBee after the install | Expected. In Jira, open **Settings > Marketplace apps > IronBee** and click **Connect to IronBee** |
+| **Connect to IronBee** in Jira gives an error and no link | You aren't a Jira admin of the site. Only a Jira admin can connect it |
+| A ticket named in a pull request isn't picked up | Its project's key isn't listed yet: click **Refresh**. Or the key is written in lower case in the title or the description, where only upper case counts. See [How a pull request names a ticket](/code-review/tickets#how-a-pull-request-names-a-ticket) |
+| A public repository's pull request shows no Jira tickets | On a public repository, **Tickets** set to **Automatic** reads only the repository's own public issues. See [Public repositories](/code-review/tickets#public-repositories) |
+| The ticket has no comment | **Write results back to tickets** is off, or the pull request comes from a fork of a public repository. The pull request's **Tickets** card in the console says why |
+| The connection reads **Suspended** | The app was uninstalled, or Jira no longer lets it into the site. See [Managing the connection](#managing-the-connection) |
+
+---
+
+## What's next?
+
+<CardGroup cols={2}>
+  <Card title="Tickets" icon="ticket" href="/code-review/tickets">
+    How IronBee finds a pull request's tickets and what it reports on them.
+  </Card>
+  <Card title="Linear" icon="/images/icons/linear.svg" href="/integrations/linear">
+    Connect a Linear workspace the same way.
+  </Card>
+</CardGroup>

@@ -1,0 +1,117 @@
+---
+title: Linear
+description: Connect a Linear workspace so IronBee reads the issues a pull request names, checks the change against them and writes the result on each issue.
+icon: "/images/icons/linear.svg"
+keywords: ["Linear", "Linear workspace", "issue tracker", "acceptance criteria", "team key", "Linear issue"]
+---
+
+The Linear connection links a Linear workspace to your IronBee account. IronBee acts as its own app in the workspace, and never under a person's name. The connection gives IronBee:
+
+- **Ticket context.** IronBee reads the Linear issues a pull request or merge request names, and gives them to the code review and to the verification runs of that pull request. Each one says which of the issue's acceptance criteria the change meets.
+- **Results on the issue.** Each issue gets one link to the pull request and one comment, which every later review or verification rewrites.
+
+[Tickets](/code-review/tickets) covers how a pull request names an issue, what the review and the verification report, and what the comment holds.
+
+<Note>
+  The connection works with repositories on GitHub, GitLab and Bitbucket alike. It makes no repository a project and starts no review or run by itself, and reading and writing issues uses no credits.
+</Note>
+
+---
+
+## Connect a workspace
+
+You need:
+- the **owner** or **admin** role in IronBee
+- to be an admin of the Linear workspace. Only an admin can authorize an app for the whole workspace
+
+<Steps>
+  <Step title="Start from the console">
+    Open **Integrations** in the sidebar, select **Linear** and click **Connect Linear**, or **Connect another workspace** once one is connected.
+  </Step>
+  <Step title="Authorize IronBee in Linear">
+    Linear asks you to authorize the **IronBee AI** application and to pick the teams it may see: every public team, or the teams you choose. Authorize it.
+  </Step>
+  <Step title="Come back to IronBee">
+    Linear brings you back to the console, which reads **Connecting Linear**, then **Linear is connected**, and opens **Integrations > Linear**. The workspace's team keys are listed within a moment.
+  </Step>
+</Steps>
+
+A connect lasts 10 minutes, completes once, and belongs to the person who started it.
+
+### If the connect fails
+
+| Message | What it means |
+|---------|---------------|
+| **IronBee was not installed in Linear** | A Linear workspace admin must install IronBee. Where the workspace approves applications first, an admin approves IronBee there. Nothing was connected |
+| **This connection is no longer pending** | The 10 minutes passed, the connect was already completed, or someone else started it. Click **Start again** |
+| **Your role cannot connect a Linear workspace here** | Connecting takes the owner or admin role on the IronBee account the connect was started for |
+| **Your IronBee sign-in was lost** | Sign in again, then check **Integrations > Linear**. Connect again if the workspace isn't there |
+| **This workspace belongs to another IronBee account** | A Linear workspace connects to one account at a time. An owner or admin of that account can disconnect it, and then it can be connected here |
+| **Linear no longer takes this authorization** | An authorization is good once and for a short while. Click **Start again** |
+| **Linear did not answer** | Nothing was connected. Click **Start again** in a moment |
+| **Could not complete the connection** | Check **Integrations > Linear**, and click **Start again** if the workspace isn't there |
+
+---
+
+## Team keys
+
+A connected workspace has no repositories to pick. Its row on **Integrations > Linear** shows the **Workspace** and its **Team keys**, with how many were listed and when.
+
+IronBee finds an issue by its key. A key such as `ENG-214` belongs to the workspace whose team keys include `ENG`, so there is nothing to map between repositories and teams: a pull request of any repository in the account can name an issue of any team the app sees.
+
+IronBee lists the keys of the teams its app sees when the workspace connects, once a day, and when you click **Sync now**, at most once an hour. An issue of a new team is read once the team's key is listed. Until the first listing, the row reads **First listing still to come**.
+
+To change which teams the app sees, a workspace admin changes the application's team access in Linear.
+
+---
+
+## What IronBee reads and writes
+
+**It reads** an issue's title and description. It doesn't read an issue's comments or its sub-issues. IronBee reads an issue only when a pull request names it, and Linear sends IronBee no events, so an edit to an issue changes nothing until the pull request's next review or verification.
+
+**It writes** two things on an issue a pull request names:
+- a link to the pull request, among the issue's links, unless the issue already links that pull request
+- one comment with the review's and the verifications' results, which each new one rewrites
+
+It never moves an issue to another status, and it creates no issues.
+
+The authorization asks for read and write access to the teams you picked. Everything IronBee writes appears as the application's own user.
+
+To stop the writing and keep the reading, turn off **Write results back to tickets**. See [Tickets](/code-review/tickets#settings).
+
+---
+
+## Managing the connection
+
+Each workspace's row shows its status, **Active** or **Suspended**. Only owners and admins can sync, reconnect and disconnect. An account can connect more than one workspace.
+
+**Sync now** renews IronBee's access to the workspace and lists its team keys again. The row follows once the sync has run.
+
+**Suspended.** When Linear stops accepting IronBee's access, the row reads **This connection is suspended**, with the reason, such as "Linear no longer accepts IronBee's access to this workspace: it was revoked in Linear, or it was not renewed in time." The workspace's issues aren't read until it's connected again, and reviews and verification runs go on without them. Click **Reconnect**: a Linear workspace admin must authorize the application again.
+
+**Disconnect.** Click **Disconnect** on the workspace's row. IronBee stops reading the workspace's issues and writing its results on them, and asks Linear to end its access to the workspace. What it already wrote stays on the issues. To connect again, click **Connect Linear**.
+
+---
+
+## Troubleshooting
+
+| Symptom | Likely cause |
+|---------|--------------|
+| Linear refuses the authorization | You aren't an admin of the workspace, or the workspace approves applications first and IronBee isn't approved yet |
+| An issue named in a pull request isn't picked up | Its team isn't one the application sees, or the team's key isn't listed yet: click **Sync now**. Or the key is written in lower case in the title or the description, where only upper case counts. See [How a pull request names a ticket](/code-review/tickets#how-a-pull-request-names-a-ticket) |
+| A public repository's pull request shows no Linear issues | On a public repository, **Tickets** set to **Automatic** reads only the repository's own public issues. See [Public repositories](/code-review/tickets#public-repositories) |
+| The issue has no comment | **Write results back to tickets** is off, or the pull request comes from a fork of a public repository. The pull request's **Tickets** card in the console says why |
+| The connection reads **Suspended** | The application was revoked in Linear. Click **Reconnect** |
+
+---
+
+## What's next?
+
+<CardGroup cols={2}>
+  <Card title="Tickets" icon="ticket" href="/code-review/tickets">
+    How IronBee finds a pull request's tickets and what it reports on them.
+  </Card>
+  <Card title="Jira" icon="/images/icons/jira.svg" href="/integrations/jira">
+    Connect a Jira Cloud site the same way.
+  </Card>
+</CardGroup>

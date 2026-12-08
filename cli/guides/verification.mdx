@@ -8,7 +8,7 @@ When your agent finishes editing code, IronBee runs **verification cycles** to c
 `ironbee install` walks you through three setup choices **in this order** - and each section below shows that install step first, then the command to change it later:
 
 1. **[Mode](#verification-modes)** - enforce, assist, or monitoring-only (and, for enforce, how [strict](#strict-mode) to be and whether a failing verdict [blocks or just reports](#fix-enforcement-block-on-a-fail-or-just-report-it)).
-2. **[Platforms](#verification-platforms)** - which runtime cycles gate a change (browser, node, python, backend, android, terminal).
+2. **[Platforms](#verification-platforms)** - which runtime cycles gate a change (browser, node, python, backend, android, ios, terminal).
 3. **[Project checks](#project-checks-run-first-lint-tests-types)** - deterministic lint / test / typecheck commands to run first.
 
 The rest of the page covers [how the verifier runs](#how-verification-runs-the-verifier-sub-agent), [verify-vs-fix](#verify-only-vs-fix-mode), [N/A verdicts](#when-a-change-has-nothing-to-verify-na-verdicts), and [custom scenarios](#custom-verification-scenarios).
@@ -121,7 +121,7 @@ The master and `auto` toggles accept the same target flags as everything else (`
 
 ## Verification platforms
 
-Each platform is a separate cycle with its own tools. IronBee installs all six, but only some are active by default:
+Each platform is a separate cycle with its own tools. IronBee installs all seven, but only some are active by default:
 
 | Platform | Default | What it verifies | Tool prefix |
 |----------|---------|------------------|-------------|
@@ -130,13 +130,14 @@ Each platform is a separate cycle with its own tools. IronBee installs all six, 
 | **Python** | Opt-in | Python backends: attaches to a running process over debugpy/DAP, sets probes, dumps threads, and captures outbound HTTP | `pdt_*` |
 | **Backend** | Opt-in | Any backend runtime: drives real HTTP, gRPC, GraphQL, or WebSocket calls and checks the responses | `bedt_*` |
 | **Android** | Opt-in | Android app changes: drives an emulator over ADB, launches the app, taps and swipes, takes screenshots and UI snapshots, reads Logcat, and captures HTTP traffic | `adt_*` |
+| **iOS** | Opt-in | iOS app changes: drives the app in the iOS Simulator, launches it, taps and swipes, takes screenshots and UI snapshots, reads the app's log, and audits accessibility. Runs on macOS with Xcode only | `idt_*` |
 | **Terminal** | Opt-in | CLI, REPL and TUI changes: spawns the program in a pseudo-terminal (PTY), sends input, and reads the output the same way `tmux` drives a pane | `tdt_*` |
 
 <Note>
   Every enabled cycle's tools are served by a **single `ironbee-devtools` MCP server** (a "compose" server that multiplexes them under their fixed per-platform prefixes). The completion gate still routes each tool call to its cycle by that prefix - so `browser-devtools`, `node-devtools`, etc. remain the *logical* cycle names even though there's just one physical server. Enabling or disabling a cycle changes which prefixes that one server exposes.
 </Note>
 
-The browser cycle covers most frontend work out of the box. The Node, Python, backend, Android, and terminal cycles stay off until you opt in, so those changes aren't gated until you ask for it.
+The browser cycle covers most frontend work out of the box. The Node, Python, backend, Android, iOS, and terminal cycles stay off until you opt in, so those changes aren't gated until you ask for it.
 
 ### Choosing platforms at install
 
@@ -176,9 +177,11 @@ Here's each platform, and what its row looks like in that picker.
 
 <img src="/images/cli/platform-selection_backend.png" alt="Platform multi-select with backend checked and the cursor on the backend row" style={{borderRadius:'8px',width:'100%'}} />
 
-**Android** - device/emulator drive, taps, swipes, screenshots, UI snapshots, Logcat, HTTP capture:
+**Android** - an Android device or emulator: UI interactions, screenshots, UI snapshots, Logcat, HTTP capture. See [Mobile verification](/cli/guides/mobile#android):
 
 <img src="/images/cli/platform-selection_android.png" alt="Platform multi-select with android checked and the cursor on the android row" style={{borderRadius:'8px',width:'100%'}} />
+
+**iOS** - the iOS Simulator, on macOS only: UI interactions, screenshots, UI snapshots, the app's log, and an accessibility audit. Its row reads `ios` in the picker. On a Mac, install then checks Xcode, the simulator runtime and the simulators; see [Mobile verification](/cli/guides/mobile#ios).
 
 **Terminal** - CLI / REPL / TUI driving over a PTY: spawn a program, send keystrokes, capture output and exit codes. There are no screenshots here, so terminal is **not** a recording cycle.
 
@@ -194,10 +197,13 @@ To change platforms **after** install (rather than re-running it), each has an `
 | `ironbee python enable` | Turn on Python runtime verification (needs debugpy in the target env) |
 | `ironbee backend enable` | Turn on backend protocol verification |
 | `ironbee android enable` | Turn on Android device/emulator verification |
+| `ironbee ios enable` | Turn on iOS Simulator verification (macOS with Xcode) |
 | `ironbee terminal enable` | Turn on terminal (CLI / REPL / TUI) verification |
 | `ironbee browser disable` | Turn off the browser cycle (e.g. backend-only projects) |
 
 Re-enabling is the inverse: `ironbee browser enable`, `ironbee node disable`, and so on. Changes are written to the project config and your client's hooks/tools are re-rendered automatically.
+
+The iOS platform has one more command, `ironbee ios setup`, which gets a Mac ready for it. See [Mobile verification](/cli/guides/mobile#get-the-mac-ready).
 
 By default these write to the project config (`<project>/.ironbee/config.json`). To target a different layer:
 
@@ -457,6 +463,9 @@ To capture a flow once and replay it by name instead of re-typing it every time,
 <CardGroup cols={2}>
   <Card title="Saved scenarios" icon="bookmark" href="/cli/guides/scenarios">
     Capture reusable verification flows and replay them by name.
+  </Card>
+  <Card title="Mobile verification" icon="smartphone" href="/cli/guides/mobile">
+    Set up the iOS Simulator or an Android device, and see what counts as evidence.
   </Card>
   <Card title="Verification context" icon="file-text" href="/cli/guides/verification-context">
     Give the agent area-specific instructions with `.ironbee/VERIFICATION.md` files.

@@ -45,6 +45,20 @@ Pick one and click **Save**. The change takes effect on the next deployment. A G
 
 ---
 
+## Verify pull requests from forks
+
+On a github.com repository's project, the **Verify pull requests from forks** card decides whether a pull request from a fork can be verified. It's off until an owner or an admin turns it on.
+
+GitHub gives a fork's workflow run none of your secrets, so such a run has no IronBee API key. With the switch on, the [IronBee GitHub Action](/github-action/guides/running-in-ci#forks) in that run proves to IronBee that it's a real workflow run of your repository, and IronBee starts the verification on this project itself.
+
+- **Who can start one:** anyone who opens a pull request from a fork of the repository. Each verification uses your account's credits.
+- **When it starts:** once GitHub runs the pull request's workflow. To approve every run yourself first, open the repository's Actions settings on GitHub and choose **Require approval for all external contributors** on a public repository, or **Require approval for fork pull request workflows** on a private one.
+- **Limits:** at most 10 verifications per pull request in 24 hours, and each runs for 30 minutes at most.
+
+On a GitLab or Bitbucket project, or a repository on a registered GitHub host, the card says the setting is available for repositories on github.com only. Members and billing admins see it read-only, and so does everyone on an archived project.
+
+---
+
 ## Archive a project
 
 Archiving takes a project out of use without deleting anything. Projects are never deleted.

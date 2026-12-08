@@ -127,7 +127,9 @@
               "integrations/gitlab-self-managed",
               "integrations/bitbucket",
               "integrations/vercel",
-              "integrations/netlify"
+              "integrations/netlify",
+              "integrations/jira",
+              "integrations/linear"
             ]
           },
           {
@@ -255,6 +257,7 @@
               "cli/guides/authentication",
               "cli/guides/managing-projects",
               "cli/guides/verification",
+              "cli/guides/mobile",
               "cli/guides/verification-context",
               "cli/guides/verification-jobs",
               "cli/guides/code-review",
@@ -379,7 +382,8 @@
                   "code-review/overview",
                   "code-review/on-github",
                   "code-review/on-gitlab",
-                  "code-review/on-bitbucket"
+                  "code-review/on-bitbucket",
+                  "code-review/tickets"
                 ]
               },
               {

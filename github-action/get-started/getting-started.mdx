@@ -175,7 +175,7 @@ The action needs these GitHub token permissions:
 | `pull-requests: write` | Post the verification report and open fix pull requests |
 | `issues: write` | Update the report comment, and react to comment commands |
 
-A pull request from a fork receives no secrets, so no verification can run there. The action detects it and says so instead of failing on an empty key.
+A pull request from a fork receives no secrets. The action verifies it only when **Verify pull requests from forks** is on for the project; otherwise it ends with a notice instead of failing on an empty key. See [Forks](/github-action/guides/running-in-ci#forks).
 
 ---
 

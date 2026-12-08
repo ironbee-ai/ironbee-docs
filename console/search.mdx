@@ -1,10 +1,10 @@
 ---
 title: Search
-description: Jump to a project with the command palette, or query your account's data with the query builder.
+description: Jump to a page, a setting or a project with the command palette, or query your account's data with the query builder.
 ---
 
 The console has two kinds of search:
-- the **command palette**, for jumping to a project
+- the **command palette**, for jumping to a page, a setting or a project
 - the **Search** page, for querying the data behind your projects
 
 ---
@@ -13,8 +13,19 @@ The console has two kinds of search:
 
 Press `⌘K` (or `Ctrl+K`), or click **Search projects or anything...** in the top bar.
 
-- Type at least 3 characters to find a project by name. Picking one opens its **Code review** tab.
-- With an empty query, the palette shows your **Recent** projects and the **Navigation** shortcut **Go to Projects**. Picking a recent project opens its [Verifications](/console/verifications) tab.
+The palette's field reads **Search pages, settings and projects...**, and its results come in three groups:
+
+| Group | What it finds | Picking one |
+|-------|---------------|-------------|
+| **Settings** | A single setting of code review, the code wiki or code security, at the account's level or a project's, and a project's **Verify pull requests from forks** | Opens the settings page, scrolls to the setting and marks it for a moment |
+| **Pages** | A page of the console: the sidebar's pages, the pages under **Settings**, a project's tabs and a project's settings pages | Opens the page |
+| **Projects** | A project by its name | Opens the project's **Code review** tab |
+
+- Pages and settings show from 2 characters, projects from 3.
+- You don't need a setting's exact name. The palette also knows other words people use for it, and finds it from a whole question typed as you'd ask it.
+- A page or a setting that belongs to a project opens in the project you're on. Anywhere else the palette asks **Choose a project**, and lists only the projects that have it.
+- Pages and settings your [role](/console/roles) can't open don't show.
+- With an empty query, the palette shows your **Recent** projects and the sidebar's **Pages**. Picking a recent project opens its [Verifications](/console/verifications) tab.
 
 <img className="ib-shot ib-shot-light" src="/images/console/insights/search-command-palette-light.png" alt="The command palette with an empty query, showing a Recent project and the Go to Projects shortcut" />
 <img className="ib-shot ib-shot-dark" src="/images/console/insights/search-command-palette-dark.png" alt="The command palette with an empty query, showing a Recent project and the Go to Projects shortcut" />

@@ -79,6 +79,12 @@ An OAuth token acts with your [role](/console/roles) in the account. Starting or
 
 When your remote is on a host other than github.com, gitlab.com and bitbucket.org, the command also uses the credential to ask IronBee which hosts are your account's GitHub and GitLab hosts, before it binds the run. See [Your account's GitHub and GitLab hosts](/cli/concepts/projects#your-accounts-github-and-gitlab-hosts).
 
+### A pull request from a fork
+
+GitHub gives a fork's workflow run no secrets, so it has no credential to start a run with. When `IRONBEE_CLAIM_PROOF` is set, which the [IronBee GitHub Action](/github-action/guides/running-in-ci#forks) does, `ironbee verify run web` and `ironbee verify run api` claim the run instead: IronBee confirms the workflow run through its GitHub App and starts the verification on the repository's own project, if [**Verify pull requests from forks**](/console/project-settings#verify-pull-requests-from-forks) is on for it. The command reads and sends no API key or token.
+
+A claimed run needs `--port` and `--pr`, and works on github.com only. It refuses the flags IronBee decides itself: `--url`, `--environment`, `--header`, `--secret-header`, `--project`, `--commit`, `--base`, `--no-repo`, `--no-diff`, `--name` and `--no-wait`. A refused claim exits `1`, and with `--json` the failure's `error.code` is `NOT_ENABLED`, `LIMIT_REACHED`, `RUN_NOT_VERIFIED`, `STALE_RUN`, `UNAVAILABLE` or `BAD_REQUEST`.
+
 ---
 
 ## Flags

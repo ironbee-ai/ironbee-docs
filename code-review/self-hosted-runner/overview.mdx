@@ -54,6 +54,7 @@ A repository is reviewed by IronBee's cloud or by the runner, never both. The ru
 
 - **Remember across pull requests.** In the cloud, a finding people turn down is kept, and later reviews of the repository leave out findings like it. Those records quote the finding and its code, so IronBee can't keep them for a self-hosted run. The runner still honors what people said on the pull request it's reviewing. To stop a kind of finding coming back on the next pull request, write a [rule or a memory](/code-review/rules-and-memories).
 - **Show findings in the console.** The console's pull request pages with findings, code and summaries are built from what IronBee stores, and none of that is sent. Your team reads its reviews on the pull request.
+- **Read tickets.** A review on the runner gets no [tickets](/code-review/tickets): it isn't given the Jira, Linear, GitHub or GitLab tickets a pull request names, its summary has no **Tickets** section, and nothing is written on a ticket.
 - **Review pull requests from forks.** A fork's pipeline gets none of your secrets, or doesn't run at all, so nothing can be written there.
 
 ---
