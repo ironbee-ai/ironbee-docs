@@ -12,13 +12,13 @@ When you run `ironbee install` in a project where [Claude Code](https://docs.ant
 | File | What it does |
 |------|--------------|
 | `.claude/settings.json` | Registers IronBee's hooks and the permissions the agent needs |
-| `.claude/skills/ironbee-verification.md` | The verification skill the agent follows (enforce mode) |
+| `.claude/skills/ironbee-verification/SKILL.md` | The verification skill the agent follows (enforce mode). CLI versions before 0.56.0 wrote it as `.claude/skills/ironbee-verification.md`, which Claude Code doesn't list as a skill; an upgrade removes that file |
 | `.claude/rules/ironbee-verification.md` | The always-on verification rule that enforces the gate (enforce mode) |
 | `.claude/commands/ironbee-verify.md` | The `/ironbee-verify` slash command |
 | `.claude/commands/ironbee-review.md` | The `/ironbee-review` slash command, for a [code review](/cli/guides/code-review#from-a-coding-agent) of your working tree. Only you can run it |
 | `.claude/commands/ironbee-{manage,search,run,sync}-scenario.md` | The [saved-scenario](/cli/guides/scenarios) slash commands |
 | `.claude/agents/ironbee-scenario.md` | The **scenario sub-agent** that authors, searches, and re-runs [saved scenarios](/cli/guides/scenarios) (like the verifier, it owns the scenario tools and can't edit your code) |
-| `.claude/agents/ironbee-verifier.md` | The **verifier sub-agent** that actually runs the cycles. A single **`ironbee-devtools`** MCP server - it serves every enabled cycle's tools (`bdt_*` / `ndt_*` / `pdt_*` / `bedt_*` / `adt_*` / `tdt_*`), plus the shared `ibdt_*` family (batch execute, scenario run/CRUD, o11y trace helpers), under one entry - is rendered **inline** into this file so it's scoped to the sub-agent. It also gets read-only `Read` / `Grep` / `Glob` (to understand the change) but **no edit tools** |
+| `.claude/agents/ironbee-verifier.md` | The **verifier sub-agent** that actually runs the cycles. A single **`ironbee-devtools`** MCP server - it serves every enabled cycle's tools (`bdt_*` / `ndt_*` / `pdt_*` / `bedt_*` / `adt_*` / `idt_*` / `tdt_*`), plus the shared `ibdt_*` family (batch execute, scenario run/CRUD, o11y trace helpers), under one entry - is rendered **inline** into this file so it's scoped to the sub-agent. It also gets read-only `Read` / `Grep` / `Glob` (to understand the change) but **no edit tools** |
 | `.claude/commands/ironbee-issue-track.md` | The `/ironbee-issue-track` command - written only when an [issue tracker](/cli/guides/issue-tracking) is connected |
 | `.claude/agents/ironbee-issue-tracker.md` | The **issue-tracker sub-agent** `/ironbee-issue-track` delegates to (Jira/Linear tools scoped to it; GitHub driven via `gh`) - written only when an issue tracker is connected |
 | `.claude/settings.local.json` | The [auto-mode allowlist carve-out](#auto-mode-and-the-verifier) for the verifier - written only when verification is active and `claude.autoModeAllowlist.enable` isn't `false`. Merged into any existing local settings |
@@ -88,6 +88,8 @@ In [assist mode](/cli/guides/verification#assist-mode-default) - which is manual
 ## Verification runs in a sub-agent
 
 On Claude Code, the main agent does **not** drive the devtools tools itself. They're scoped to a dedicated `ironbee-verifier` sub-agent: a single `ironbee-devtools` MCP server - serving every enabled cycle - is rendered inline into `.claude/agents/ironbee-verifier.md`. When verification is needed - automatically at the gate, or manually via `/ironbee-verify` - the main agent **spawns the verifier**, which runs every active cycle's tools and submits the verdict, then hands back a short summary.
+
+The message IronBee gives the main agent when a session starts says the same: hand the verification to `ironbee-verifier`, don't verify with a browser, simulator or script of its own, and don't submit a verdict. In assist mode it adds that a failed verification is reported and left as it is, unless you ask for a fix with `/ironbee-verify fix` or in your own words.
 
 This keeps the heavy devtools output (DOM snapshots, console logs, screenshots) in the sub-agent's context instead of flooding the main conversation. The sub-agent shares the parent session, so its verification events, tool calls, and verdict all land in the same session timeline - each tagged with its `agent_name` so the Console shows who did what.
 

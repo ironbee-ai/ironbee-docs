@@ -111,7 +111,7 @@ Then it walks you through a few quick arrow-key pickers. First, **which verifica
 Then, unless you chose `monitor`, **which platforms to verify**:
 
 - **Browser**: on by default; covers most frontend work.
-- **Node**, **Python**, **Backend**, **Android**, and **Terminal**: opt-in; enable any you want gated.
+- **Node**, **Python**, **Backend**, **Android**, **iOS**, and **Terminal**: opt-in; enable any you want gated. For a mobile app, see [Mobile verification](/cli/guides/mobile).
 - Not sure which to pick? Press **`s`** to let IronBee analyze your project with your AI client (Claude Code, Codex or Cursor) and suggest the set.
 
 Unless you chose `monitor`, the installer can also set up [project checks](/cli/guides/verification#project-checks-run-first-lint-tests-types) (beta): commands such as lint and tests that run first in every verification. In enforce mode a failing required check blocks completion. In assist mode the checks run when the agent verifies, but never block.

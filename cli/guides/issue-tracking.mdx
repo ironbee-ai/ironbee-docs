@@ -5,7 +5,7 @@ description: Connect Jira, Linear, or GitHub Issues - verify against tickets, re
 
 IronBee can connect your project to an **issue tracker** - [Jira](#set-up-jira), [Linear](#set-up-linear), or [GitHub Issues](#github-issues) - and use it in two directions:
 
-- **In the agent session:** the `/ironbee-issue-track` command reads a ticket, verifies your changes against its acceptance criteria, and reports the result back to the tracker - with the verification's screenshots and a deep-link to the session timeline in the Console.
+- **In the agent session:** the `/ironbee-issue-track` command reads a ticket, verifies your changes against its acceptance criteria, and reports the result back to the tracker - with the verification's screenshots and a link to the verification in the Console.
 - **In the Console:** [VCS linkage](#vcs-linkage-sessions-to-prs-and-issues) ties each agent turn to the pull request it produced and the issues that PR closes, so verification data is attributable to *"the work behind PROJ-123"* instead of an opaque session ID.
 
 Several trackers can be connected at once - one integration surface carries all of them.
@@ -97,7 +97,7 @@ One command, four modes:
 
 `<ref>` can be an exact issue key or free text - the integration searches the tracker, proceeding on a single match and asking you to choose when there are several. With more than one tracker connected, pick one with an optional leading provider word: `/ironbee-issue-track linear ENG-42`.
 
-**The report is evidence-backed.** After a verification, the integration recovers that cycle's capture artifacts (screenshots, snapshots) from the session log and attaches them to the ticket, together with a `🔗 View in IronBee` deep-link to the exact session timeline in the Console. Reviewers jump from the ticket straight to the run.
+**The report is evidence-backed.** After a verification, the integration recovers that cycle's capture artifacts (screenshots, snapshots) from the session log and attaches them to the ticket, together with a `🔗 View in IronBee` link to the verification's own page in the Console. Reviewers jump from the ticket straight to the run.
 
 <Note>
   The command is installed in enforce and assist modes (in assist it's [user-invocable only](/cli/clients/claude-code#assist-mode-commands-are-user-only), never auto-invoked by the model). It's never proactive - issue-tracker operations run only when you ask.

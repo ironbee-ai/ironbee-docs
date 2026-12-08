@@ -1,0 +1,202 @@
+---
+title: Mobile verification
+sidebarTitle: Mobile
+description: Verify iOS and Android app changes with the CLI. Set up the iOS Simulator or an Android device, and see what counts as evidence.
+---
+
+IronBee verifies a mobile app the way it verifies a web page: the agent drives the running app, looks at the screen, and reads the logs before it calls the change done. Two [verification platforms](/cli/guides/verification#verification-platforms) do this, and both are opt-in:
+
+| | iOS | Android |
+|---|---|---|
+| Drives the app in | The iOS Simulator | An emulator or a connected device, over ADB |
+| Runs on | macOS with Xcode | Any machine with ADB |
+| Turn it on | `ironbee ios enable` | `ironbee android enable` |
+| Tool prefix | `idt_*` | `adt_*` |
+
+A native Swift or Kotlin app uses one of them. A React Native or Flutter app usually uses [both](#react-native-and-flutter-projects).
+
+---
+
+## iOS
+
+### What you need
+
+- **A Mac with Xcode 16 or later.** The Command Line Tools alone aren't enough: the iOS Simulator ships with full Xcode.
+- **An iOS simulator runtime.** It's a download of several GB, and IronBee never starts it without asking.
+- **A simulator.** If the Mac has none, IronBee creates one.
+
+The iOS platform drives simulators only. It doesn't drive a physical iPhone or iPad, and it needs no signing setup.
+
+### Turn it on
+
+Pick `ios` in the platform list when you run [`ironbee install`](/cli/guides/managing-projects#choosing-which-platforms-to-verify), or turn it on later:
+
+```bash
+ironbee ios enable
+```
+
+On a Mac, in an interactive terminal, both then [check the Mac](#get-the-mac-ready) and build IronBee's simulator runner, so the first verification doesn't pay for it. In a non-interactive shell, `ironbee ios enable` only writes the config and tells you to run `ironbee ios setup`.
+
+`ironbee ios disable` turns the platform off. Both commands take the same `-g`, `--local`, `-p` and `--client` flags as [every platform command](/cli/guides/verification#enable-or-disable-a-platform).
+
+Once it's on, a change to a Swift or Objective-C source, a storyboard or xib, an asset catalog, a strings file or an `Info.plist` asks for an iOS verification. See the [default patterns](/cli/configuration/configuration#verification-cycles).
+
+<Note>
+  The browser platform is on by default and also watches `.swift`, `.kt` and `.dart` files. If your app has no web build, run `ironbee browser disable`, or every mobile change also asks for a browser verification.
+</Note>
+
+### Get the Mac ready
+
+```bash
+ironbee ios setup
+```
+
+The command checks three things in order and stops at the first one it can't settle.
+
+**1. Xcode.** IronBee reads which developer tools the Mac has selected. It runs none of the fixes for you, because each one needs your password or Xcode itself:
+
+| What it finds | What to do |
+|---------------|------------|
+| No developer tools are selected | Install Xcode from the App Store, then run `sudo xcode-select -s /Applications/Xcode.app` |
+| Only the Command Line Tools are selected | Run `sudo xcode-select -s /Applications/Xcode.app`, after installing Xcode if it's missing |
+| Xcode's license hasn't been accepted | Run `sudo xcodebuild -license accept` |
+| Xcode doesn't answer within 20 seconds | Open Xcode once, so it finishes its first launch, then run the command again |
+
+**2. The simulator runtime.** When no iOS runtime is installed, IronBee asks whether to download it now, and names the command it runs: `xcodebuild -downloadPlatform iOS`. Answer no and nothing is downloaded; run that command or `ironbee ios setup` again when you want it.
+
+**3. A simulator.** When the Mac has no simulator, you pick the model to create from a list of recent iPhones and iPads. Press **Esc** to create none now: the first verification then creates a current iPhone by itself. When simulators already exist, the command lists them and asks whether to create another.
+
+| Flag | Effect |
+|------|--------|
+| `-y`, `--yes` | Download a missing runtime and create the default simulator without asking |
+| `--model <name>` | Create a simulator of this model, for example `--model "iPhone Air"` |
+
+The command changes no IronBee config. It exits with `1` when the Mac isn't ready, so you can use it in a setup script.
+
+### On Linux and Windows
+
+The config is shared with your team, so `ios` can be on in a project that some people open on Linux or Windows. There the iOS platform never takes part in a verification, and nobody is asked for iOS evidence. `ironbee ios enable` and `ironbee install` say so when you turn it on from such a machine, and `ironbee ios setup` has nothing to do.
+
+---
+
+## Android
+
+```bash
+ironbee android enable
+```
+
+The Android platform drives an emulator or a connected device over ADB, so it runs wherever ADB does. Once it's on, a change to a Kotlin or Java source, a resource XML or an `AndroidManifest.xml` asks for an Android verification.
+
+When the agent connects to a device, IronBee installs a small helper app on it, `ai.ironbee.devtools.helper`. The helper reads the screen and sends taps and gestures much faster than ADB commands do, and pinch and multi-finger taps need it. When the helper can't start, IronBee falls back to ADB commands. IronBee also wakes the device and keeps its screen on for the session, then puts the setting back.
+
+---
+
+## React Native and Flutter projects
+
+`ironbee install` recognizes a React Native project (Expo included) and a Flutter project, and changes two things:
+
+- **The platform list starts with `ios` and `android` checked**, not `browser`. The browser is checked too only when the project has a web build.
+- **It asks which platforms the shared code verifies on.** Your JavaScript, TypeScript or Dart code runs on both platforms, so you choose whether a change to it asks for an iOS verification, an Android one, or both.
+
+The answer is written to the committed project config as [`additionalVerifyPatterns`](/cli/configuration/configuration#verification-cycles) of the platforms you chose: `**/*.{ts,tsx,js,jsx}` for React Native, `lib/**/*.dart` and `pubspec.yaml` for Flutter. In a non-interactive shell install doesn't ask; run it in a terminal, or add the patterns by hand.
+
+If the browser platform stays on in a project with no web build, install warns you that changes to the shared code also ask for a browser verification.
+
+---
+
+## What a mobile verification does
+
+1. **Connects to a device.** On iOS this is a simulator, which IronBee boots, and creates when none exists. The first connect on a Mac takes from a few seconds to a few minutes, because the simulator boots and the runner is built once. The Simulator window opens in the background so you can watch.
+2. **Builds and installs the changed app.** The agent uses your project's own tooling: `xcodebuild` and `simctl` for an Xcode project, Gradle for an Android one, or the run command of React Native, Expo or Flutter.
+3. **Drives the app.** It launches the app, reads the screen as a UI snapshot, and taps, types, scrolls, swipes, drags and pinches as a user would.
+4. **Captures evidence**, then submits the [verdict](/cli/concepts/how-it-works#the-verdict).
+
+A device is used by one session at a time. When another IronBee session holds the device, the agent picks a free one or stops and tells you. It doesn't take the device over.
+
+### What counts as evidence
+
+The agent must connect to a device, and then complete one of these paths:
+
+| Path | What the agent does | Platforms |
+|------|---------------------|-----------|
+| Device evidence | Launches or interacts with the app, takes a screenshot, and takes a UI snapshot | iOS, Android |
+| Log evidence | Reads the app's log, for a change with nothing to see on screen | iOS, Android |
+| Network evidence | Reads the app's captured HTTP requests | Android |
+
+On iOS the log holds what the app writes with `Logger`, `os_log` or `NSLog`. A Swift `print` isn't there.
+
+Other tools help a verification without counting as evidence on their own:
+
+- an accessibility audit of the current screen, which reports contrast, missing labels, small tap targets and clipped text as advice
+- dark mode, text size, location, orientation and permission settings
+- system alerts, the keyboard and the clipboard
+- installing, uninstalling and clearing the data of an app
+- on iOS, push notifications and a keychain reset
+- a comparison of the screen with a Figma design, when `FIGMA_ACCESS_TOKEN` is set
+
+To change what a platform requires, see [`alwaysRequired` and `evidencePaths`](/cli/configuration/configuration#verification-cycles).
+
+### Recording
+
+With [`recording.enable`](/cli/configuration/configuration#automatic-pipeline-keys) on, the agent records the screen for the whole verification, as it does in the browser. It connects to the device first, starts the recording, and must stop it before it submits a verdict.
+
+An iOS recording is saved as an MP4 and scaled down so that it uploads quickly.
+
+---
+
+## How iOS and Android differ
+
+The two platforms offer the same tools under the same names wherever the operation is the same. They differ in a few places:
+
+| | iOS | Android |
+|---|---|---|
+| Target | Simulators only | Emulators and connected devices |
+| HTTP capture and stubs | No | Yes |
+| Going back | A back gesture: the navigation bar's back button, else a swipe from the left edge | The BACK key |
+| Foldable devices | Folds and unfolds a simulator that folds | No |
+| Push notifications | Sends one to the app | No |
+| Accessibility audit | Apple's own audit | IronBee's rules |
+
+---
+
+## Settings
+
+The mobile tools read a few environment variables. Set them under [`ironbeeDevTools.env`](/cli/configuration/configuration#devtools-mcp-overrides):
+
+| Variable | Default | What it does |
+|----------|---------|--------------|
+| `IOS_DEFAULT_DEVICE_NAME` | none | The simulator the agent connects to when it names none, for example `iPhone 17` |
+| `IOS_DEFAULT_UDID` | none | The same, by the simulator's UDID |
+| `IOS_RECORDING_MAX_SIDE` | `1280` | The longer side of a saved recording, in pixels. `0` keeps the recording as the simulator made it |
+| `IOS_RECORDING_BIT_RATE` | `800000` | The bit rate of a saved recording, in bits per second |
+| `ANDROID_DEFAULT_SERIAL` | none | The device the agent connects to when it names none and several are attached |
+| `ANDROID_HELPER_ENABLE` | `true` | `false` keeps the helper app off the device |
+| `ANDROID_KEEP_AWAKE_ENABLE` | `true` | `false` leaves the device's screen setting alone |
+| `FIGMA_ACCESS_TOKEN` | none | Turns on the comparison of a screen with a Figma design |
+
+```json
+{
+  "ironbeeDevTools": {
+    "env": { "IOS_DEFAULT_DEVICE_NAME": "iPhone 17" }
+  }
+}
+```
+
+---
+
+## What's next?
+
+<CardGroup cols={2}>
+  <Card title="Verification" icon="shield-check" href="/cli/guides/verification">
+    Modes, platforms and project checks.
+  </Card>
+  <Card title="Configuration" icon="settings" href="/cli/configuration/configuration#verification-cycles">
+    The `ios.*` and `android.*` keys and their default patterns.
+  </Card>
+  <Card title="Saved scenarios" icon="bookmark" href="/cli/guides/scenarios">
+    Capture a mobile flow once and replay it by name.
+  </Card>
+  <Card title="Verification detail" icon="clipboard-check" href="/console/verification-detail">
+    Watch a cycle's recording and screenshots in the console.
+  </Card>
+</CardGroup>

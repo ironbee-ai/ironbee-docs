@@ -119,7 +119,7 @@ Console labels, quoted verbatim:
   - `ironbee verification enable` / `disable`. Enabled means assist mode.
   - `ironbee verification auto enable` switches to enforce mode.
   - `ironbee verification strict|fix|model` adjust the behavior.
-- Platforms: `ironbee <browser|node|python|backend|android|terminal> enable|disable`
+- Platforms: `ironbee <browser|node|python|backend|android|ios|terminal> enable|disable`. The iOS platform runs on macOS with Xcode only and drives simulators, never a physical device; `ironbee ios setup` gets a Mac ready for it. The two mobile platforms are documented on `cli/guides/mobile`; other pages give them a row or a line and a link
 - Platform verification runs: `ironbee verify run web|api`
 - Three config layers:
   - Global: `~/.ironbee/config.json`

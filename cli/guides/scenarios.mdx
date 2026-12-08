@@ -10,7 +10,7 @@ A **scenario** is a reusable, saved verification script - "log in as admin, open
   This page covers the CLI's scenarios, which your AI coding agent writes and runs. The scenarios you write and run in the IronBee console are a separate feature. See [Console scenarios](/console/scenarios).
 </Info>
 
-A scenario drives one or more [verification platforms](/cli/guides/verification#verification-platforms) - a browser scenario drives the browser, an Android scenario the device, a cross-platform one both - and is stored as a script (or a list of [typed steps](#steps-setup-and-teardown)) the `ironbee-devtools` server can execute.
+A scenario drives one or more [verification platforms](/cli/guides/verification#verification-platforms) - a browser scenario drives the browser, an Android or iOS scenario the device or simulator, a cross-platform one both - and is stored as a script (or a list of [typed steps](#steps-setup-and-teardown)) the `ironbee-devtools` server can execute.
 
 <Note>
   Saved scenarios are installed in **enforce** and **assist** modes (the same gating as the verifier). In **monitoring-only** mode the scenario commands and sub-agent aren't installed.

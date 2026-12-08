@@ -156,7 +156,7 @@ An **activity** is one agent turn: from your prompt to the moment the agent stop
 
 ## Verification cycle
 
-A **verification cycle** is one pass of verification inside a session. The CLI verifies through six platforms:
+A **verification cycle** is one pass of verification inside a session. The CLI verifies through seven platforms:
 
 | Platform | Default | Verifies through |
 |----------|---------|------------------|
@@ -164,7 +164,8 @@ A **verification cycle** is one pass of verification inside a session. The CLI v
 | Node | Opt-in | The Node.js runtime: probes, snapshots, outbound HTTP |
 | Python | Opt-in | A running Python process over debugpy: probes, thread dumps, outbound HTTP |
 | Backend | Opt-in | Real HTTP, gRPC, GraphQL or WebSocket calls |
-| Android | Opt-in | An emulator: taps, swipes, screenshots, UI snapshots, Logcat |
+| Android | Opt-in | An emulator or device: taps, swipes, screenshots, UI snapshots, Logcat |
+| iOS | Opt-in | The iOS Simulator, on macOS: taps, swipes, screenshots, UI snapshots, the app's log |
 | Terminal | Opt-in | CLI, REPL and TUI programs in a pseudo-terminal |
 
 Every enabled platform that matches the changed files takes part in the same cycle. Turn platforms on or off with `ironbee <platform> enable|disable`. See [Verification](/cli/guides/verification).
