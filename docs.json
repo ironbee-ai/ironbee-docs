@@ -127,7 +127,9 @@
               "integrations/gitlab-self-managed",
               "integrations/bitbucket",
               "integrations/vercel",
-              "integrations/netlify"
+              "integrations/netlify",
+              "integrations/jira",
+              "integrations/linear"
             ]
           },
           {
