@@ -3,7 +3,7 @@ title: Pricing
 description: IronBee's Free, Team, Enterprise and Open Source plans and credits, and how owners and billing admins manage the plan, seats and invoices.
 ---
 
-IronBee has three plans: **Free**, **Team** and **Enterprise**. Start free, upgrade when your team needs more. Every plan includes code review, verification, Code wiki and code security. Open-source projects can apply for a fourth, the free [Open Source plan](#the-open-source-plan).
+IronBee has three plans: **Free**, **Team** and **Enterprise**. Start free, upgrade when your team needs more. Every plan includes code review, verification, Code wiki and code security.
 
 The plans and prices on this page mirror [ironbee.ai/pricing](https://ironbee.ai/pricing), the current source. If this page and the website ever differ, go by the website.
 
@@ -21,6 +21,8 @@ The tables quote the website.
 | Seats | 3 seats included | Seats as purchased | Custom pricing |
 | Team management | No | Yes | Yes |
 | Retention | 30-day retention | 90-day retention | Custom retention |
+
+An open-source project can apply for a fourth plan, free: a public repository under an OSI-approved license, with at least 100 stars and 10 commits in the last 90 days. See [The Open Source plan](#the-open-source-plan).
 
 ### Products
 
@@ -77,34 +79,70 @@ On the website, **Start for free** and **Get started** open the console's sign-u
 
 ## The Open Source plan
 
-The Open Source plan is free for open-source projects: code review, code security, verification and the code wiki on your public repositories, with no feature held back. There is no subscription and no credit card. The month's credits, and how many jobs run at once, follow the stars of the repositories that show IronBee's badge.
+The Open Source plan gives an open-source project IronBee for free: code review, code security, verification and the code wiki, with Team's features, no subscription and no credit card. It isn't a plan you pick. A project applies, IronBee checks it against the conditions below, and someone at IronBee admits it.
+
+### The conditions
+
+**To get on the plan**, the account must be on **Free**, and one repository of a GitHub organization or a GitLab group connected to it, on github.com or gitlab.com, must meet every condition in this table:
+
+| Condition | What IronBee checks |
+|-----------|---------------------|
+| It's open source | The repository is public, and under an OSI-approved license that GitHub or GitLab names, such as MIT, Apache-2.0, the GPL family, MPL-2.0 or a BSD license |
+| It's the project's own repository | It isn't a fork or a mirror, and it isn't archived |
+| People use it | It has at least 100 stars |
+| It's being worked on | It has at least 10 commits on its default branch in the last 90 days |
+
+One repository that meets all four is enough. Every GitHub organization and GitLab group connected to the account is read.
+
+**To stay on the plan**, two more conditions hold from the day you're admitted:
+
+| Condition | What it means |
+|-----------|---------------|
+| The badge | Within 14 days, one repository with at least 100 stars shows the "Sponsored by IronBee" badge in its README, linked to ironbee.ai, and keeps it. See [The badge](#the-badge) |
+| Public repositories only | IronBee runs only on your public repositories. A private repository can stay connected, and no job runs on it. See [Public repositories only](#public-repositories-only) |
+
+IronBee checks the conditions again once a day.
+
+**A project the check can't read** can still ask, with **Apply anyway**, and IronBee looks at it by hand:
+
+- a project on Bitbucket, which has no stars, or on a [registered host](/integrations/overview#enterprise-hosts), which IronBee doesn't read for this
+- a project under a license the host can't name, such as a dual MIT and Apache-2.0 license
+- a project that can't show the badge, for example because its foundation doesn't allow it
+
+**Who applies:** the account's owner or a billing admin. An account on Team cancels its subscription first, and applies once it's back on Free.
+
+### What you get
 
 | | Open Source |
 |---|---|
 | Price | Free |
-| Credits | By tier, from the star total. See [What you get](#what-you-get) |
+| Credits | By tier, from the star total, in the next table |
 | Seats | Unlimited |
 | Retention | 90-day retention |
 | Features | The same as Team's, except the [self-hosted runner](/code-review/self-hosted-runner/overview), which the plan doesn't include |
-| Repositories | Public repositories only. See [Public repositories only](#public-repositories-only) |
 
-### Who can apply
+The month's credits, and how many code reviews and verifications run at once, come from the star total: the stars of your eligible repositories that show the badge, over every connected GitHub organization and GitLab group together.
 
-An account on **Free** applies, and its owner or billing admin sends the application. An account on Team cancels its subscription first, and applies once it's back on Free.
+| Star total | Credits a month | Code reviews at once | Verifications at once |
+|---|---|---|---|
+| below 1,000 | 500 | 3 | 3 |
+| 1,000 to 9,999 | 1,000 | 5 | 5 |
+| 10,000 to 49,999 | 2,500 | 10 | 10 |
+| 50,000 and above | 5,000 | 20 | 20 |
 
-One repository of a GitHub organization or a GitLab group connected to the account, on github.com or gitlab.com, must meet all of this:
+- With no badge shown yet, the star total is 0 and the account is on the first tier.
+- Forks, mirrors and archived repositories don't count, for the application or for the total.
+- The total is counted again once a day, and a new tier applies right away. If your tier goes down and the month's use is already above the new allowance, new jobs wait until the credits reset.
+- The credits reset each month on the day you were admitted.
+- When you're admitted, the account's **Review depth** is set to **Quick**, which spends the fewest credits. You can change it in the [code review settings](/code-review/settings#what-it-looks-at). A repository's own depth is kept.
 
-- it's public
-- it isn't a fork or a mirror, and isn't archived
-- it's under an OSI-approved license that GitHub or GitLab names, such as MIT, Apache-2.0, the GPL family, MPL-2.0 or a BSD license
-- it has at least 100 stars
-- it has at least 10 commits on its default branch in the last 90 days
+On the plan, the panel reads **Your Open Source plan** and shows:
 
-Every GitHub and GitLab organization connected to the account is read. A project that doesn't fit the check can still ask, with **Apply anyway**:
-
-- a project on Bitbucket, which has no stars, or on a [registered host](/integrations/overview#enterprise-hosts), which IronBee doesn't read for this
-- a project under a license the host can't name, such as a dual MIT and Apache-2.0 license. IronBee confirms such a license by hand
-- a project that can't show the badge, for example because its foundation doesn't allow it
+- **Star total**, with the tier's line, such as "1,000 credits a month · 5 code reviews and 5 verifications at once", and how many more stars the next tier takes. **Your tier** marks the row in the table. When IronBee set your account's limits by hand, the line reads "Set for your account."
+- **The badge**: **Shown**, **Waiting**, **Missing** or **Not checked yet**.
+- **Repositories**: the eligible public repositories of each connected organization, most-starred first, each with its stars and whether its badge counts.
+- **More credits**. See [More credits](#more-credits).
+- "Checked once a day.", with when the last check ran. The first check runs within 15 minutes of the approval.
 
 ### Apply
 
@@ -146,31 +184,6 @@ The reasons under **Not eligible yet**:
 **Apply anyway** opens a box, **Your project's address, and why it belongs**. Write the address and a few lines on the project, and send it. The panel then reads "Request sent on" with the date: IronBee answers by hand. You can send one request a day.
 
 IronBee sends no email about an application. The panel shows where it stands.
-
-### What you get
-
-The month's credits, and how many code reviews and verifications run at once, come from the star total: the stars of your eligible repositories that show the badge, over every connected GitHub organization and GitLab group together.
-
-| Star total | Credits a month | Code reviews at once | Verifications at once |
-|---|---|---|---|
-| below 1,000 | 500 | 3 | 3 |
-| 1,000 to 9,999 | 1,000 | 5 | 5 |
-| 10,000 to 49,999 | 2,500 | 10 | 10 |
-| 50,000 and above | 5,000 | 20 | 20 |
-
-- With no badge shown yet, the star total is 0 and the account is on the first tier.
-- Forks, mirrors and archived repositories don't count, for the application or for the total.
-- The total is counted again once a day, and a new tier applies right away. If your tier goes down and the month's use is already above the new allowance, new jobs wait until the credits reset.
-- The credits reset each month on the day you were admitted.
-- When you're admitted, the account's **Review depth** is set to **Quick**, which spends the fewest credits. You can change it in the [code review settings](/code-review/settings#what-it-looks-at). A repository's own depth is kept.
-
-On the plan, the panel reads **Your Open Source plan** and shows:
-
-- **Star total**, with the tier's line, such as "1,000 credits a month · 5 code reviews and 5 verifications at once", and how many more stars the next tier takes. **Your tier** marks the row in the table. When IronBee set your account's limits by hand, the line reads "Set for your account."
-- **The badge**: **Shown**, **Waiting**, **Missing** or **Not checked yet**.
-- **Repositories**: the eligible public repositories of each connected organization, most-starred first, each with its stars and whether its badge counts.
-- **More credits**. See [More credits](#more-credits).
-- "Checked once a day.", with when the last check ran. The first check runs within 15 minutes of the approval.
 
 ### The badge
 
