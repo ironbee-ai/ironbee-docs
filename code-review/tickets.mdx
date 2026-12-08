@@ -145,7 +145,7 @@ On a Jira Service Management project, the comment is an internal one, so the cus
 | **Write results back to tickets** is off | Nothing more is written. What's already on a ticket stays |
 | The pull request comes from a fork of a public repository | Anyone can open one, so nothing is written on a ticket for it |
 | The issue is in another repository that is public, or whose visibility IronBee doesn't know | The comment could publish a private review's notes on a public issue |
-| The GitHub installation hasn't approved the permission to write issues | GitHub asks each installation to approve it. Once an owner does, the next result writes the comment. See [What the App uses its access for](/integrations/github#what-the-app-uses-its-access-for) |
+| The GitHub installation hasn't approved the permission to write issues | An installation made before IronBee wrote on issues gets a request from GitHub to approve the App's new permission. Once an owner of the organization accepts it, the next result writes the comment. See [What the App uses its access for](/integrations/github#what-the-app-uses-its-access-for) |
 | The ticket's connection is suspended, or the ticket is gone | Connect the site or the workspace again |
 | The tracker didn't answer in time | The next review or verification writes the comment |
 

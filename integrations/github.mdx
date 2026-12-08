@@ -80,7 +80,7 @@ A repository stays a project while the App covers it. To stop reviewing one, tur
 | Access | Why |
 |--------|-----|
 | Repository contents (read and write) | Read the code to review a pull request, to write the code wiki and to scan the default branch when code security is on, and check out the commit under verification during a run. The write access is what GitHub requires to resolve a review thread; IronBee uses it for nothing else |
-| Issues (read and write) | Read the issues a pull request links to, receive the `@ironbee-ai` commands in pull request comments, and write IronBee's comment on the issues a pull request closes. GitHub asks each installation to approve the write access; until an owner approves it, IronBee reads the issues and writes no comment on them. See [Tickets](/code-review/tickets#on-the-ticket) |
+| Issues (read and write) | Read the issues a pull request links to, receive the `@ironbee-ai` commands in pull request comments, and write IronBee's comment on the issues a pull request closes. An installation made before the App asked for the write access gets a request from GitHub to approve it: an owner of the organization accepts it under the installation's settings on GitHub. Until then, IronBee reads the issues and writes no comment on them. See [Tickets](/code-review/tickets#on-the-ticket) |
 | Pull requests (read and write) | Find the pull request behind a commit, post a verification's result as a comment with inline comments on its findings, and post code reviews, their replies and the summary in the description |
 | Checks (read and write) | Open the **IronBee Verification** check on the commit and complete it with the verdict, and set the **IronBee review** check |
 | Email addresses (read) | Sign up and sign in with GitHub |
@@ -169,6 +169,7 @@ Changes on GitHub flow back automatically:
 
 | Symptom | Likely cause |
 |---------|--------------|
+| A pull request closes an issue, and the issue gets no comment from IronBee | The installation hasn't accepted the App's permission to write issues. An owner of the organization accepts the request under the installation's settings on GitHub. The pull request's **Tickets** card in the console says so. See [Tickets](/code-review/tickets#when-nothing-is-written) |
 | A run fails with "repo checkout failed", or the action's report says the run couldn't read the repository | The repository is private and the App doesn't cover it. Grant the App access, or verify without the repository: `ironbee_bind_repository: false` in the GitHub Action, `--no-repo` with `ironbee verify` |
 | A GitHub Action run shows no IronBee check | The run verified on your runner (local mode), ran with `ironbee_bind_repository: false`, or is in a public repository the App doesn't cover. It reports through the job result and the action's comment. A run on a pull request that was cancelled or ended without a verdict gets no check either |
 | A Vercel or Netlify run shows nothing on the pull request | The App isn't installed for the repository, or the repository is outside the installation's scope |
