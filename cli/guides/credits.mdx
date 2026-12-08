@@ -4,7 +4,7 @@ sidebarTitle: Credits
 description: How ironbee review and ironbee verify spend your team's monthly credits, how to check the balance, and what happens when credits run out.
 ---
 
-[Code reviews](/cli/guides/code-review) and [verification jobs](/cli/guides/verification-jobs) spend one pool of credits per team, each month. The CLI tells you what a run used, and `ironbee credits` shows what your team has left. Your plan sets the monthly allowance; see [Pricing](/console/pricing). On Free and Team, an owner or a billing admin can also [buy credits](/console/usage#buy-credits) in the console, which are spent once the monthly allowance is used up.
+[Code reviews](/cli/guides/code-review) and [verification jobs](/cli/guides/verification-jobs) spend one pool of credits per team, each month. The CLI tells you what a run used, and `ironbee credits` shows what your team has left. Your plan sets the monthly allowance; see [Pricing](/console/pricing). On Free, Team and Open Source, an owner or a billing admin can also [buy credits](/console/usage#buy-credits) in the console, which are spent once the monthly allowance is used up.
 
 ---
 
@@ -37,7 +37,7 @@ credits   <used> of <allowance> used this month · <left> left · resets <date>
 
 `<left>` is what a run can still spend: what's left of the monthly allowance plus the purchased credits the team has left. With purchased credits, `<used>` can pass `<allowance>` while credits are still left. The second line shows code review and verification; the console's [Usage](/console/usage) page also shows code security.
 
-The last line says how to raise the allowance, when there's a way. It doesn't mention buying credits, which an owner or a billing admin on Free or Team can do in the console. An unlimited allowance reads `unlimited`, with no such line.
+The last line says how to raise the allowance, when there's a way. It doesn't mention buying credits, which an owner or a billing admin on Free, Team or Open Source can do in the console. An unlimited allowance reads `unlimited`, with no such line.
 
 | Flag | Description |
 |------|-------------|
@@ -87,7 +87,7 @@ When your team is out of credits, purchased credits included, the API refuses to
 | `an owner or a billing admin can pay the open invoice` | An owner or billing admin |
 | `ask IronBee to raise the allowance` | Contact [support@ironbee.ai](mailto:support@ironbee.ai) |
 
-On Free and Team, an owner or a billing admin can also [buy credits](/console/usage#buy-credits) in the console, unless IronBee sets the account's credits by contract.
+On Free, Team and Open Source, an owner or a billing admin can also [buy credits](/console/usage#buy-credits) in the console, unless IronBee sets the account's credits by contract.
 
 A review the team can't afford in full reads `not enough credits left this month for this review`. A job that's refused for credits when it starts fails with `credits_exhausted` and says why. Under `CI`, the numbers are left out, and so is a hint about an unpaid invoice.
 
