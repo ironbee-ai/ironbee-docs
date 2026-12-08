@@ -111,6 +111,10 @@ If the browser platform stays on in a project with no web build, install warns y
 3. **Drives the app.** It launches the app, reads the screen as a UI snapshot, and taps, types, scrolls, swipes, drags and pinches as a user would.
 4. **Captures evidence**, then submits the [verdict](/cli/concepts/how-it-works#the-verdict).
 
+<Frame caption="Textream, an open-source teleprompter app, on an iPhone 17 simulator.">
+  <img src="/images/cli/mobile-ios-iphone-17.png" alt="An iPhone 17 simulator showing the Textream app: a Script card with the text to read, a Read and Record switch, the follow modes Follow, Auto and Voice, and a Start Prompter button" style={{width:'280px'}} />
+</Frame>
+
 A device is used by one session at a time. When another IronBee session holds the device, the agent picks a free one or stops and tells you. It doesn't take the device over.
 
 ### What counts as evidence
@@ -156,6 +160,12 @@ The two platforms offer the same tools under the same names wherever the operati
 | Foldable devices | Folds and unfolds a simulator that folds | No |
 | Push notifications | Sends one to the app | No |
 | Accessibility audit | Apple's own audit | IronBee's rules |
+
+A simulator that folds, such as iPhone Duo, has a small outer screen and a large inner one. The agent folds and unfolds it, and since a fold moves the app to the other screen in another layout, it checks the app on both.
+
+<Frame caption="The same app on an iPhone Duo simulator, closed and open.">
+  <img src="/images/cli/mobile-ios-iphone-duo.png" alt="An iPhone Duo simulator showing the Textream app twice: closed, the outer screen stacks the Script card above the controls; open, the inner screen puts the Script card and the controls side by side" />
+</Frame>
 
 ---
 
