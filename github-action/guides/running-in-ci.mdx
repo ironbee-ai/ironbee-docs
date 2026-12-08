@@ -199,7 +199,46 @@ The last step of the action fails the job when the verification fails or ends wi
 
 ## Forks
 
-A pull request from a fork receives no secrets, so no verification can run on it. The action detects it and says so. Comment commands on fork pull requests are refused as well. See [Verify from a pull request comment](/github-action/guides/comment-trigger#forks).
+GitHub gives a `pull_request` run from a fork no secrets and a read-only token, so the run has no `ironbee_api_key`. The action can verify it anyway: the run proves to IronBee that it's a real workflow run of your repository, and IronBee starts the verification itself, on the repository's own project.
+
+Two settings decide whether a fork's pull request is verified. The workflow needs nothing else:
+
+- **The project's switch.** [**Verify pull requests from forks**](/console/project-settings#verify-pull-requests-from-forks) in the project's settings, off by default. Until it's on, a fork's run ends with a notice.
+- **GitHub's approval.** With **Require approval for all external contributors** in the repository's Actions settings, no fork run starts before a maintainer approves it. GitHub's default covers first-time contributors.
+
+A fork's run is verified when all of these hold:
+
+- The event is `pull_request`, on github.com. A GHE.com tenant and a GitHub Enterprise Server don't offer this, so a fork's run there is refused.
+- The run has no `ironbee_api_key`. A fork's run gets an empty secret, so the usual `${{ secrets.IRONBEE_API_KEY }}` is fine.
+- `app_start_command` starts the application on the runner, with `app_port` or a localhost `app_url`.
+- `verification_mode` is `auto` or `platform`.
+
+Any other fork run is refused, and the error says what's missing.
+
+<Note>
+  A fork's run gets no repository variables either. A job `if:` that waits for a variable to be `'true'` skips every fork pull request, so name the repository instead: `if: github.repository == 'owner/repo'`.
+</Note>
+
+What such a run does differently:
+
+- The verification runs on the repository's own project, bound to the pull request, with no environment and no headers. `ironbee_project`, `ironbee_environment`, `ironbee_bind_repository`, `app_headers`, `app_secret_headers` and fixing do nothing, and a warning names the ones the workflow set.
+- `verification_prompt` reaches the agent as notes that came with the run.
+- The action posts no comment and runs no fix. The report goes to the step summary, and IronBee publishes the result on the pull request through its GitHub App.
+- A `fail` verdict fails the job, as on any run.
+- The run uploads a small artifact named `ironbee-claim-…`, kept for a day. IronBee reads it to confirm the run.
+
+When IronBee refuses the run, the job ends green with a notice, so a contributor's pull request doesn't go red over the maintainer's settings:
+
+| Refusal | What it means |
+|---------|---------------|
+| `not_enabled` | **Verify pull requests from forks** is off for the project |
+| `limit_reached` | The pull request already had 10 verifications from forks in 24 hours |
+| `unavailable` | IronBee couldn't take on the verification now |
+| `stale_run` | The run isn't for the pull request's latest commit, or the pull request is no longer open |
+
+A run IronBee can't confirm as a real run of the repository fails the job. To verify a fork's pull request again, re-run its workflow run.
+
+Comment commands on fork pull requests are still refused. See [Verify from a pull request comment](/github-action/guides/comment-trigger#forks).
 
 ---
 

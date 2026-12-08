@@ -125,6 +125,8 @@ The reactions come from the account behind `github_token`. A malformed command g
 
 Comment commands on pull requests from forks are refused. A comment run holds the base repository's secrets, so building and starting a fork's code under it would hand them to whoever opened the pull request. When the action can't tell whether the pull request comes from a fork, it refuses the run as well.
 
+A fork's pull request can still be verified through its own `pull_request` run. See [Forks](/github-action/guides/running-in-ci#forks).
+
 ---
 
 ## Comments only

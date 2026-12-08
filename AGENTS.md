@@ -26,6 +26,7 @@ IronBee reviews pull requests and verifies code changes the way a QA engineer wo
 
 **Platform verification runs.** IronBee runs the verification on its own infrastructure.
 - A run is started by the IronBee GitHub Action, the IronBee GitLab component, the IronBee Bitbucket Pipe, the Vercel integration, the Netlify extension, `ironbee verify`, **Run instant verification** or **Run scenario** in the console, or a scenario's schedule.
+- A pull request from a fork has no API key in its workflow run. With **Verify pull requests from forks** on in the project's settings (github.com only, off by default), the GitHub Action's run claims its verification and IronBee publishes the result through the GitHub App. It's documented on `github-action/guides/running-in-ci#forks` and `console/project-settings`; comment commands on a fork's pull request stay refused
 - A Vercel or Netlify project is verified only after it's enabled with a verification type, **Web** or **API**; **None** starts nothing. Installing the GitHub App makes every repository it covers a project with the type **None**, and so does picking a repository in a GitLab group or a Bitbucket workspace.
 - Results appear in three places:
   - on the pull request or merge request, for a run bound to a connected repository: a check (a pipeline status on GitLab, a build status on Bitbucket), an inline comment on each finding with a suggested fix, and a summary comment. The GitHub Action, the GitLab component and the Bitbucket Pipe then leave their own report comment out
