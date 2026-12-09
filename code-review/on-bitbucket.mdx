@@ -5,7 +5,7 @@ description: What IronBee posts on a Bitbucket pull request, how the IronBee rev
 keywords: ["Bitbucket pull request review", "AI code review", "Bitbucket Cloud", "build status", "merge check"]
 ---
 
-IronBee reviews the pull requests of a repository whose workspace is [connected to IronBee](/integrations/bitbucket), once the repository is enabled and has code review turned on. It posts inline comments and a review comment, keeps a summary comment on the pull request, and sets the **IronBee review** build status. Everything it writes appears as IronBee's app in the workspace. To turn code review on, see [Code review](/code-review/overview).
+IronBee reviews the pull requests of a repository whose workspace is [connected to IronBee](/integrations/bitbucket), once the repository is enabled and has code review turned on. It keeps a review comment and a summary comment on the pull request, posts inline comments on its findings, and sets the **IronBee review** build status. Everything it writes appears as IronBee's app in the workspace. To turn code review on, see [Code review](/code-review/overview).
 
 A review on Bitbucket reads, decides and reports the same way as on GitHub, so this page covers what differs. For the parts it shares, it links to [Code review on GitHub](/code-review/on-github).
 
@@ -27,9 +27,11 @@ A pull request from a fork in the same workspace is reviewed too. A pull request
 
 ## The review IronBee posts
 
-IronBee posts an inline comment for each finding, then the review comment. Bitbucket has no batched review, so it sends a notification for each comment. The review never approves a pull request or requests changes. Whether a finding holds a merge is up to [the build status](#the-ironbee-review-build-status).
+IronBee keeps one review comment on the pull request, which holds the review's summary. When a review has new findings to comment on, IronBee also posts an inline comment for each, then a comment that lists them. Bitbucket has no batched review, so it sends a notification for each comment. The review never approves a pull request or requests changes. Whether a finding holds a merge is up to [the build status](#the-ironbee-review-build-status).
 
-**The review comment** is a comment on the pull request, with the same content as the review body on GitHub: the **Open in IronBee** button, the head line with the counts by severity, the notes on how the review was made, the rules and memories it applied and the findings table. See [The review body](/code-review/on-github#the-review-body).
+**The review comment** is a comment on the pull request, with the same content as on GitHub: the **Open in IronBee** button, the **IronBee Code Review** heading, the head line with the counts by severity, the notes on how the review was made, the rules and memories it applied and the findings table. The first review posts it, and every later review edits it in place. See [The review comment](/code-review/on-github#the-review-comment).
+
+**The review** is the comment beside the inline comments, with the same line as on GitHub and, under it, a bold line for each severity over its list of findings. See [The review](/code-review/on-github#the-review). A review with nothing new to comment on posts no such comment. It only posts or edits the review comment.
 
 **Inline comments** are comments on the pull request's diff, one per finding, with the same parts as on GitHub. See [Inline comments](/code-review/on-github#inline-comments). A suggested fix is a suggestion you can apply from the comment with **Apply suggestion**. A fix that holds a code fence, or that reaches more than 100 lines above the comment, is a plain code block instead.
 
@@ -69,7 +71,7 @@ A review sets a build status named **IronBee review** on the commit it reviewed,
 | Neutral | Successful |
 | Cancelled | Successful |
 
-The status's description is the check's title on GitHub, such as `3 findings · 1 high · 2 low`, `Nothing to add` or **IronBee review · too large to review**. See [When the review is done](/code-review/on-github#when-the-review-is-done) for the titles. A status that would read only **IronBee review** adds the first line of the review's summary, such as **IronBee review · retracted**. A running status shows no progress.
+The status's description is the check's title on GitHub, such as `3 findings · 1 high · 2 low`, `Nothing to add` or **IronBee review · too large to review**. See [When the review is done](/code-review/on-github#when-the-review-is-done) for the titles. A status that would read only **IronBee review** adds the first line of the check's summary, such as **IronBee review · retracted**. A running status shows no progress.
 
 A neutral or cancelled outcome is successful on Bitbucket, so it never fails a build. Only an open finding that reaches **Block merging when** turns the status to failed, counted at its severity now: the newest rating a later review gave it, or else the one it was written with. See [Conclusions](/code-review/on-github#conclusions).
 
@@ -127,7 +129,7 @@ A reply under IronBee's review comment works too. A command in a reply under one
 
 Only people with a role in the workspace can give commands or ask questions: its admins, members and collaborators. Being the pull request's author isn't enough. IronBee doesn't act on commands or questions from anyone else, and doesn't reply to them.
 
-`retract` deletes IronBee's review comment and its inline comments, turns its other comments, the summary included, into "_(retracted)_", and the status reads **IronBee review · retracted**.
+`retract` deletes IronBee's inline comments, the review comment, its other comments and the summary comment, and the status reads **IronBee review · retracted**.
 
 ---
 

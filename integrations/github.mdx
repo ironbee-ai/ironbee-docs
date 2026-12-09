@@ -123,7 +123,7 @@ When IronBee doesn't start a run for a deployment for another reason, the check 
 
 **Inline comments.** For a real verdict, IronBee posts one GitHub review with an inline comment on each finding whose line is in the pull request's diff. The review is a comment: it never approves a pull request or requests changes. Each comment holds:
 1. An **Open in IronBee** button, which opens the finding on the run's verification page, or on its public page on a project that shares its verifications.
-2. The severity and the kind, with the same marks as [code review](/code-review/on-github#the-review-body): correctness, security, or editorial for the wording the app shows.
+2. The severity and the kind, with the same marks as [code review](/code-review/on-github#the-review-comment): correctness, security, or editorial for the wording the app shows.
 3. The finding, in bold, then **Happens when:** and **Then:**, and **Seen:** and **Impact:**.
 4. The fix: a suggestion you can apply with **Commit suggestion** when it replaces lines around the finding, otherwise a code block under **Fix**, or a **Fix:** note in words.
 5. **Where this rests**, a folded list of the lines the finding relies on.

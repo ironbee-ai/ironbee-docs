@@ -5,7 +5,7 @@ description: What IronBee posts on a GitLab merge request, how the IronBee revie
 keywords: ["GitLab merge request review", "AI code review", "MR review bot", "pipeline status", "Pipelines must succeed"]
 ---
 
-IronBee reviews the merge requests of a repository whose group is [connected to IronBee](/integrations/gitlab), once the repository is enabled and has code review turned on. It posts a review with inline comments, keeps a summary note on the merge request, and sets the **IronBee review** pipeline status. Everything it writes appears as the group's IronBee service account, `ironbee-<group path>`, or `ironbee-<group path>-<group id>` when that name was taken. To turn code review on, see [Code review](/code-review/overview).
+IronBee reviews the merge requests of a repository whose group is [connected to IronBee](/integrations/gitlab), once the repository is enabled and has code review turned on. It keeps a review comment and a summary note on the merge request, posts a review with inline comments when it has new findings to comment on, and sets the **IronBee review** pipeline status. Everything it writes appears as the group's IronBee service account, `ironbee-<group path>`, or `ironbee-<group path>-<group id>` when that name was taken. To turn code review on, see [Code review](/code-review/overview).
 
 A review on GitLab reads, decides and reports the same way as on GitHub, so this page covers what differs. For the parts it shares, it links to [Code review on GitHub](/code-review/on-github). The review and the status IronBee writes on GitLab say "pull request", as they do on GitHub. The summary's heading and the map of where the findings sit say "merge request".
 
@@ -25,9 +25,11 @@ A merge request from a fork is reviewed too. Its **IronBee review** status never
 
 ## The review IronBee posts
 
-IronBee publishes a review in one batch, so GitLab sends one round of notifications for it. The review is a comment: it never approves a merge request or requests changes. Whether a finding holds a merge is up to [the pipeline status](#the-ironbee-review-pipeline-status).
+IronBee keeps one review comment on the merge request, which holds the review's summary. When a review has new findings to comment on, IronBee also publishes a review in one batch, so GitLab sends one round of notifications for it. The review is a comment: it never approves a merge request or requests changes. Whether a finding holds a merge is up to [the pipeline status](#the-ironbee-review-pipeline-status).
 
-**The review body** is a note on the merge request, with the same content as on GitHub: the **Open in IronBee** button, the head line with the counts by severity, the notes on how the review was made, the rules and memories it applied, the findings table and the map of where the findings sit. The map's root names the merge request by its GitLab reference, such as `MR !42`. See [The review body](/code-review/on-github#the-review-body). The note can't be resolved.
+**The review comment** is a note on the merge request, with the same content as on GitHub: the **Open in IronBee** button, the **IronBee Code Review** heading, the head line with the counts by severity, the notes on how the review was made, the rules and memories it applied, the findings table and the map of where the findings sit. The first review posts it, and every later review edits it in place. The map's root names the merge request by its GitLab reference, such as `MR !42`. See [The review comment](/code-review/on-github#the-review-comment).
+
+**The review** is a note beside the inline threads, with the same line and severity folds as on GitHub. See [The review](/code-review/on-github#the-review). A review with nothing new to comment on writes no such note. It only posts or edits the review comment. Neither note can be resolved.
 
 **Inline comments** are diff threads on the merge request's **Changes**, one per finding, with the same parts as on GitHub. See [Inline comments](/code-review/on-github#inline-comments). They differ in two ways:
 - A suggested fix is a GitLab suggestion, which you apply with **Apply suggestion**. A fix with a line that starts with `/` is a plain code block instead, with no one-click apply.
@@ -65,7 +67,7 @@ A review sets a commit status named **IronBee review** on the commit it reviewed
 | Neutral | Passed |
 | Cancelled | Passed |
 
-The status's description is the check's title on GitHub, such as `3 findings · 1 high · 2 low`, `Nothing to add` or **IronBee review · too large to review**. See [When the review is done](/code-review/on-github#when-the-review-is-done) for the titles. A status that would read only **IronBee review** adds the first line of the review's summary, such as **IronBee review · retracted**. A running status shows no progress.
+The status's description is the check's title on GitHub, such as `3 findings · 1 high · 2 low`, `Nothing to add` or **IronBee review · too large to review**. See [When the review is done](/code-review/on-github#when-the-review-is-done) for the titles. A status that would read only **IronBee review** adds the first line of the check's summary, such as **IronBee review · retracted**. A running status shows no progress.
 
 A neutral or cancelled outcome is passed on GitLab, so it never holds a merge. Only an open finding that reaches **Block merging when** turns the status to failed, counted at its severity now: the newest rating a later review gave it, or else the one it was written with. See [Conclusions](/code-review/on-github#conclusions).
 
@@ -97,11 +99,11 @@ The commands, their replies and the forms IronBee reads are the same as on GitHu
 @ironbee-ai review
 ```
 
-A reply under IronBee's review note counts as a comment on the merge request, so commands work there too.
+A reply under IronBee's review comment or under its review note counts as a comment on the merge request, so commands work there too.
 
 Only members of the project with the Owner, Maintainer or Developer role can give commands or ask questions. Being the merge request's author isn't enough. IronBee doesn't act on commands or questions from Reporters, Guests or anyone else, and doesn't reply to them.
 
-`retract` deletes IronBee's review note, its inline comments, its other notes and the summary note, and the status, where IronBee writes one, reads **IronBee review · retracted**. GitLab keeps nothing of the review.
+`retract` deletes IronBee's review notes, its inline comments, the review comment, its other notes and the summary note, and the status, where IronBee writes one, reads **IronBee review · retracted**. GitLab keeps nothing of the review.
 
 ---
 
