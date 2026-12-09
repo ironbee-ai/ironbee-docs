@@ -15,7 +15,7 @@ You write them in two places:
 - In the console, on the **Rules** and **Memories** pages under **Code review** in the sidebar.
 - In the repository, as Markdown files under `.ironbee/`. See [Repository files](#repository-files).
 
-Changes apply to the next review. A comment that rests on a rule or a memory cites it by name, and the review body lists the rules and memories the review applied. See [Code review on GitHub](/code-review/on-github).
+Changes apply to the next review. A comment that rests on a rule or a memory cites it by name, and the review's summary lists the rules and memories the review applied. See [The review comment](/code-review/on-github#the-review-comment).
 
 ---
 
@@ -115,7 +115,7 @@ Open **Code review** in the sidebar and pick **Rules** or **Memories**. Both pag
 | **Paths** | The item's paths, or `-` for the whole repository |
 | **Categories** | The item's categories, or **All** |
 | **Applied** | How many review passes read the item |
-| **Cited** | How many review comments cite it, or `-` for none |
+| **Cited** | How many of IronBee's comments cite it, or `-` for none |
 | **Last Applied** | When a review last read it, or **never** |
 | **Changed By** | Who last changed it, or who created it |
 
@@ -280,7 +280,7 @@ The root's `disable.md` is ignored, since nothing is above it. A `disable.md` tu
 
 ### When a file is left out
 
-A file whose front matter isn't valid, or breaks the rules above, is left out of the review. The review body lists each file it left out, with the reason. A file with `enabled: false` is skipped without a note.
+A file whose front matter isn't valid, or breaks the rules above, is left out of the review. The review's summary lists each file it left out, with the reason. A file with `enabled: false` is skipped without a note.
 
 ---
 

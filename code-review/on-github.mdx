@@ -5,7 +5,7 @@ description: What IronBee posts on a GitHub pull request, how the IronBee review
 keywords: ["PR review", "AI code review bot", "pull request review bot", "GitHub PR comments", "required status check"]
 ---
 
-IronBee reviews the pull requests of a repository that's connected through the [IronBee GitHub App](/integrations/github) and has code review turned on. It posts a review with inline comments, adds a summary to the pull request's description, and sets the **IronBee review** check. Everything it writes appears as `ironbee-ai[bot]`, or on a GHE.com tenant or a GitHub Enterprise Server, as the App IronBee created there; see [On GitHub Enterprise](#on-github-enterprise). To turn code review on, see [Code review](/code-review/overview).
+IronBee reviews the pull requests of a repository that's connected through the [IronBee GitHub App](/integrations/github) and has code review turned on. It keeps one review comment that sums up the review, posts a review with inline comments when it has new findings to comment on, adds a summary to the pull request's description, and sets the **IronBee review** check. Everything it writes appears as `ironbee-ai[bot]`, or on a GHE.com tenant or a GitHub Enterprise Server, as the App IronBee created there. See [On GitHub Enterprise](#on-github-enterprise). To turn code review on, see [Code review](/code-review/overview).
 
 Each review also appears in the console, with its findings. See [Pull requests](/code-review/pull-requests). To review a branch before you open a pull request, use [`ironbee review`](/cli/guides/code-review) in the CLI.
 
@@ -42,15 +42,17 @@ When code review is off for the repository, or for the whole account with [**Cod
 
 ## The review IronBee posts
 
-IronBee posts one GitHub review on the commit it read. The review is a comment: it never approves a pull request or requests changes. Whether a finding holds a merge is up to [the check](#the-ironbee-review-check).
+IronBee keeps one review comment in the pull request's conversation, which holds the review's summary. When a review has new findings to comment on, it also posts a GitHub review on the commit it read, with an inline comment on each of them. The review is a comment: it never approves a pull request or requests changes. Whether a finding holds a merge is up to [the check](#the-ironbee-review-check).
 
-### The review body
+### The review comment
 
-The body opens with an **Open in IronBee** button, which opens the pull request in the console:
+The first review posts the review comment on the **Conversation** tab, and every later review edits the same comment in place. It stays where it was first posted, and an edit notifies nobody. If someone deletes it, the next review posts it again.
+
+The comment opens with an **Open in IronBee** button, which opens the pull request in the console:
 
 <img className="ib-mark ib-mark-button ib-mark-light" src="/images/code-review/badges/open-in-ironbee-light.svg" alt="Open in IronBee" noZoom /><img className="ib-mark ib-mark-button ib-mark-dark" src="/images/code-review/badges/open-in-ironbee-dark.svg" alt="Open in IronBee" noZoom />
 
-Under it comes the heading **IronBee Code Review**, the same in every **Comment language**, on every review: the first one, a follow-up, or one with no findings. Then come:
+Under it comes the heading **IronBee Code Review**, the same in every **Comment language**. After a first review, the comment holds:
 
 - **The head line:** the number of findings on the commit, with the counts by severity, such as **3 findings** on `abc1234` · <img className="ib-mark ib-mark-light" src="/images/code-review/badges/severity-high-light.svg" alt="High" noZoom /><img className="ib-mark ib-mark-dark" src="/images/code-review/badges/severity-high-dark.svg" alt="High" noZoom /> 1 high · <img className="ib-mark ib-mark-light" src="/images/code-review/badges/severity-medium-light.svg" alt="Medium" noZoom /><img className="ib-mark ib-mark-dark" src="/images/code-review/badges/severity-medium-dark.svg" alt="Medium" noZoom /> 2 medium.
 - **Notes on how the review was made**, in italics. For example, how many files **Paths to ignore** left out ("_2 files left out by the repository's settings._"), that **Auto** depth read a large change at a lighter depth, or a **Partial review** note naming the files that weren't read in full, which the next review reads.
@@ -61,9 +63,11 @@ Under it comes the heading **IronBee Code Review**, the same in every **Comment 
 - **A diagram** of where the findings sit: the folders and files of the change, each finding colored by its severity. See [Diagrams](#diagrams).
 - **The feedback line:** "_👍 or 👎 on a comment teaches the next review._"
 
-When the review finds nothing, the heading is followed by "No findings on `abc1234`."
+When the first review finds nothing, the heading is followed by "No findings on `abc1234`."
 
-<img className="ib-shot" src="/images/code-review/github/review-body.png" alt="A review body on GitHub: the Open in IronBee button, the IronBee Code Review heading, the head line with 6 findings by severity, the findings table with severity and kind icons, and 1 below the comment threshold" />
+<img className="ib-shot" src="/images/code-review/github/review-comment.png" alt="The review comment on GitHub after a first review: the Open in IronBee button, the IronBee Code Review heading, the head line with the findings by severity, the findings table with severity and kind icons, and the folded findings below the comment threshold" />
+
+After a follow-up review, the comment shows what's open on the pull request now and what the review changed. See [Follow-up reviews](#follow-up-reviews).
 
 The head line, the findings table and each inline comment mark a finding's severity and kind with small icons that follow your GitHub theme:
 
@@ -76,7 +80,15 @@ The head line, the findings table and each inline comment mark a finding's sever
 
 The kind is the finding's category: <img className="ib-mark ib-mark-light" src="/images/code-review/badges/kind-correctness-light.svg" alt="correctness" noZoom /><img className="ib-mark ib-mark-dark" src="/images/code-review/badges/kind-correctness-dark.svg" alt="correctness" noZoom /> correctness, <img className="ib-mark ib-mark-light" src="/images/code-review/badges/kind-security-light.svg" alt="security" noZoom /><img className="ib-mark ib-mark-dark" src="/images/code-review/badges/kind-security-dark.svg" alt="security" noZoom /> security, or <img className="ib-mark ib-mark-light" src="/images/code-review/badges/kind-editorial-light.svg" alt="editorial" noZoom /><img className="ib-mark ib-mark-dark" src="/images/code-review/badges/kind-editorial-dark.svg" alt="editorial" noZoom /> editorial, for text, names or tests that disagree with the code. A finding the review rated down instead carries why: <img className="ib-mark ib-mark-light" src="/images/code-review/badges/kind-preference-light.svg" alt="preference" noZoom /><img className="ib-mark ib-mark-dark" src="/images/code-review/badges/kind-preference-dark.svg" alt="preference" noZoom /> preference, <img className="ib-mark ib-mark-light" src="/images/code-review/badges/kind-style-light.svg" alt="style" noZoom /><img className="ib-mark ib-mark-dark" src="/images/code-review/badges/kind-style-dark.svg" alt="style" noZoom /> style, <img className="ib-mark ib-mark-light" src="/images/code-review/badges/kind-docs-light.svg" alt="docs" noZoom /><img className="ib-mark ib-mark-dark" src="/images/code-review/badges/kind-docs-dark.svg" alt="docs" noZoom /> docs, <img className="ib-mark ib-mark-light" src="/images/code-review/badges/kind-test-only-light.svg" alt="test only" noZoom /><img className="ib-mark ib-mark-dark" src="/images/code-review/badges/kind-test-only-dark.svg" alt="test only" noZoom /> test only or <img className="ib-mark ib-mark-light" src="/images/code-review/badges/kind-debug-only-light.svg" alt="debug only" noZoom /><img className="ib-mark ib-mark-dark" src="/images/code-review/badges/kind-debug-only-dark.svg" alt="debug only" noZoom /> debug only.
 
-Diagrams, the pull request summary and replies on a thread can't hold images, so they mark severity with colored dots: 🔴 critical, 🟠 high, 🟡 medium and 🔵 low. A review too long to hold the icons uses the same dots.
+Diagrams, the pull request summary and replies on a thread can't hold images, so they mark severity with colored dots: 🔴 critical, 🟠 high, 🟡 medium and 🔵 low. A review comment too long to hold the icons uses the same dots.
+
+### The review
+
+A review that has new findings to comment on posts a GitHub review with an inline comment on each of them. Its body is one line with the counts by severity: the number of findings after a first review, such as **3 findings** on `abc1234` · <img className="ib-mark ib-mark-light" src="/images/code-review/badges/severity-high-light.svg" alt="High" noZoom /><img className="ib-mark ib-mark-dark" src="/images/code-review/badges/severity-high-dark.svg" alt="High" noZoom /> 1 high · <img className="ib-mark ib-mark-light" src="/images/code-review/badges/severity-medium-light.svg" alt="Medium" noZoom /><img className="ib-mark ib-mark-dark" src="/images/code-review/badges/severity-medium-dark.svg" alt="Medium" noZoom /> 2 medium, or the number of new findings after a follow-up, such as **2 new findings** · <img className="ib-mark ib-mark-light" src="/images/code-review/badges/severity-medium-light.svg" alt="Medium" noZoom /><img className="ib-mark ib-mark-dark" src="/images/code-review/badges/severity-medium-dark.svg" alt="Medium" noZoom /> 2 medium. Under it comes one fold for each severity, closed by default, that lists the review's new inline comments. Each entry links to its comment and names its file and line.
+
+A review with nothing new to comment on posts no GitHub review. A first review then posts only the review comment, and a follow-up only edits it, which adds nothing to the timeline.
+
+<img className="ib-shot" src="/images/code-review/github/review.png" alt="A review on GitHub: its one line with the findings by severity, a closed fold for each severity, and the inline comments under it" />
 
 ### Inline comments
 
@@ -94,7 +106,7 @@ Each finding gets an inline comment on its line of the diff. A comment holds, in
 10. For a finding from one of IronBee's built-in checks, the source it relies on: "Source: ...".
 11. The feedback line: "_👍 or 👎 on this comment: the next review reads it, and does not write again what was turned down._"
 
-A finding on a line just outside the diff is placed on the nearest line the diff shows, with "_About line 42, just outside the diff._" Such a comment never offers a one-click suggestion. If GitHub refuses an inline comment, IronBee lists every finding in the review body instead.
+A finding on a line just outside the diff is placed on the nearest line the diff shows, with "_About line 42, just outside the diff._" Such a comment never offers a one-click suggestion. If GitHub refuses an inline comment, IronBee posts the review without inline comments and lists the findings in its body instead.
 
 Two inline comments as GitHub shows them, the first with **Where this rests** folded and the second with a suggested fix:
 
@@ -102,13 +114,13 @@ Two inline comments as GitHub shows them, the first with **Where this rests** fo
 
 <img className="ib-shot" src="/images/code-review/github/inline-comment-suggestion.png" alt="An inline comment on GitHub with a suggested change that replaces two lines, an Apply suggestion button and a line that explains the fix" />
 
-The **Comment language** setting sets the language of the comments, the body and the summary. Code, names, suggested fixes, severities, kinds and command words stay as they are.
+The **Comment language** setting sets the language of the comments, the review comment, the review and the pull request summary. Code, names, suggested fixes, severities, kinds and command words stay as they are.
 
 ### Diagrams
 
 IronBee draws its diagrams in Mermaid, which GitHub renders in place, from the pull request's own code. The examples below use a made-up change.
 
-**Where the findings sit.** The review body maps the findings onto the change: the pull request at the root, then the folders and files with their counts by severity, then each finding as a hexagon in its severity's color, with its kind, its line and the start of its title. A file shows its three most severe findings and folds the rest into **+N more**. On a large change, folders and files fold too, behind a dotted line. The map is left out only when the review body would be too long for GitHub.
+**Where the findings sit.** The review comment maps the findings onto the change: the pull request at the root, then the folders and files with their counts by severity, then each finding as a hexagon in its severity's color, with its kind, its line and the start of its title. A file shows its three most severe findings and folds the rest into **+N more**. On a large change, folders and files fold too, behind a dotted line. After a follow-up review, it maps every open finding the comment lists. The map is left out only when the review comment would be too long for GitHub.
 
 ```mermaid actions={false}
 flowchart LR
@@ -175,7 +187,7 @@ flowchart TD
 </Tab>
 </Tabs>
 
-A finding that sits in a single value or expression, such as a missing validation, a wrong constant or a typo, gets no diagram. The **Diagrams** setting turns off the **How it happens** diagrams; the map in the review body stays. The pull request summary draws the same three kinds under **How it fits together**.
+A finding that sits in a single value or expression, such as a missing validation, a wrong constant or a typo, gets no diagram. The **Diagrams** setting turns off the **How it happens** diagrams, and the map in the review comment stays. The pull request summary draws the same three kinds under **How it fits together**.
 
 ---
 
@@ -228,7 +240,11 @@ With **Reply only**, IronBee replies and leaves the threads of fixed findings op
 
 After you apply a fix IronBee asked for, the follow-up review doesn't post a new finding that only remarks on the trade-off the fix made, or that asks you to undo it. A defect the fix brings in is still reported.
 
-Under its heading, the follow-up review's body starts with what happened since the last review: "**Since `abc1234`** (now `def5678`): 1 new · 2 addressed · 0 no longer applicable · 3 still open". Findings listed in the review body, with no comment of their own, aren't counted as new or still open: they stay in their own folds. When people [turned findings down](#replies-reactions-and-resolved-threads), the line ends with a count such as "· 1 turned down", and "· 1 resolved" for threads resolved without turning the finding down. Then come the new findings, with their table, and a fold, **Still open from earlier reviews**, listing the earlier findings that are still open, linked to their threads. An earlier finding that was listed in the review body has no thread to reply on, so what changed about it is listed under **Earlier findings without a thread**, one line each. New findings don't repeat what an earlier review said, or what someone turned down, and don't ask to undo a fix an earlier finding asked for.
+After a follow-up review, the [review comment](#the-review-comment) opens under its heading with what's open on the pull request now: the follow-up's new findings and the earlier ones still open, with the counts by severity, such as **3 open findings** on `def5678` · <img className="ib-mark ib-mark-light" src="/images/code-review/badges/severity-medium-light.svg" alt="Medium" noZoom /><img className="ib-mark ib-mark-dark" src="/images/code-review/badges/severity-medium-dark.svg" alt="Medium" noZoom /> 1 medium · <img className="ib-mark ib-mark-light" src="/images/code-review/badges/severity-low-light.svg" alt="Low" noZoom /><img className="ib-mark ib-mark-dark" src="/images/code-review/badges/severity-low-dark.svg" alt="Low" noZoom /> 2 low, or "**Nothing open** on `def5678`." Findings below the comment threshold, or to validate outside the code, aren't counted: they stay in their own folds. The next line says what the follow-up changed: "Since `abc1234`: 1 new · 2 addressed · 0 no longer applicable". When people [turned findings down](#replies-reactions-and-resolved-threads), the line ends with a count such as "· 1 turned down", and "· 1 resolved" for threads resolved without turning the finding down.
+
+Then come the notes and one table of everything open: the new findings first, then the earlier ones still open, each group most severe first. A row links to the finding's inline comment when it has one. After 10 rows, the rest fold under **+N more**. The folds of findings below the comment threshold and to validate outside the code follow. An earlier finding listed in the review comment has no thread to reply on, so what changed about it is listed under **Earlier findings without a thread**, one line each. The map of where the findings sit and the feedback line come last.
+
+New findings don't repeat what an earlier review said, or what someone turned down, and don't ask to undo a fix an earlier finding asked for.
 
 ---
 
@@ -252,7 +268,7 @@ The title says what the review found:
 | Part of the change wasn't read | The title ends with `· partial` |
 | After a person resolves one of IronBee's threads | `2 open · 2 low · 1 resolved by people` |
 
-The summary starts with the commit, the change's size, how long the review took and the credits it used. A follow-up review's summary adds what changed since the last review, such as "Since `abc1234`: 1 new · 2 addressed · 0 no longer applicable · 1 turned down · 3 still open", with the turned-down and resolved counts only when there are some. Links lead to **The review** and **The pull request's summary**. The details below hold the review's findings table and, after a follow-up review, the findings it found addressed.
+The summary starts with the commit, the change's size, how long the review took and the credits it used. A follow-up review's summary adds what changed since the last review, such as "Since `abc1234`: 1 new · 2 addressed · 0 no longer applicable · 1 turned down · 3 still open", with the turned-down and resolved counts only when there are some. **The review** opens the review comment, and **The pull request's summary** opens the summary. The details below hold the review comment's findings table and, after a follow-up review, the findings it found addressed.
 
 ### Conclusions
 
@@ -293,7 +309,7 @@ Write a command in a comment on the pull request's **Conversation** tab, mention
 | `@ironbee-ai full review` | Reads the whole pull request again, even when nothing was pushed | "Reading the whole pull request again at `abc1234`." |
 | `@ironbee-ai pause` | Stops automatic reviews of this pull request. Asking still gets a review | "Paused: no automatic review of this pull request until `@ironbee-ai` resume. `@ironbee-ai` review still reviews it when asked." |
 | `@ironbee-ai resume` | Starts automatic reviews again | "Resumed: the next push is reviewed again." |
-| `@ironbee-ai retract` | Takes IronBee's review off the pull request: deletes its inline comments and its own comments, replaces each review body with "_(retracted)_", since GitHub keeps a submitted review, removes the summary section from the description, and sets the check to neutral. What a verification run posted on the pull request stays | None. The check's summary reads "retracted" |
+| `@ironbee-ai retract` | Takes IronBee's review off the pull request: deletes its inline comments, the review comment and its other comments, replaces the body of each of its reviews with "_(retracted)_", since GitHub keeps a submitted review, removes the summary section from the description, and sets the check to neutral. What a verification run posted on the pull request stays | None. The check's summary reads "retracted" |
 
 Only people who can write to the repository can give commands or ask questions: those whose permission on it is write, maintain or admin. Being the pull request's author isn't enough, so the author of a pull request from a fork who can't push to your repository isn't heard. IronBee doesn't act on commands or questions from anyone else, and doesn't reply to them.
 
@@ -345,7 +361,7 @@ With **Answer questions** off, IronBee doesn't answer replies under its comments
 | A push, with **Automatic reviews** on **On open only** or **Only when asked** | Nothing |
 | A target branch that isn't in **Target branches** | Nothing |
 | A label from **Skip by label**, or a word from **Skip by title** | Nothing |
-| Files that match **Paths to ignore** | The review runs without them, and its body counts them |
+| Files that match **Paths to ignore** | The review runs without them, and the review comment counts them |
 | Code review turned off for the repository, or for the account | Nothing, and commands are ignored |
 | Too large, already reviewed, out of credits, or an error | A neutral [IronBee review check](#conclusions) that says why |
 | A private repository of an account on the [Open Source plan](/console/pricing#public-repositories-only) | A neutral **IronBee review · not on the Open Source plan** check, once for the pull request |

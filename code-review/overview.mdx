@@ -7,9 +7,9 @@ keywords: ["AI code review", "PR review", "pull request review bot"]
 
 IronBee reviews the pull requests of every GitHub repository the IronBee GitHub App covers, the merge requests of every GitLab repository you pick in a connected group, and the pull requests of every Bitbucket repository you pick in a connected workspace. Each review reads the change against the rest of the repository and reports what it finds:
 
-- **On GitHub:** a review with an inline comment for each finding, a summary added to the pull request description, and the **IronBee review** check. See [On the pull request](/code-review/on-github).
-- **On GitLab:** a review note with an inline thread for each finding, a summary note, and the **IronBee review** pipeline status. See [On the merge request](/code-review/on-gitlab).
-- **On Bitbucket:** an inline comment for each finding, a review comment, a summary comment, and the **IronBee review** build status. See [On Bitbucket](/code-review/on-bitbucket).
+- **On GitHub:** one review comment that sums up the findings and is edited in place, a review with an inline comment for each new finding, a summary added to the pull request description, and the **IronBee review** check. See [On the pull request](/code-review/on-github).
+- **On GitLab:** the same review comment as a note, a review note with an inline thread for each new finding, a summary note, and the **IronBee review** pipeline status. See [On the merge request](/code-review/on-gitlab).
+- **On Bitbucket:** the same review comment, an inline comment for each new finding with a short comment beside them that lists them by severity, a summary comment, and the **IronBee review** build status. See [On Bitbucket](/code-review/on-bitbucket).
 - **In the console:** every pull request with its reviews and findings, under **Code review** in the sidebar and on each project's **Code review** tab.
 
 To review a branch before you open a pull request, run `ironbee review` from the CLI. See [Code review of your local checkout](/cli/guides/code-review). To run the review in your own GitHub Actions, GitLab CI/CD or Bitbucket Pipelines, with your own model provider, use the [self-hosted runner](/code-review/self-hosted-runner/overview). To keep the review on IronBee and have it call a model endpoint of yours, use [BYOM](/byom/overview) (Bring Your Own Model).
