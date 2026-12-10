@@ -10,7 +10,7 @@ With `verification_type: android`, the action verifies an Android app on an emul
 
 ## What you need
 
-- **A Linux runner**, when the action boots the emulator, such as `ubuntu-latest`. On another runner, start an emulator in a step of your own before the action.
+- **A Linux runner**, when the action boots the emulator. GitHub's hosted Ubuntu runners, such as `ubuntu-latest`, have everything it needs. A self-hosted Linux runner needs `/dev/kvm` open to the runner's user, and an Android SDK in `ANDROID_HOME` with its command-line tools, which the runner's user can write into when the emulator or the image has to be installed. On another runner, start an emulator in a step of your own before the action.
 - **What your build needs**, such as a JDK for Gradle.
 - **An IronBee API key** in the `IRONBEE_API_KEY` repository secret, as for every run. A [pull request from a fork](#pull-requests-from-forks) needs none.
 - **The [IronBee GitHub App](/integrations/github)** on a private repository, so IronBee can read the change. See [How `auto` decides](/github-action/concepts/verification-modes#how-auto-decides).
@@ -57,7 +57,7 @@ The action reads the package name from the `.apk`, so `app_id` can stay empty.
 | `app_build_command` | Builds the `.apk`. It only builds, and nothing is started. The emulator's boot starts before the build, so the two overlap |
 | `app_path` | The built `.apk`, relative to `working_directory`. The action installs it on the emulator before the run |
 | `app_id` | The app's package name, such as `com.example.shop`. Empty reads it from the `.apk`. Given alone, nothing is installed, and the emulator must already have the app. The run launches the app by it, and a project secret reaches the run only when it's [bound to this app](/console/secrets#bound-applications) |
-| `device_name` | The serial of an emulator that's online already, such as `emulator-5554`. Needed only when several are online. Empty uses the single one online, or boots an emulator when none is |
+| `device_name` | The serial of an emulator that's online already, such as `emulator-5554`. Needed only when several are online. Empty uses the single emulator online, or boots one when none is. A value that isn't an emulator's serial is refused before the build |
 | `device_image` | The system image of the emulator the action boots. The default is `google_atd`. See [The system image](#the-system-image) |
 
 The target is `app_path` or `app_id`. The inputs of a web app or an API are refused with `verification_type: android`, and the run stops at the plan step: `app_url`, `app_port`, `app_start_command`, `app_restart_command`, `app_logs_command`, `app_wait_seconds`, `app_headers` and `app_secret_headers`.
@@ -76,11 +76,12 @@ An Android run fixes nothing. A failing run is reported, and nothing is changed 
 
 ## The emulator
 
-**An emulator that's online already** is used as it is. The action boots nothing and changes none of its settings, and only waits until it has finished booting. It has to be an emulator: a physical device isn't supported.
+**An emulator that's online already** is used as it is. The action boots nothing and changes none of its settings, and only waits until it has finished booting. Only an emulator counts, one whose serial is `emulator-<port>`. A physical phone or an address added with `adb connect` is passed over, and when no emulator is online, the action boots its own.
 
 **When none is online**, the action prepares one on a Linux runner:
-- It opens KVM to the runner's user, takes the Android SDK's folder for that user, and keeps the device where the emulator looks for it, `ANDROID_AVD_HOME`, or `~/.android/avd` when the job doesn't set it.
-- On a GitHub-hosted runner, it removes the Haskell and CodeQL toolchains to make room for the emulator. A self-hosted runner's disk is left as it is.
+- On a GitHub-hosted runner, it opens KVM to the runner's user and takes the Android SDK's folder for that user, when they need it. It also removes the Haskell and CodeQL toolchains there, to make room for the emulator.
+- A self-hosted runner's system is never changed. When its user can't open `/dev/kvm`, or can't write into the SDK where the emulator or the image has to be installed, the step fails and names what's missing.
+- It keeps the device where the emulator looks for it, `ANDROID_AVD_HOME`, or `~/.android/avd` when the job doesn't set it.
 - It installs the emulator and the system image `device_image` names, and tries a broken download again.
 - It creates the device with a 2 GB data partition, and boots it with the runner's cores and 3 GB of memory.
 - It turns the animations and the system's error dialogs off, and waits until the system has settled, not only until it has booted.
