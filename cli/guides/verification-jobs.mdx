@@ -139,10 +139,12 @@ Give `--app`, or `--app-id` alone for an app that's already installed on the emu
 
 1. **It picks the emulator.** Without `--device`, exactly one emulator has to be online. With none or several, the command stops and asks you to name one.
 2. **It installs the app**, and reads the package name from the `.apk` when `--app-id` isn't given.
-3. **It creates the job and holds the tunnel open.** The agent's adb reaches the emulator through it. When the emulator asks to authorize adb, the command answers with your machine's adb key, which never leaves the machine. So no authorization dialog shows, and an image with Play Store works too. Through adb the agent has what adb gives on the emulator, a shell inside the emulator, and nothing on your machine. The location and the fingerprint go through the emulator's console, which the command runs on your machine.
+3. **It creates the job and holds the tunnel open.** The agent's adb reaches the emulator through it. When the emulator asks to authorize adb, the command answers with your machine's adb key, which never leaves the machine. So no authorization dialog shows, and an image with Play Store works too. Through adb the agent has what adb gives on the emulator, a shell inside the emulator. The location and the fingerprint go through the emulator's console, which the command runs on your machine.
 4. **When the run ends**, it closes its adb connections. The emulator keeps running, and the app stays installed.
 
 The first two steps happen before the job exists, so an emulator that isn't online or an app that won't install starts no job.
+
+From inside an emulator, 10.0.2.2 is the machine the emulator runs on. So a shell inside the emulator reaches that machine's local services, its adb server among them, which drives every device attached to the machine. On a CI runner, these are the runner's. On your own machine, the agent can reach what runs locally on it.
 
 The agent can capture the app's network requests and stub its responses only on an image that allows root, which an image with Play Store doesn't, and only for the requests that go through OkHttp. The run's time and its limits are the same as from the GitHub Action. See [The system image](/github-action/guides/android-apps#the-system-image), [The run's time](/github-action/guides/android-apps#the-runs-time) and [What an Android run can't do yet](/github-action/guides/android-apps#what-an-android-run-cant-do-yet).
 
