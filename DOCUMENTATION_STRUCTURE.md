@@ -74,6 +74,7 @@ Current structure as of the `docs.json` navigation configuration.
 | `github-action/guides/running-in-ci.mdx` | Running in CI | ✅ |
 | `github-action/guides/comment-trigger.mdx` | Verify from a pull request comment | ✅ |
 | `github-action/guides/verifying-your-app.mdx` | Verifying your application | ✅ |
+| `github-action/guides/ios-apps.mdx` | Verify an iOS app with the GitHub Action | ✅ |
 | `github-action/guides/verification-platforms.mdx` | Local-mode platforms | ✅ |
 | `github-action/guides/github-enterprise.mdx` | The GitHub Action on GitHub Enterprise | ✅ |
 
