@@ -134,7 +134,7 @@ Each workspace's row shows IronBee's **Mention**, `@ironbee-ai`, the same mentio
 For code review, see [Code review on Bitbucket pull requests](/code-review/on-bitbucket).
 
 A verification run with a verdict, from the Bitbucket Pipe on IronBee, `ironbee verify` or a Vercel or Netlify deployment of a repository in the workspace, posts on the pull request through the connection:
-- the **IronBee Verification** build status, or **IronBee Verification · API** for an API run, on the verified commit
+- the **IronBee Verification** build status, or **IronBee Verification · API** for an API run, or **IronBee Verification · iOS** for an [iOS run](/cli/guides/verification-jobs#an-ios-app-on-a-simulator), on the verified commit
 - an inline comment on each finding whose line is in the pull request's diff, with a suggested fix when there is one, and a comment that counts them, such as "IronBee verification · 2 inline findings"
 - one summary comment per verification type, edited in place on later runs. When the pull request names Jira or Linear [tickets](/code-review/tickets#in-a-verification), the comment has a **Tickets** block with each acceptance criterion as **Passed**, **Failed** or **Not tested**
 
