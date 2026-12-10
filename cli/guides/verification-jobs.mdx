@@ -1,11 +1,11 @@
 ---
 title: Verification jobs
-description: "Run a verification on IronBee with ironbee verify: a web app in a cloud browser or an API over HTTP, at a deployed URL or a local port."
+description: "Run a verification on IronBee with ironbee verify: a web app in a cloud browser, an API over HTTP, or an iOS app on a simulator of your Mac."
 ---
 
 `ironbee verify` starts a **verification job through the IronBee API**. A cloud agent verifies your application and returns a verdict:
-- **the target**: a deployed URL, or a local app reached through a reverse tunnel
-- **how it verifies**: in a browser for a web app, by calling it for an API
+- **the target**: a deployed URL, a local app reached through a reverse tunnel, or an iOS app on a simulator of your Mac
+- **how it verifies**: in a browser for a web app, by calling it for an API, by driving the simulator for an iOS app
 
 Nothing runs in your editor: no AI client, no local devtools server, no completion gate. It's the same kind of verification your agent performs locally, packaged as a command you can run from any shell or CI pipeline. Each job appears in the console as a verification run on the project's [Verifications](/console/verifications) tab.
 
@@ -14,6 +14,7 @@ Nothing runs in your editor: no AI client, no local devtools server, no completi
 | `ironbee verify run web --url https://preview.example.com` | Verify a deployed web app |
 | `ironbee verify run web --port 3000` | Verify a local app through a tunnel |
 | `ironbee verify run api --url https://api.preview.example.com` | Verify a deployed API |
+| `ironbee verify run ios --app build/Shop.app` | Verify an iOS app on a simulator of your Mac |
 | `ironbee verify status <job-id>` | Read a job back |
 | `ironbee verify cancel <job-id> "superseded by a newer build"` | Ask a job to stop |
 
@@ -29,8 +30,9 @@ Nothing runs in your editor: no AI client, no local devtools server, no completi
 |---------|----------|-----|
 | `ironbee verify run web` | A web application | The agent opens it in a cloud browser and exercises it as a user would. The run records a video, screenshots, actions and network requests |
 | `ironbee verify run api` | An API: HTTP, GraphQL, gRPC or WebSocket | The agent calls the endpoints directly and checks the responses. There's no browser, so no recording or screenshots |
+| `ironbee verify run ios` | An iOS app on a simulator of your Mac | The agent drives the app on the simulator through a reverse tunnel. The run records a video and screenshots. See [An iOS app on a simulator](#an-ios-app-on-a-simulator) |
 
-Both take the same flags. The target is exactly one of:
+`web` and `api` take the same flags. The target is exactly one of:
 
 - **`--url <url>`**: a publicly reachable deployment. The cloud agent reaches it directly.
 - **`--port <number>`**: a local application. The CLI holds a **reverse tunnel** open for the duration of the run, so the cloud agent reaches `127.0.0.1:<port>` on your machine without you exposing anything.
@@ -48,6 +50,55 @@ ironbee verify run api --url https://api.preview.example.com \
 ```
 
 An API run may reach only the hosts it's told about: the target, the environment's URL and OpenAPI properties, and the hosts its secrets are bound to.
+
+---
+
+## An iOS app on a simulator
+
+`ironbee verify run ios` verifies an iOS app on a simulator of the Mac it runs on. The agent runs on IronBee and drives the simulator through a reverse tunnel the command holds open. It's what the [GitHub Action](/github-action/guides/ios-apps) runs for `verification_type: ios`, and it works on any Mac, in CI or on your own.
+
+```bash
+xcodebuild build -project Shop.xcodeproj -scheme Shop -configuration Debug \
+  -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+  -derivedDataPath build CODE_SIGNING_ALLOWED=NO
+
+ironbee verify run ios \
+  --app build/Build/Products/Debug-iphonesimulator/Shop.app \
+  --device "iPhone 17" \
+  --prompt "add two items to the cart and check that the total updates"
+```
+
+### What the Mac needs
+
+- **Xcode.** The Command Line Tools alone aren't enough, because the simulator ships with full Xcode. On any other system the command stops before it starts a job.
+- **An iOS simulator runtime and a simulator.** [`ironbee ios setup`](/cli/guides/mobile#get-the-mac-ready) checks Xcode, downloads a missing runtime when you agree, and creates a simulator.
+- **The npm registry.** The command fetches IronBee's test runner for the simulator from there.
+
+No AI client is involved, and the [iOS platform](/cli/guides/mobile) of your own agent doesn't need to be on.
+
+### iOS flags
+
+| Flag | Description |
+|------|-------------|
+| `--app <path>` | The built `.app` folder to install on the simulator before the job. A copy that's already installed is replaced |
+| `--app-id <id>` | The app's bundle id, such as `com.example.shop`: two or more dot-separated parts of letters, digits, `_` and `-` (default: read from `--app`) |
+| `--device <name\|udid>` | The simulator, by name or UDID (default: the single booted one). A simulator that's shut down is booted, and shut down again at the end |
+
+Give `--app`, or `--app-id` alone for an app that's already installed on the simulator. The [common flags](#common-flags) apply too, except `--no-wait`: the agent reaches the simulator only while the command holds the tunnel open. The run gets only the secrets [bound to its app](/console/secrets#bound-applications), the project's and, with `--environment`, that environment's.
+
+### What the command does
+
+1. **It picks the simulator.** Without `--device`, exactly one simulator has to be booted. With none or several, the command stops and asks you to name one. A name that several simulators share picks a booted one, else the one on the newest iOS.
+2. **It installs the app**, and reads the bundle id from the build when `--app-id` isn't given.
+3. **It starts IronBee's test runner** in the simulator, a small program that taps, types and reads the screen.
+4. **It creates the job and holds the tunnel open.** The agent's taps, typing and screen reads go to the test runner. The command answers a fixed set of other device requests, such as launching the app, changing the appearance or a permission, sending a push notification and taking a screenshot. None of them takes a command or a file path.
+5. **When the run ends**, it sends the recording from your Mac to IronBee, stops the test runner, and shuts the simulator down if it booted it. The app stays installed.
+
+The first three steps happen before the job exists, so a simulator that won't boot or an app that won't install starts no job.
+
+On a Mac where the `CI` environment variable isn't set, such as your own, the agent can't read the simulator's clipboard, because a simulator there can share your Mac's clipboard.
+
+The run's time and its limits are the same as from the GitHub Action. See [The run's time](/github-action/guides/ios-apps#the-runs-time) and [What an iOS run can't do yet](/github-action/guides/ios-apps#what-an-ios-run-cant-do-yet).
 
 ---
 
@@ -81,9 +132,9 @@ When your remote is on a host other than github.com, gitlab.com and bitbucket.or
 
 ### A pull request from a fork
 
-GitHub gives a fork's workflow run no secrets, so it has no credential to start a run with. When `IRONBEE_CLAIM_PROOF` is set, which the [IronBee GitHub Action](/github-action/guides/running-in-ci#forks) does, `ironbee verify run web` and `ironbee verify run api` claim the run instead: IronBee confirms the workflow run through its GitHub App and starts the verification on the repository's own project, if [**Verify pull requests from forks**](/console/project-settings#verify-pull-requests-from-forks) is on for it. The command reads and sends no API key or token.
+GitHub gives a fork's workflow run no secrets, so it has no credential to start a run with. When `IRONBEE_CLAIM_PROOF` is set, which the [IronBee GitHub Action](/github-action/guides/running-in-ci#forks) does, `ironbee verify run web`, `run api` and `run ios` claim the run instead: IronBee confirms the workflow run through its GitHub App and starts the verification on the repository's own project, if [**Verify pull requests from forks**](/console/project-settings#verify-pull-requests-from-forks) is on for it. The command reads and sends no API key or token.
 
-A claimed run needs `--port` and `--pr`, and works on github.com only. It refuses the flags IronBee decides itself: `--url`, `--environment`, `--header`, `--secret-header`, `--project`, `--commit`, `--base`, `--no-repo`, `--no-diff`, `--name` and `--no-wait`. A refused claim exits `1`, and with `--json` the failure's `error.code` is `NOT_ENABLED`, `LIMIT_REACHED`, `RUN_NOT_VERIFIED`, `STALE_RUN`, `UNAVAILABLE` or `BAD_REQUEST`.
+A claimed run needs `--port` and `--pr`, and works on github.com only. An iOS claimed run takes `--app` or `--app-id` in place of `--port`, and gets no secrets. It refuses the flags IronBee decides itself: `--url`, `--environment`, `--header`, `--secret-header`, `--project`, `--commit`, `--base`, `--no-repo`, `--no-diff`, `--name` and `--no-wait`. A refused claim exits `1`, and with `--json` the failure's `error.code` is `NOT_ENABLED`, `LIMIT_REACHED`, `RUN_NOT_VERIFIED`, `STALE_RUN`, `UNAVAILABLE` or `BAD_REQUEST`.
 
 ---
 
@@ -117,9 +168,9 @@ A claimed run needs `--port` and `--pr`, and works on github.com only. It refuse
 | `--json` | Print the finished job as JSON on stdout and nothing else |
 | `--no-wait` | Create the job, print its id, and exit without following it |
 
-`--prompt` and `--prompt-file` are alternatives. `--no-wait` can't be combined with `--port`: the run reaches the application only while the command is holding the tunnel open.
+`--prompt` and `--prompt-file` are alternatives. `--no-wait` can't be combined with `--port` or with `run ios`: the run reaches the application only while the command is holding the tunnel open.
 
-The agent works until about two and a half minutes before the run's timeout runs out, which the run keeps to save its recording and send its result. Getting the run ready, such as checking out your code and connecting to the app on your `--port`, takes its share of that time as well. If less than about a minute would be left for the agent once the run is ready, no agent starts and the job fails.
+The agent works until about two and a half minutes before the run's timeout runs out, which the run keeps to save its recording and send its result. Getting the run ready, such as checking out your code and connecting to the app on your `--port`, takes its share of that time as well. If less than about a minute would be left for the agent once the run is ready, no agent starts and the job fails. An iOS run keeps more time back for its recording. See [The run's time](/github-action/guides/ios-apps#the-runs-time).
 
 ### Secret headers for protected deployments
 
