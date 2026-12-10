@@ -1,0 +1,137 @@
+---
+title: Verify an iOS app with the GitHub Action
+sidebarTitle: iOS apps
+description: Verify an iOS app on a simulator of your macOS runner with the IronBee Action, and see what the run does and what it can't do yet.
+---
+
+With `verification_type: ios`, the action verifies an iOS app on a simulator of your macOS runner. You build the app for the simulator, the action installs it, and IronBee's agent drives it from IronBee through a reverse tunnel, the way it reaches a web app on the runner. The verdict, the report and the check work as for any other [run on IronBee](/github-action/concepts/verification-modes).
+
+---
+
+## What you need
+
+- **A macOS runner whose Xcode builds your app.** Pick the runner image by the SDK the app needs. An app built with the iOS 27 SDK, for example, needs Xcode 27, which GitHub offers as the `xcode-27` image. The simulator comes from the runner's Xcode, so the image needs the iOS simulator runtime your app runs on.
+- **An IronBee API key** in the `IRONBEE_API_KEY` repository secret, as for every run. A [pull request from a fork](#pull-requests-from-forks) needs none.
+- **The [IronBee GitHub App](/integrations/github)** on a private repository, so IronBee can read the change. See [How `auto` decides](/github-action/concepts/verification-modes#how-auto-decides).
+
+An iOS run needs no Anthropic credential, because it [fixes nothing](#where-the-run-happens).
+
+---
+
+## A workflow
+
+```yaml
+name: IronBee iOS verification
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+jobs:
+  verify:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ironbee-ai/ironbee-action@v1
+        with:
+          ironbee_api_key: ${{ secrets.IRONBEE_API_KEY }}
+          verification_type: ios
+          app_build_command: >-
+            xcodebuild build
+            -project Shop.xcodeproj
+            -scheme Shop
+            -configuration Debug
+            -sdk iphonesimulator
+            -destination 'generic/platform=iOS Simulator'
+            -derivedDataPath build
+            CODE_SIGNING_ALLOWED=NO
+          app_path: build/Build/Products/Debug-iphonesimulator/Shop.app
+          app_id: com.example.shop
+          device_name: iPhone 17
+```
+
+The build writes into a derived data folder you name with `-derivedDataPath`, so `app_path` can point at the built `.app` inside it. A simulator build needs no signing. If your app is built from a workspace, such as one CocoaPods made, use `-workspace Shop.xcworkspace` in place of `-project`.
+
+---
+
+## The inputs
+
+| Input | Description |
+|-------|-------------|
+| `verification_type` | `ios` |
+| `app_build_command` | Builds the app for the simulator. It only builds, and nothing is started. The action boots the simulator before it runs the command, so the boot and the build overlap |
+| `app_path` | The built `.app` folder. The action installs it on the simulator before the run |
+| `app_id` | The app's bundle id, such as `com.example.shop`. The run launches the app by it, and a project secret reaches the run only when it's [bound to this app](/console/secrets#bound-applications) |
+| `device_name` | The simulator, by name, such as `iPhone 17`. Empty uses the newest iPhone of the runner's Xcode |
+
+`ironbee_project`, `ironbee_environment`, `ironbee_job_timeout_minutes` and `verification_prompt` work as for any run on IronBee. See [Configuration](/github-action/configuration/configuration).
+
+---
+
+## Where the run happens
+
+An iOS app is always verified on IronBee. With `verification_mode: auto`, the action picks platform mode whatever the repository's visibility and credentials, and `verification_mode: local` is refused.
+
+An iOS run fixes nothing. A failing run is reported, and nothing is changed or committed. With `verification_apply_fix` on, the default, the report says that fixes aren't applied to iOS runs.
+
+---
+
+## What the run does
+
+1. The action boots the simulator, the one `device_name` names or the newest iPhone of the runner's Xcode, and runs `app_build_command` while it boots.
+2. It runs [`ironbee verify run ios`](/cli/guides/verification-jobs#an-ios-app-on-a-simulator). The CLI installs the app from `app_path` and starts IronBee's test runner in the simulator, a small program that taps, types and reads the screen. Then it starts the verification run on IronBee.
+3. IronBee's agent runs on IronBee and reaches the simulator through a reverse tunnel the CLI holds open, so nothing on the runner is exposed. The CLI passes the agent's taps, typing and screen reads to the test runner, and answers a fixed set of other device requests, such as launching the app, changing the appearance or a permission, sending a push notification and taking a screenshot. None of them takes a command or a file path.
+4. Before the agent's first turn, the run connects to the simulator, starts the recording and launches the app. The agent then exercises the change, reads the screen and the app's log, and returns its verdict.
+5. When the run ends, the recording is sent from the runner to IronBee.
+
+The action's step lasts as long as the run, because the agent reaches the simulator only while the CLI holds the tunnel open.
+
+On a simulator that folds, such as iPhone Duo, the agent can fold and unfold it. The recording follows the screen that's lit, so it shows the app on both screens.
+
+The run shows up on the project's [Verifications](/console/verifications) tab with the type **iOS**, and its page has the recording, the screenshots and every action. When IronBee publishes the run on the pull request, the check is **IronBee Verification · iOS**. See [The report](/github-action/guides/running-in-ci#the-report).
+
+---
+
+## Secrets
+
+A project [secret](/console/secrets) reaches an iOS run only when it's bound to the app under test. Open the secret, and under **Advanced** add the app's bundle id to **Bound applications**. The agent can type the secret only while that app is in front, never into another app on the simulator. See [Bound applications](/console/secrets#bound-applications).
+
+---
+
+## Pull requests from forks
+
+A fork's pull request is verified as for a web app, with no API key, when [**Verify pull requests from forks**](/console/project-settings#verify-pull-requests-from-forks) is on for the project. The run has to be a `pull_request` event on github.com with no `ironbee_api_key`, and `app_path` has to be set. Such a run gets no secrets. See [Forks](/github-action/guides/running-in-ci#forks).
+
+---
+
+## The run's time
+
+The agent works until a few minutes before the run's timeout runs out. An iOS run keeps more of that time back than a web run, because stopping the recording and sending it from the runner takes longer, and the longer the recording, the longer it takes. Of a 60-minute timeout, the default, the agent has at most about 49 minutes, and of a 30-minute one about 23. Getting the run ready, such as starting it on IronBee and connecting to the simulator, takes its share of that time as well. If less than about a minute would be left for the agent once the run is ready, no agent starts and the run fails.
+
+When the agent is still working at the end, the run stops it, keeps the recording, and fails. Building the app, booting the simulator and installing the app happen before the run is created, so they don't use the run's time.
+
+---
+
+## What an iOS run can't do yet
+
+- **Simulators only.** A physical iPhone or iPad isn't supported, and each run drives one simulator.
+- **No live view.** The console doesn't stream an iOS run while it's going. The recording appears on the run's page once the run has ended.
+- **No fixes.** A failing run is reported and nothing is fixed, as [above](#where-the-run-happens).
+- **The app is installed before the run.** The agent can't install or uninstall an app, or clear an app's data.
+- **Some tools aren't offered.** The agent can't follow the app's log as it grows, read the app's performance numbers, make an overview picture of the recording, draw its touches on the recording or compare a screen with a Figma design. It can still read the log.
+- **Slower screen reads.** Reading the screen takes longer than in a verification on your own Mac.
+- **Sheets of other processes.** A sheet that another process draws over the app, such as a web sign-in or a payment sheet, comes back empty when the agent reads the screen.
+- **No scenarios.** [Scenarios](/console/scenarios) and their schedules run against a web app or an API.
+
+---
+
+## What's next?
+
+<CardGroup cols={2}>
+  <Card title="ironbee verify run ios" icon="terminal" href="/cli/guides/verification-jobs#an-ios-app-on-a-simulator">
+    The command the action runs, for any Mac.
+  </Card>
+  <Card title="Bound applications" icon="key" href="/console/secrets#bound-applications">
+    Give an iOS run a test account's credentials.
+  </Card>
+</CardGroup>

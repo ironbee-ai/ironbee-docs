@@ -102,7 +102,7 @@ A verification run posts on the pull request when it's bound to a repository the
 With no such pull request, or after a newer push moved the pull request's head during the run, the run writes the check only.
 
 **The check.** IronBee sets a check on the verified commit:
-- It's named **IronBee Verification** for a Web project, and **IronBee Verification · API** for an API project.
+- It's named **IronBee Verification** for a Web project, **IronBee Verification · API** for an API project, and **IronBee Verification · iOS** for an [iOS run](/github-action/guides/ios-apps).
 - For a Vercel or Netlify deployment, the check opens when the run starts and reads **IronBee is verifying this deployment** while the agent works. For a run from the GitHub Action, `ironbee verify` or the API, the check appears when the run ends.
 - When the run ends, the check is completed:
 

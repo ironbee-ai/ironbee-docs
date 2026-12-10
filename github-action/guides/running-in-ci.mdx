@@ -112,7 +112,7 @@ A `/ironbee-verify` comment on a pull request starts a verification of that pull
 | `schedule`, `workflow_dispatch` | On IronBee: the latest commit. On your runner: the whole application | A new fix branch and pull request |
 | `deployment_status` | On IronBee: the deployed commit. On your runner: the whole application | A new fix branch and pull request |
 
-Fixes need `verification_apply_fix: true`, the default, and an Anthropic credential. Without a credential, a run on IronBee verifies and reports only. With `verification_apply_fix: false`, a run verifies and reports in both modes: on your runner, the agent reports what it finds and changes no file. A fix is pushed only when the verification after it passes. One that ends in `fail`, `not_applicable` or no verdict, or doesn't run, keeps the fix out. A [deployed URL](/github-action/guides/verifying-your-app#a-deployed-url) is the exception: no verification can follow the fix there, so the fix is pushed as it is.
+Fixes need `verification_apply_fix: true`, the default, and an Anthropic credential. An [iOS run](/github-action/guides/ios-apps) fixes nothing. Without a credential, a run on IronBee verifies and reports only. With `verification_apply_fix: false`, a run verifies and reports in both modes: on your runner, the agent reports what it finds and changes no file. A fix is pushed only when the verification after it passes. One that ends in `fail`, `not_applicable` or no verdict, or doesn't run, keeps the fix out. A [deployed URL](/github-action/guides/verifying-your-app#a-deployed-url) is the exception: no verification can follow the fix there, so the fix is pushed as it is.
 
 Only what the fix changed is committed. On IronBee, the install and the build run before the fix, so what they write stays out of the commit. On your runner, the agent installs, builds and fixes in one session, so the action commits only after a verification failed and the agent verified again; that commit can also hold what the agent's own install or build wrote. Files your app writes outside ignored paths while the fix runs count as changes too. With `ironbee_exclude_files: false`, IronBee's setup files are committed with the fix.
 
@@ -214,7 +214,7 @@ A fork's run is verified when all of these hold:
 
 - The event is `pull_request`, on github.com. A GHE.com tenant and a GitHub Enterprise Server don't offer this, so a fork's run there is refused.
 - The run has no `ironbee_api_key`. A fork's run gets an empty secret, so the usual `${{ secrets.IRONBEE_API_KEY }}` is fine.
-- `app_start_command` starts the application on the runner, with `app_port` or a localhost `app_url`.
+- `app_start_command` starts the application on the runner, with `app_port` or a localhost `app_url`. For an [iOS app](/github-action/guides/ios-apps), `app_path` names the built app instead.
 - `verification_mode` is `auto` or `platform`.
 
 Any other fork run is refused, and the error says what's missing.

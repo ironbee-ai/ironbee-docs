@@ -20,7 +20,7 @@ Everything after the verification works the same way in both modes: the verdict,
 | Model access | IronBee's | Your Anthropic API key or Claude Code OAuth token |
 | Runner setup | None: no Chromium, no DevTools install | Chromium, IronBee DevTools and Claude Code, installed on every run |
 | Anthropic credential | Only to fix what it finds | Required |
-| What it verifies | Your web app, in a browser | The [DevTools platforms](/github-action/guides/verification-platforms) you enable: browser, backend, Node.js, Python, terminal |
+| What it verifies | Your web app in a browser, your API, or your [iOS app](/github-action/guides/ios-apps) on a simulator of your runner | The [DevTools platforms](/github-action/guides/verification-platforms) you enable: browser, backend, Node.js, Python, terminal |
 | Evidence | The IronBee Console | The IronBee Console and a workflow artifact |
 | Private repositories | Need the IronBee GitHub App | Work with any checkout |
 
@@ -37,6 +37,8 @@ With `verification_mode: auto`, the action decides from two things it can check 
 | Private | Not set | Platform, the only engine available. This needs the GitHub App on the repository |
 
 The first line of the run's log names the mode and the reason.
+
+An [iOS app](/github-action/guides/ios-apps) is always verified on IronBee: `auto` picks platform mode for it whatever the table says, and `local` is refused.
 
 On a GHE.com tenant or a GitHub Enterprise Server, the repository counts as private whatever its visibility: IronBee reads it only through the App registered for its host. See [GitHub Enterprise](/github-action/guides/github-enterprise#platform-or-local-on-an-enterprise-host).
 

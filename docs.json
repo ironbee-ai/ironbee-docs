@@ -151,6 +151,7 @@
                   "github-action/guides/running-in-ci",
                   "github-action/guides/comment-trigger",
                   "github-action/guides/verifying-your-app",
+                  "github-action/guides/ios-apps",
                   "github-action/guides/verification-platforms",
                   "github-action/guides/github-enterprise"
                 ]
