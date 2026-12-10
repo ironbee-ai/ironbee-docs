@@ -144,7 +144,7 @@ Give `--app`, or `--app-id` alone for an app that's already installed on the emu
 
 The first two steps happen before the job exists, so an emulator that isn't online or an app that won't install starts no job.
 
-The agent can capture the app's network requests and stub its responses only on an image that allows root, which an image with Play Store doesn't. The run's time and its limits are the same as from the GitHub Action. See [The system image](/github-action/guides/android-apps#the-system-image), [The run's time](/github-action/guides/android-apps#the-runs-time) and [What an Android run can't do yet](/github-action/guides/android-apps#what-an-android-run-cant-do-yet).
+The agent can capture the app's network requests and stub its responses only on an image that allows root, which an image with Play Store doesn't, and only for the requests that go through OkHttp. The run's time and its limits are the same as from the GitHub Action. See [The system image](/github-action/guides/android-apps#the-system-image), [The run's time](/github-action/guides/android-apps#the-runs-time) and [What an Android run can't do yet](/github-action/guides/android-apps#what-an-android-run-cant-do-yet).
 
 ---
 
