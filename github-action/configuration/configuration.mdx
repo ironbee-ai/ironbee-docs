@@ -116,6 +116,8 @@ A run on IronBee that only verifies needs no Anthropic credential.
 | `app_id` | Empty | Platform | With `verification_type: ios`, the app's bundle id, such as `com.example.shop` |
 | `device_name` | Empty | Platform | With `verification_type: ios`, the simulator by name, such as `iPhone 17`. Empty uses the newest iPhone of the runner's Xcode |
 
+The target's inputs belong to one kind of run, and the wrong ones are refused, not warned about: the run stops at the plan step with an error. `app_path`, `app_id` and `device_name` are refused on a web or API run. With `verification_type: ios`, `app_url`, `app_port`, `app_start_command`, `app_restart_command`, `app_logs_command`, `app_wait_seconds`, `app_headers` and `app_secret_headers` are refused.
+
 ---
 
 ## GitHub and general behavior
