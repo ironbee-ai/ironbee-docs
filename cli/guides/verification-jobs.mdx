@@ -119,6 +119,8 @@ A claimed run needs `--port` and `--pr`, and works on github.com only. It refuse
 
 `--prompt` and `--prompt-file` are alternatives. `--no-wait` can't be combined with `--port`: the run reaches the application only while the command is holding the tunnel open.
 
+The agent works for the run's timeout less about two and a half minutes, which the run keeps to save its recording and send its result. A timeout under about three and a half minutes (210 seconds) starts no agent, and the job fails.
+
 ### Secret headers for protected deployments
 
 A preview deployment behind **deployment protection**, such as Vercel's, needs a header to reach it. Pass it with `--secret-header` so the value is treated as a secret end to end:

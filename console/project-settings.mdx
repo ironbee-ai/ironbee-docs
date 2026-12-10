@@ -53,7 +53,7 @@ GitHub gives a fork's workflow run none of your secrets, so such a run has no Ir
 
 - **Who can start one:** anyone who opens a pull request from a fork of the repository. Each verification uses your account's credits.
 - **When it starts:** once GitHub runs the pull request's workflow. To approve every run yourself first, open the repository's Actions settings on GitHub and choose **Require approval for all external contributors** on a public repository, or **Require approval for fork pull request workflows** on a private one.
-- **Limits:** at most 10 verifications per pull request in 24 hours, and each runs for 30 minutes at most.
+- **Limits:** at most 10 verifications per pull request in 24 hours. Each runs for 30 minutes, unless the pull request's workflow asks for more with the action's [`ironbee_job_timeout_minutes`](/github-action/configuration/configuration#the-verification-run-on-ironbee), up to 60 minutes. The author of a pull request can change its workflow, so a run can take the full 60 minutes.
 
 On a GitLab or Bitbucket project, or a repository on a registered GitHub host, the card says the setting is available for repositories on github.com only. Members and billing admins see it read-only, and so does everyone on an archived project.
 

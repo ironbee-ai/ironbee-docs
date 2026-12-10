@@ -54,6 +54,8 @@ Only `IRONBEE_API_KEY` is required. Every run also needs a target: `APP_URL`, or
 | `IRONBEE_BIND_REPOSITORY` | `"true"` | Platform | Bind the run to the repository so it verifies the changeset. Set `"false"` to verify the running app without a checkout, for example a private repository whose workspace isn't connected to IronBee |
 | `IRONBEE_JOB_TIMEOUT_MINUTES` | Empty | Platform | Timeout for the verification run on IronBee. Empty uses the default |
 
+The agent works for the timeout less about two and a half minutes, which the run keeps to save its recording and send its result. A timeout under about three and a half minutes starts no agent, and the run fails.
+
 ---
 
 ## DevTools platforms
