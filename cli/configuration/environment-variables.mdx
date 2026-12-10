@@ -54,7 +54,7 @@ ironbee install --mode enforce --yes
 | `BITBUCKET_REPO_FULL_NAME` | In a Bitbucket Pipelines step, the repository the step runs for. The step's pull request, commit and branch bind the run only when that repository is the checkout's remote, or when there's no remote. |
 | `BITBUCKET_PR_ID` / `BITBUCKET_COMMIT` / `BITBUCKET_BRANCH` | Bind a Bitbucket Pipelines run to the step's pull request, else to its commit, and name the step's branch so the run's build status reaches the pull request. |
 | `BITBUCKET_STEP_TRIGGERER_UUID` | With no Claude Code sign-in, names the session's user `<bitbucket-pipelines:<uuid>>`, the Bitbucket user who triggered the step; see [Who a session belongs to](/cli/advanced/privacy#who-a-session-belongs-to). |
-| `CI` | When set to any non-empty value, `false` and `0` included, `ironbee review` uses the text form instead of the Review area, and the lines of a review or verification carry only the job's own credits, never the team's balance. |
+| `CI` | When set to any non-empty value, `false` and `0` included, `ironbee review` uses the text form instead of the Review area, and the lines of a review or verification carry only the job's own credits, never the team's balance. When it's unset or empty, `ironbee verify run ios` doesn't let the agent read the simulator's clipboard, which can share your Mac's. See [An iOS app on a simulator](/cli/guides/verification-jobs#an-ios-app-on-a-simulator). |
 | `NO_COLOR` | When set, `ironbee review` draws no colour in the Review area or the text form. |
 | `VISUAL` / `EDITOR` | The editor the Review area's `e` key opens a finding in (falls back to `vi`). |
 
