@@ -11,7 +11,7 @@ This page lists every input and output of `ironbee-ai/ironbee-action@v1`. The **
 
 The action logs a warning when you set an input that doesn't apply to the mode it runs in. See [Platform and local verification](/github-action/concepts/verification-modes).
 
-Only `ironbee_api_key` is required. Every run also needs a target: `app_url`, or `app_start_command` with `app_port`, or for an iOS app `app_path`. See [Verifying your application](/github-action/guides/verifying-your-app) and [iOS apps](/github-action/guides/ios-apps).
+Only `ironbee_api_key` is required. Every run also needs a target: `app_url`, or `app_start_command` with `app_port`, or for an iOS app `app_path` or `app_id`. See [Verifying your application](/github-action/guides/verifying-your-app) and [iOS apps](/github-action/guides/ios-apps).
 
 ---
 
@@ -112,8 +112,8 @@ A run on IronBee that only verifies needs no Anthropic credential.
 | `app_wait_seconds` | Empty | Platform | How long to wait for the app to accept connections. Empty waits 60 seconds |
 | `app_headers` | Empty | Platform | Request headers for a deployed URL, one `Name: value` per line. Non-secret values only |
 | `app_secret_headers` | Empty | Platform | Secret request headers, such as a deployment protection bypass, one `Name: value` per line, from a GitHub secret. Encrypted and never returned. The reachability request before the run sends them too, with `app_headers` |
-| `app_path` | Empty | Platform | With `verification_type: ios`, the built `.app` folder, installed on the simulator before the run |
-| `app_id` | Empty | Platform | With `verification_type: ios`, the app's bundle id, such as `com.example.shop` |
+| `app_path` | Empty | Platform | With `verification_type: ios`, the built `.app` folder, relative to `working_directory`, installed on the simulator before the run. A pull request from a fork needs it |
+| `app_id` | Empty | Platform | With `verification_type: ios`, the app's bundle id, such as `com.example.shop`. Empty reads it from the build at `app_path`. Given alone, nothing is installed, and the simulator must already have the app |
 | `device_name` | Empty | Platform | With `verification_type: ios`, the simulator by name, such as `iPhone 17`. Empty uses the newest iPhone of the runner's Xcode |
 
 The target's inputs belong to one kind of run, and the wrong ones are refused, not warned about: the run stops at the plan step with an error. `app_path`, `app_id` and `device_name` are refused on a web or API run. With `verification_type: ios`, `app_url`, `app_port`, `app_start_command`, `app_restart_command`, `app_logs_command`, `app_wait_seconds`, `app_headers` and `app_secret_headers` are refused.

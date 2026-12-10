@@ -60,11 +60,11 @@ The build writes into a derived data folder you name with `-derivedDataPath`, so
 |-------|-------------|
 | `verification_type` | `ios` |
 | `app_build_command` | Builds the app for the simulator. It only builds, and nothing is started. The action boots the simulator before it runs the command, so the boot and the build overlap |
-| `app_path` | The built `.app` folder. The action installs it on the simulator before the run |
-| `app_id` | The app's bundle id, such as `com.example.shop`. The run launches the app by it, and a project secret reaches the run only when it's [bound to this app](/console/secrets#bound-applications) |
+| `app_path` | The built `.app` folder, relative to `working_directory`. The action installs it on the simulator before the run |
+| `app_id` | The app's bundle id, such as `com.example.shop`. Empty reads it from the build at `app_path`. Given alone, nothing is installed, and the simulator must already have the app. The run launches the app by its id, and a project secret reaches the run only when it's [bound to this app](/console/secrets#bound-applications) |
 | `device_name` | The simulator, by name, such as `iPhone 17`. Empty uses the newest iPhone of the runner's Xcode |
 
-The inputs of a web app or an API are refused with `verification_type: ios`, and the run stops at the plan step: `app_url`, `app_port`, `app_start_command`, `app_restart_command`, `app_logs_command`, `app_wait_seconds`, `app_headers` and `app_secret_headers`.
+The target is `app_path` or `app_id`. The inputs of a web app or an API are refused with `verification_type: ios`, and the run stops at the plan step: `app_url`, `app_port`, `app_start_command`, `app_restart_command`, `app_logs_command`, `app_wait_seconds`, `app_headers` and `app_secret_headers`.
 
 `ironbee_project`, `ironbee_environment`, `ironbee_job_timeout_minutes` and `verification_prompt` work as for any run on IronBee. See [Configuration](/github-action/configuration/configuration).
 
