@@ -33,15 +33,16 @@ flowchart TD
     The action decides the mode, the target and the changeset, and logs them together with the reason for the mode and the minimum `timeout-minutes` the run needs. It stops here, before installing anything, when the run can't work: no target, a comment run on a fork pull request or on one it can't tell from a fork, or an invalid input value.
   </Step>
   <Step title="Verify">
-    **On IronBee:** the action installs the IronBee CLI and runs `ironbee verify run web`, or `api` or `ios` by `verification_type`. That starts a verification run on IronBee and follows it until it ends.
+    **On IronBee:** the action installs the IronBee CLI and runs `ironbee verify run web`, or `api`, `ios` or `android` by `verification_type`. That starts a verification run on IronBee and follows it until it ends.
     - For an app that runs on the runner, the action installs, builds and starts it first, and IronBee reaches it through a reverse tunnel.
     - For an [iOS app](/github-action/guides/ios-apps), the action boots a simulator on the runner, builds the app and installs it, and IronBee drives the simulator through the tunnel.
+    - For an [Android app](/github-action/guides/android-apps), the action uses an emulator that's online or boots one, builds the app and installs it, and IronBee drives the emulator through the tunnel.
     - The recording, screenshots and logs are kept in the IronBee Console.
 
     **On your runner:** the action installs Chromium, IronBee DevTools and Claude Code, writes `.ironbee/config.json` and runs `ironbee install --client claude`. Claude Code then verifies the change through IronBee DevTools. The evidence is uploaded as a workflow artifact and to IronBee.
   </Step>
   <Step title="Fix">
-    This step runs when the verification fails, fixing is on (`verification_apply_fix`) and an Anthropic credential is set. An iOS run skips it.
+    This step runs when the verification fails, fixing is on (`verification_apply_fix`) and an Anthropic credential is set. An iOS or Android run skips it.
     - **On IronBee:** a Claude Code run on your runner edits the files to fix the reported issues. For an app that runs on the runner, the action then restarts it and runs a second verification. A deployed URL isn't re-verified, because the deployment still serves the code that was deployed.
     - **On your runner:** the agent fixes and re-verifies in the same session. With fixing off, it reports what it finds and changes no file.
   </Step>

@@ -6,7 +6,7 @@ description: Choose the IronBee DevTools platforms the agent verifies through wh
 When the verification runs on your GitHub runner (local mode), the agent verifies through IronBee DevTools, the same platforms the [CLI uses](/cli/concepts/how-it-works). You choose which platforms it gets.
 
 <Note>
-  These inputs apply to local mode only. On IronBee, the run verifies your web app in a browser, calls your API with `verification_type: api`, or drives your iOS app on a simulator with `verification_type: ios`, and the action logs a warning if you set them. See [Platform and local verification](/github-action/concepts/verification-modes).
+  These inputs apply to local mode only. On IronBee, the run verifies your web app in a browser, calls your API with `verification_type: api`, or drives your iOS or Android app on a device with `verification_type: ios` or `android`, and the action logs a warning if you set them. See [Platform and local verification](/github-action/concepts/verification-modes).
 </Note>
 
 ---

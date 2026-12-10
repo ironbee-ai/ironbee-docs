@@ -11,7 +11,7 @@ This page lists every input and output of `ironbee-ai/ironbee-action@v1`. The **
 
 The action logs a warning when you set an input that doesn't apply to the mode it runs in. See [Platform and local verification](/github-action/concepts/verification-modes).
 
-Only `ironbee_api_key` is required. Every run also needs a target: `app_url`, or `app_start_command` with `app_port`, or for an iOS app `app_path` or `app_id`. See [Verifying your application](/github-action/guides/verifying-your-app) and [iOS apps](/github-action/guides/ios-apps).
+Only `ironbee_api_key` is required. Every run also needs a target: `app_url`, or `app_start_command` with `app_port`, or for an iOS or Android app `app_path` or `app_id`. See [Verifying your application](/github-action/guides/verifying-your-app), [iOS apps](/github-action/guides/ios-apps) and [Android apps](/github-action/guides/android-apps).
 
 ---
 
@@ -90,11 +90,11 @@ A run on IronBee that only verifies needs no Anthropic credential.
 
 | Input | Default | Mode | Description |
 |-------|---------|------|-------------|
-| `verification_type` | `web` | Both | What the run verifies. `web` verifies a web application in a browser. `api` verifies an API by calling it: HTTP, GraphQL, gRPC and WebSocket. See [A web application or an API](/github-action/guides/verifying-your-app#a-web-application-or-an-api). `ios` verifies an iOS app on a simulator of a macOS runner, on IronBee only. See [iOS apps](/github-action/guides/ios-apps) |
+| `verification_type` | `web` | Both | What the run verifies. `web` verifies a web application in a browser. `api` verifies an API by calling it: HTTP, GraphQL, gRPC and WebSocket. See [A web application or an API](/github-action/guides/verifying-your-app#a-web-application-or-an-api). `ios` verifies an iOS app on a simulator of a macOS runner, and `android` an Android app on an emulator, both on IronBee only. See [iOS apps](/github-action/guides/ios-apps) and [Android apps](/github-action/guides/android-apps) |
 | `verification_prompt` | Empty | Both | Additional instructions for the verification. A comment command's instruction replaces it for that run |
 | `verification_auto` | `true` | Both | Set `false` to verify only when asked by name, with a comment command or a manual dispatch. Every other event, schedules and deployments included, then does nothing. See [Turning automatic verification off](/github-action/guides/running-in-ci#turning-automatic-verification-off) |
 | `verification_command` | `/ironbee-verify` | Both | The comment command that starts a run on an `issue_comment` event. Its instruction can be up to 4,000 characters. See [Verify from a pull request comment](/github-action/guides/comment-trigger) |
-| `verification_apply_fix` | `true` | Both | Fix the issues a failing verification reports, on your runner, and commit the fix. Needs an Anthropic credential. Without one, a run on IronBee verifies and reports only. `false` verifies and reports in both modes. On an `issue_comment` run, it's the ceiling for the comment's `--fix`. An iOS run fixes nothing |
+| `verification_apply_fix` | `true` | Both | Fix the issues a failing verification reports, on your runner, and commit the fix. Needs an Anthropic credential. Without one, a run on IronBee verifies and reports only. `false` verifies and reports in both modes. On an `issue_comment` run, it's the ceiling for the comment's `--fix`. An iOS or Android run fixes nothing |
 
 ---
 
@@ -103,7 +103,7 @@ A run on IronBee that only verifies needs no Anthropic credential.
 | Input | Default | Mode | Description |
 |-------|---------|------|-------------|
 | `app_install_command` | Empty | Both | Command that installs dependencies, such as `npm ci` |
-| `app_build_command` | Empty | Both | Command that builds the app, such as `npm run build`. For an iOS app, the build for the simulator, which starts nothing |
+| `app_build_command` | Empty | Both | Command that builds the app, such as `npm run build`. For an iOS app, the build for the simulator, and for an Android app, the build of the `.apk`. Neither starts anything |
 | `app_start_command` | Empty | Both | Command that starts the app, such as `npm run start`. On IronBee, it runs with `IRONBEE_COLLECTOR_URL` and `IRONBEE_API_KEY` in its environment |
 | `app_url` | Empty | Both | A public URL is verified as a deployment. A `localhost`, private-network or dotless host means the app runs on the runner. See [Which URLs count as on the runner](/github-action/guides/verifying-your-app#which-urls-count-as-on-the-runner) |
 | `app_port` | Empty | Both | Port the app listens on, for an app on the runner. Required for an app on the runner unless `app_url` names its port |
@@ -112,11 +112,12 @@ A run on IronBee that only verifies needs no Anthropic credential.
 | `app_wait_seconds` | Empty | Platform | How long to wait for the app to accept connections. Empty waits 60 seconds |
 | `app_headers` | Empty | Platform | Request headers for a deployed URL, one `Name: value` per line. Non-secret values only |
 | `app_secret_headers` | Empty | Platform | Secret request headers, such as a deployment protection bypass, one `Name: value` per line, from a GitHub secret. Encrypted and never returned. The reachability request before the run sends them too, with `app_headers` |
-| `app_path` | Empty | Platform | With `verification_type: ios`, the built `.app` folder, relative to `working_directory`, installed on the simulator before the run. A pull request from a fork needs it |
-| `app_id` | Empty | Platform | With `verification_type: ios`, the app's bundle id, such as `com.example.shop`. Empty reads it from the build at `app_path`. Given alone, nothing is installed, and the simulator must already have the app |
-| `device_name` | Empty | Platform | With `verification_type: ios`, the simulator by name, such as `iPhone 17`. Empty uses the newest iPhone of the runner's Xcode |
+| `app_path` | Empty | Platform | With `verification_type: ios` or `android`, the built `.app` folder or `.apk`, relative to `working_directory`, installed on the device before the run. A pull request from a fork needs it |
+| `app_id` | Empty | Platform | With `verification_type: ios` or `android`, the app's bundle id or package name, such as `com.example.shop`. Empty reads it from the build at `app_path`. Given alone, nothing is installed, and the device must already have the app |
+| `device_name` | Empty | Platform | With `verification_type: ios`, the simulator by name, such as `iPhone 17`. Empty uses the newest iPhone of the runner's Xcode. With `verification_type: android`, the serial of an emulator that's online already, such as `emulator-5554`. Empty uses the single one online, or boots an emulator when none is |
+| `device_image` | `google_atd` | Platform | With `verification_type: android`, the system image of the emulator the action boots: a tag on API 34 for the runner's architecture, such as `google_apis` or `google_apis_playstore`, or a whole sdkmanager package. See [The system image](/github-action/guides/android-apps#the-system-image) |
 
-The target's inputs belong to one kind of run, and the wrong ones are refused, not warned about: the run stops at the plan step with an error. `app_path`, `app_id` and `device_name` are refused on a web or API run. With `verification_type: ios`, `app_url`, `app_port`, `app_start_command`, `app_restart_command`, `app_logs_command`, `app_wait_seconds`, `app_headers` and `app_secret_headers` are refused.
+The target's inputs belong to one kind of run, and the wrong ones are refused, not warned about: the run stops at the plan step with an error. `app_path`, `app_id` and `device_name` are refused on a web or API run, and `device_image` on any run but an Android one. With `verification_type: ios` or `android`, `app_url`, `app_port`, `app_start_command`, `app_restart_command`, `app_logs_command`, `app_wait_seconds`, `app_headers` and `app_secret_headers` are refused.
 
 ---
 

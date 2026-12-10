@@ -21,7 +21,7 @@ Without a target, the run stops at the plan step, before verifying anything.
 | `web`, the default | A web application | In a browser |
 | `api` | An API | By calling it: HTTP, GraphQL, gRPC and WebSocket requests, and the responses they get |
 
-Both take the same target, an app on the runner or a deployed URL, and both run on IronBee or on your runner. An iOS app on a simulator of a macOS runner is verified with `verification_type: ios`, which has inputs of its own. See [iOS apps](/github-action/guides/ios-apps).
+Both take the same target, an app on the runner or a deployed URL, and both run on IronBee or on your runner. An iOS app on a simulator of a macOS runner is verified with `verification_type: ios`, and an Android app on an emulator with `verification_type: android`. Each has inputs of its own. See [iOS apps](/github-action/guides/ios-apps) and [Android apps](/github-action/guides/android-apps).
 
 ```yaml
 - uses: ironbee-ai/ironbee-action@v1
