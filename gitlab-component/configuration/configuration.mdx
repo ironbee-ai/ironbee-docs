@@ -53,7 +53,7 @@ Only `ironbee_api_key` is required, and it reads the `IRONBEE_API_KEY` CI/CD var
 | `ironbee_bind_repository` | `'true'` | Platform | Bind the run to the repository so it verifies the changeset. Set `'false'` to verify the running app without a checkout, for example a private project whose group isn't connected to IronBee |
 | `ironbee_job_timeout_minutes` | Empty | Platform | Timeout for the verification run on IronBee. Empty uses the default |
 
-The agent works for the timeout less about two and a half minutes, which the run keeps to save its recording and send its result. A timeout under about three and a half minutes starts no agent, and the run fails.
+The agent works until about two and a half minutes before the timeout runs out, which the run keeps to save its recording and send its result. Getting the run ready, such as checking out your code and connecting to the app on your runner, takes its share of that time as well. If less than a minute would be left when the agent would start, no agent starts and the run fails.
 
 ---
 

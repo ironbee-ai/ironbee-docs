@@ -119,7 +119,7 @@ A claimed run needs `--port` and `--pr`, and works on github.com only. It refuse
 
 `--prompt` and `--prompt-file` are alternatives. `--no-wait` can't be combined with `--port`: the run reaches the application only while the command is holding the tunnel open.
 
-The agent works for the run's timeout less about two and a half minutes, which the run keeps to save its recording and send its result. A timeout under about three and a half minutes (210 seconds) starts no agent, and the job fails.
+The agent works until about two and a half minutes before the run's timeout runs out, which the run keeps to save its recording and send its result. Getting the run ready, such as checking out your code and connecting to the app on your `--port`, takes its share of that time as well. If less than a minute would be left when the agent would start, no agent starts and the job fails.
 
 ### Secret headers for protected deployments
 
