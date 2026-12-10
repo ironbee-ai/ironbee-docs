@@ -44,7 +44,7 @@ Only `ironbee_api_key` is required. Every run also needs a target: `app_url`, or
 | `ironbee_bind_repository` | `true` | Platform | Bind the run to the repository so it verifies the changeset. Set `false` to verify the running app without a checkout, for example a private repository the IronBee GitHub App doesn't cover |
 | `ironbee_job_timeout_minutes` | Empty | Platform | Timeout for the verification run on IronBee. Empty uses the default: 60 minutes, or 30 on a [pull request from a fork](/github-action/guides/running-in-ci#forks) |
 
-The agent works until about two and a half minutes before the timeout runs out, which the run keeps to save its recording and send its result. Getting the run ready, such as checking out your code and connecting to the app on your runner, takes its share of that time as well. If less than a minute would be left when the agent would start, no agent starts and the run fails.
+The agent works until about two and a half minutes before the timeout runs out, which the run keeps to save its recording and send its result. Getting the run ready, such as checking out your code and connecting to the app on your runner, takes its share of that time as well. If less than about a minute would be left for the agent once the run is ready, no agent starts and the run fails.
 
 ---
 
