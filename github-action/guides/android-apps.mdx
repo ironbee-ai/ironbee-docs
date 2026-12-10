@@ -1,0 +1,162 @@
+---
+title: Verify an Android app with the GitHub Action
+sidebarTitle: Android apps
+description: Verify an Android app on an emulator of your runner with the IronBee Action, and see what the run does and what it can't do yet.
+---
+
+With `verification_type: android`, the action verifies an Android app on an emulator of your runner. It boots the emulator itself on a Linux runner, or uses one that's online already. You build the `.apk`, the action installs it, and IronBee's agent drives it from IronBee through a reverse tunnel, the way it reaches a web app on the runner. The verdict, the report and the check work as for any other [run on IronBee](/github-action/concepts/verification-modes).
+
+---
+
+## What you need
+
+- **A Linux runner**, when the action boots the emulator, such as `ubuntu-latest`. On another runner, start an emulator in a step of your own before the action.
+- **What your build needs**, such as a JDK for Gradle.
+- **An IronBee API key** in the `IRONBEE_API_KEY` repository secret, as for every run. A [pull request from a fork](#pull-requests-from-forks) needs none.
+- **The [IronBee GitHub App](/integrations/github)** on a private repository, so IronBee can read the change. See [How `auto` decides](/github-action/concepts/verification-modes#how-auto-decides).
+
+An Android run needs no Anthropic credential, because it [fixes nothing](#where-the-run-happens).
+
+---
+
+## A workflow
+
+```yaml
+name: IronBee Android verification
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: ironbee-ai/ironbee-action@v1
+        with:
+          ironbee_api_key: ${{ secrets.IRONBEE_API_KEY }}
+          verification_type: android
+          app_build_command: ./gradlew assembleDebug
+          app_path: app/build/outputs/apk/debug/app-debug.apk
+```
+
+The action reads the package name from the `.apk`, so `app_id` can stay empty.
+
+---
+
+## The inputs
+
+| Input | Description |
+|-------|-------------|
+| `verification_type` | `android` |
+| `app_build_command` | Builds the `.apk`. It only builds, and nothing is started. The emulator's boot starts before the build, so the two overlap |
+| `app_path` | The built `.apk`, relative to `working_directory`. The action installs it on the emulator before the run |
+| `app_id` | The app's package name, such as `com.example.shop`. Empty reads it from the `.apk`. Given alone, nothing is installed, and the emulator must already have the app. The run launches the app by it, and a project secret reaches the run only when it's [bound to this app](/console/secrets#bound-applications) |
+| `device_name` | The serial of an emulator that's online already, such as `emulator-5554`. Needed only when several are online. Empty uses the single one online, or boots an emulator when none is |
+| `device_image` | The system image of the emulator the action boots. The default is `google_atd`. See [The system image](#the-system-image) |
+
+The target is `app_path` or `app_id`. The inputs of a web app or an API are refused with `verification_type: android`, and the run stops at the plan step: `app_url`, `app_port`, `app_start_command`, `app_restart_command`, `app_logs_command`, `app_wait_seconds`, `app_headers` and `app_secret_headers`.
+
+`ironbee_project`, `ironbee_environment`, `ironbee_job_timeout_minutes` and `verification_prompt` work as for any run on IronBee. See [Configuration](/github-action/configuration/configuration).
+
+---
+
+## Where the run happens
+
+An Android app is always verified on IronBee. With `verification_mode: auto`, the action picks platform mode whatever the repository's visibility and credentials, and `verification_mode: local` is refused.
+
+An Android run fixes nothing. A failing run is reported, and nothing is changed or committed. With `verification_apply_fix` on, the default, the report says that fixes aren't applied to Android runs.
+
+---
+
+## The emulator
+
+**An emulator that's online already** is used as it is. The action boots nothing and changes none of its settings, and only waits until it has finished booting. It has to be an emulator: a physical device isn't supported.
+
+**When none is online**, the action prepares one on a Linux runner:
+- It opens KVM to the runner's user, takes the Android SDK's folder for that user, and keeps the device where the emulator looks for it, `ANDROID_AVD_HOME`, or `~/.android/avd` when the job doesn't set it.
+- On a GitHub-hosted runner, it removes the Haskell and CodeQL toolchains to make room for the emulator. A self-hosted runner's disk is left as it is.
+- It installs the emulator and the system image `device_image` names, and tries a broken download again.
+- It creates the device with a 2 GB data partition, and boots it with the runner's cores and 3 GB of memory.
+- It turns the animations and the system's error dialogs off, and waits until the system has settled, not only until it has booted.
+
+The boot starts before `app_install_command` and `app_build_command` run, and the action waits for it right before the verification. An emulator the action started is shut down at the end of the job.
+
+On a small runner, an emulator's own system processes can stop answering for a while after a cold boot, and their dialog covers the app. The wait for the system to settle is there to keep that away. If such a dialog shows anyway, the agent is told that it isn't the app's and that **Wait** dismisses it.
+
+### The system image
+
+`device_image` names the image of an emulator the action boots:
+
+| Value | What it boots |
+|-------|---------------|
+| `google_atd`, the default | The image made for automated tests: no Play Store, and root allowed, which the network capture needs |
+| Another tag, such as `google_apis` or `google_apis_playstore` | That image on API 34, for the runner's architecture |
+| A whole sdkmanager package, such as `system-images;android-35;google_apis;x86_64` | That package as it is |
+
+On an image with Play Store every device tool works, but the agent can't capture the app's network requests or stub its responses, because the image forbids root. The tool says so when it's asked.
+
+---
+
+## What the run does
+
+1. The action takes the emulator that's online, or starts one, and runs `app_build_command` while it boots.
+2. It runs [`ironbee verify run android`](/cli/guides/verification-jobs#an-android-app-on-an-emulator). The CLI installs the `.apk` from `app_path` with adb, and starts the verification run on IronBee.
+3. IronBee's agent runs on IronBee and reaches the emulator's adb through a reverse tunnel the CLI holds open. When the emulator asks to authorize adb, the CLI answers with the runner's own adb key, which never leaves the runner. So no authorization dialog shows, and an image with Play Store works too. Through adb the agent has what adb gives on the emulator, a shell inside the emulator, and nothing on the runner. The location and the fingerprint go through the emulator's console, which the CLI runs on the runner.
+4. Before the agent's first turn, the run connects to the emulator, starts the recording and launches the app. The agent then exercises the change, reads the screen and the app's log, and, on an image that allows root, the app's network requests. Then it returns its verdict.
+
+The action's step lasts as long as the run, because the agent reaches the emulator only while the CLI holds the tunnel open.
+
+If the tunnel's connection drops during the run, adb connects again by itself. The recording on the emulator goes on, and the network capture attaches again and says which stretch it missed.
+
+The run shows up on the project's [Verifications](/console/verifications) tab with the type **Android**, and its page has the recording, the screenshots and every action. When IronBee publishes the run on the pull request, the check is **IronBee Verification · Android**. See [The report](/github-action/guides/running-in-ci#the-report).
+
+---
+
+## Secrets
+
+A project [secret](/console/secrets) reaches an Android run only when it's bound to the app under test. Open the secret, and under **Advanced** add the app's package name to **Bound applications**. The agent can type the secret only while that app is in front, never into another app on the emulator. See [Bound applications](/console/secrets#bound-applications).
+
+---
+
+## Pull requests from forks
+
+A fork's pull request is verified as for a web app, with no API key, when [**Verify pull requests from forks**](/console/project-settings#verify-pull-requests-from-forks) is on for the project. The run has to be a `pull_request` event on github.com with no `ironbee_api_key`, and `app_path` has to be set. Such a run gets no secrets. See [Forks](/github-action/guides/running-in-ci#forks).
+
+---
+
+## The run's time
+
+An Android run keeps time back for its recording as an [iOS run does](/github-action/guides/ios-apps#the-runs-time). Of a 60-minute timeout, the default, the agent has at most about 49 minutes, and of a 30-minute one about 23. Getting the run ready takes its share of that time as well. If less than about a minute would be left for the agent once the run is ready, no agent starts and the run fails. When the agent is still working at the end, the run stops it, keeps the recording, and fails.
+
+Preparing the emulator, building the app and installing it happen before the run is created, so they don't use the run's time.
+
+---
+
+## What an Android run can't do yet
+
+- **Emulators only.** A physical device isn't supported, and each run drives one emulator.
+- **No live view.** The console doesn't stream an Android run while it's going. The recording appears on the run's page once the run has ended.
+- **No fixes.** A failing run is reported and nothing is fixed, as [above](#where-the-run-happens).
+- **The app is installed before the run.** The agent can't install or uninstall an app, or clear an app's data.
+- **No network capture on a Play Store image.** The capture and the stubs need root, which an image with Play Store forbids. See [The system image](#the-system-image).
+- **No Figma comparison.** The agent can't compare a screen with a Figma design.
+- **No scenarios.** [Scenarios](/console/scenarios) and their schedules run against a web app or an API.
+
+---
+
+## What's next?
+
+<CardGroup cols={2}>
+  <Card title="ironbee verify run android" icon="terminal" href="/cli/guides/verification-jobs#an-android-app-on-an-emulator">
+    The command the action runs, for any machine with an emulator.
+  </Card>
+  <Card title="Bound applications" icon="key" href="/console/secrets#bound-applications">
+    Give an Android run a test account's credentials.
+  </Card>
+</CardGroup>
