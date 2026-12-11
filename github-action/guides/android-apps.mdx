@@ -58,7 +58,7 @@ The action reads the package name from the `.apk`, so `app_id` can stay empty.
 | `app_path` | The built `.apk`, relative to `working_directory`. The action installs it on the emulator before the run |
 | `app_id` | The app's package name, such as `com.example.shop`. Empty reads it from the `.apk`. Given alone, nothing is installed, and the emulator must already have the app. The run launches the app by it, and a project secret reaches the run only when it's [bound to this app](/console/secrets#bound-applications) |
 | `device_name` | The serial of an emulator that's online already, such as `emulator-5554`. Needed only when several are online. Empty uses the single emulator online, or boots one when none is. A value that isn't an emulator's serial is refused before the build |
-| `device_image` | The system image of the emulator the action boots. The default is `google_atd`. See [The system image](#the-system-image) |
+| `device_image` | The system image of the emulator the action boots. The default is `google_apis`. See [The system image](#the-system-image) |
 
 The target is `app_path` or `app_id`. The inputs of a web app or an API are refused with `verification_type: android`, and the run stops at the plan step: `app_url`, `app_port`, `app_start_command`, `app_restart_command`, `app_logs_command`, `app_wait_seconds`, `app_headers` and `app_secret_headers`.
 
@@ -88,7 +88,7 @@ An Android run fixes nothing. A failing run is reported, and nothing is changed 
 
 The boot starts before `app_install_command` and `app_build_command` run, and the action waits for it right before the verification. An emulator the action started is shut down at the end of the job.
 
-On a small runner, an emulator's own system processes can stop answering for a while after a cold boot, and their dialog covers the app. The wait for the system to settle is there to keep that away. If such a dialog shows anyway, the agent is told that it isn't the app's and that **Wait** dismisses it.
+On a small runner, an emulator's own system processes can stop answering for a while after a cold boot, and their dialog covers the app. The wait for the system to settle is there to keep that away. It can take a few minutes on such a runner, and after 7 minutes the run goes on with a warning. If such a dialog shows anyway, the agent is told that it isn't the app's and that **Wait** dismisses it.
 
 ### The system image
 
@@ -96,11 +96,13 @@ On a small runner, an emulator's own system processes can stop answering for a w
 
 | Value | What it boots |
 |-------|---------------|
-| `google_atd`, the default | The image made for automated tests: no Play Store, and root allowed, which the network capture needs |
-| Another tag, such as `google_apis` or `google_apis_playstore` | That image on API 34, for the runner's architecture |
+| `google_apis`, the default | That image on API 34, for the runner's architecture: no Play Store, and root allowed, which the network capture needs |
+| Another tag, such as `google_apis_playstore` | That image on API 34, for the runner's architecture |
 | A whole sdkmanager package, such as `system-images;android-35;google_apis;x86_64` | That package as it is |
 
-On an image with Play Store every device tool works, but the agent can't capture the app's network requests or stub its responses, because the image forbids root. The tool says so when it's asked. Where root is allowed, the capture and the stubs see the requests that go through OkHttp. See [What an Android run can't do yet](#what-an-android-run-cant-do-yet).
+Don't name `google_atd`, the image made for automated tests. It doesn't record the screen, so a run on it has no usable recording.
+
+On an image with Play Store every device tool works and the screen is recorded, but the agent can't capture the app's network requests or stub its responses, because the image forbids root. The tool says so when it's asked. Where root is allowed, the capture and the stubs see the requests that go through OkHttp. See [What an Android run can't do yet](#what-an-android-run-cant-do-yet).
 
 ---
 
