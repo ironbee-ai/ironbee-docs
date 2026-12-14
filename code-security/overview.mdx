@@ -103,7 +103,7 @@ A **record** is one problem a scan found. A later scan that finds the same probl
 - **Lead to validate:** it isn't proven yet. The record says what would decide it.
 - **Rejected:** a scan found that it doesn't hold.
 
-A finding of either confirmed verdict has a severity: **Critical**, **High**, **Medium** or **Low**, and a record from an earlier scan can also be **Informational**. A lead has none. With **Execution** off, nothing is confirmed by execution, and a finding can still be confirmed from the source.
+A finding of either confirmed verdict has a severity: **Critical**, **High**, **Medium** or **Low**, and a record from before findings were checked by a second reader can also be **Informational**. A lead has none. With **Execution** off, nothing is confirmed by execution, and a finding can still be confirmed from the source.
 
 A lead decided by something outside the code, such as a setting or how the code is deployed, is a **Question**. Its record names what decides it, where to check it and why the scan asked.
 
