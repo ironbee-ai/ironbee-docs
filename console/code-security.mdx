@@ -19,11 +19,16 @@ A scan reads the code and writes a record for each problem it finds. Every recor
 
 | Verdict | What it means |
 |---------|---------------|
-| **Confirmed** | The scan reproduced the problem by running the code. Only a confirmed finding has a severity: **Critical**, **High**, **Medium**, **Low** or **Informational** |
-| **Lead to validate** | The scan could not prove it yet, so it has no severity. The record says what blocks a verdict and how to validate it yourself |
+| **Confirmed by execution** | A scan reproduced the problem by running the code. It has a severity: **Critical**, **High**, **Medium**, **Low** or **Informational** |
+| **Confirmed from the source** | A second, independent reader confirmed it in the code, without running it. It has a severity too |
+| **Lead to validate** | It isn't proven yet, so it has no severity. The record says what would decide it |
 | **Rejected** | A scan found that it does not hold |
 
-A scan can confirm a finding only when it may run the repository's code. That's the [**Execution**](/console/code-security-settings#execution) setting, and it's off by default. With **Execution** off, a scan reads the code and never runs it, so everything it finds stays a lead to validate.
+A lead that one fact outside the code decides is a **Question**. Its record names the fact and where to check it.
+
+A scan can confirm a finding by execution only when it may run the repository's code. That's the [**Execution**](/console/code-security-settings#execution) setting, and it's off by default. With **Execution** off, a scan reads the code and never runs it, and a finding can still be confirmed from the source.
+
+A record that a later scan no longer reports leaves the list, and stays as **Not reported again**, with its reason. See [Not reported again](/code-security/how-a-scan-works#not-reported-again).
 
 Code security works in the console and through the [API](/code-security/api) only. It posts no comment, check or status on a pull request or merge request, and it changes nothing in the repository.
 
@@ -44,7 +49,7 @@ Turning it on starts no scan by itself, but a repository that has never been sca
 
 ## When a scan runs
 
-- **On a schedule.** [**Scheduled scan**](/console/code-security-settings#scheduled-scan) sets how often a scan comes: **Daily**, **Weekly**, **Every two weeks** or **Monthly**. A period in which the default branch didn't move scans nothing and costs nothing.
+- **On a schedule.** [**Scheduled scan**](/console/code-security-settings#scheduled-scan) sets how often a scan comes: **Daily**, **Weekly**, **Every two weeks** or **Monthly**. A period in which the default branch didn't move costs nothing, unless a [full scan by age](/console/code-security-settings#full-scan-by-age) is due then or the [dependency check](/console/code-security-settings#dependency-check) finds a new advisory.
 - **By hand.** **Run full scan** starts one now. See [Run a full scan](#run-a-full-scan).
 - **Through the API.** An owner's or admin's credential, or the account API key, can start one. See [Start a scan](/code-security/api#start-a-scan).
 
@@ -52,9 +57,9 @@ There are three kinds of scan:
 
 | Kind | What it reads |
 |------|---------------|
-| **Full** | The whole default branch. The first scan of a repository is a full scan, and so is one you run by hand, or the next one after its [**Paths to ignore**](/console/code-security-settings#paths-to-ignore) changed |
-| **Incremental** | What changed since the last scan. A scheduled scan after the first one is incremental |
-| **Follow-up** | What a scan had to put off. It starts after that scan, on the same commit, and is free. At most two follow-up runs come right after a scan. What they still leave waits for the next scheduled scan, or a full scan you run by hand |
+| **Full** | The whole default branch. The first scan of a repository is a full scan, and so is one you run by hand, the next one after its [**Paths to ignore**](/console/code-security-settings#paths-to-ignore) changed, and one that [**Full scan by age**](/console/code-security-settings#full-scan-by-age) makes due |
+| **Incremental** | What changed since the last scan, and the code that imports it. A scheduled scan after the first one is incremental |
+| **Continuation** | A follow-up run: what a scan had to put off. It starts after that scan, on the same commit, and is free. At most two follow-up runs come right after a scan. What they still leave waits for the next scheduled scan, or a full scan you run by hand |
 
 A scan takes up to two hours. One scan runs at a time in your account, whichever repository it reads, so the others wait their turn. When a scan ends, the scan that has waited longest goes next, in any of your repositories. A follow-up run waits its turn too, behind the scans queued before it. See [One scan at a time](/code-security/how-a-scan-works#one-scan-at-a-time).
 
@@ -92,9 +97,9 @@ Under the band, three cards sum up the repository:
 <img className="ib-shot ib-shot-light" src="/images/console/code-security/security-summary-light.png" alt="The Open records card with no confirmed findings and five leads to validate, beside the Last scan card with the units read, when the scan ended, its kind, its commit and the credits charged" />
 <img className="ib-shot ib-shot-dark" src="/images/console/code-security/security-summary-dark.png" alt="The Open records card with no confirmed findings and five leads to validate, beside the Last scan card with the units read, when the scan ended, its kind, its commit and the credits charged" />
 
-- **Open records:** how many confirmed findings and leads to validate are open, and the confirmed findings by severity.
-- **Last scan:** how much of the repository the scan read, as units. The bar splits them into read, put off, outside this scan and blocked. Units put off are read by a follow-up run, free. Below the bar: **Ended**, the **Scan** kind and what started it, the **Commit** it read, and the credits **Charged**.
-- **Next scan:** what the next scan costs **If the code changed** and **If nothing changed**, and what **A full scan, run by hand** costs, with the **Schedule**, the **Profile** and the repository's **Size**. **Rate card** opens [Usage](/console/usage#what-a-job-costs). Before the first scan, the card says its price is counted before anything is read.
+- **Open records:** how many findings confirmed by execution, findings confirmed from the source and leads to validate are open, how many of the leads are questions, and the confirmed findings by severity, with each severity split between the two confirmed verdicts.
+- **Last scan:** how much of the repository the scan read, as units. The bar splits them into read, put off, outside this scan and blocked. Units put off are read by a follow-up run, free. Units outside this scan are the ones whose code didn't change, so their findings carried over. Below the bar: **Ended**, the **Scan** kind and what started it, the **Commit** it read, and the credits **Charged**.
+- **Next scan:** what the next scan costs **If the code changed** and **If nothing changed**, and what **A full scan, run by hand** costs, with the **Schedule**, the **Profile** and the repository's **Size** in lines of code. **Rate card** opens [Usage](/console/usage#what-a-job-costs). When a full scan by age or the dependency check can make a scan of a period with no change cost credits, **If nothing changed** reads **Usually no charge**, with a note that says when. Before the first scan, the card says its price is counted before anything is read.
 
 **Scan settings**, at the end of the tab row, opens the repository's [code security settings](/console/code-security-settings#repository-settings).
 
@@ -127,11 +132,11 @@ You can run a full scan of a repository by hand once an hour. The button is unav
 
 ## Credits
 
-A scan uses the team's credits, as code review and verification do. Its price depends on the repository's size, counted in lines outside the paths to ignore, on the [**Profile**](/console/code-security-settings#profile) and on [**Execution**](/console/code-security-settings#execution). A full scan costs more than a period with changes.
+A scan uses the team's credits, as code review and verification do. Its price depends on the repository's size, counted in the lines of code a scan reviews, on the [**Profile**](/console/code-security-settings#profile) and on [**Execution**](/console/code-security-settings#execution). Documentation, large data files, lockfiles, tests, binaries and generated files aren't counted, and neither are the paths to ignore. A full scan costs more than a period with changes.
 
 - The price is counted at the start of the scan, before anything is read.
 - A scan is charged when it finishes. A scan that fails, or is refused, costs nothing.
-- A period in which nothing changed costs nothing.
+- A period in which nothing changed costs nothing, unless a full scan by age is due then, priced as a full scan, or the dependency check finds a new advisory, priced as a period with changes.
 - A follow-up run, which only finishes an earlier scan, is never charged.
 - A scan the team's credits can't cover is refused, free.
 
@@ -171,6 +176,6 @@ Members and billing admins don't see the **Code security** tab or its settings p
     Read a record, decide on it, and see every scan that ran.
   </Card>
   <Card title="Code security settings" icon="settings" href="/console/code-security-settings">
-    Choose the profile, the schedule, execution and the paths a scan leaves out.
+    Choose the profile, the schedule, execution, the extra checks and the paths a scan leaves out.
   </Card>
 </CardGroup>

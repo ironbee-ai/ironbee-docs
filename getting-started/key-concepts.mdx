@@ -81,7 +81,7 @@ The **code wiki** is a set of pages IronBee writes about a GitHub, GitLab or Bit
 **Code security** is a scheduled scan of the default branch of a GitHub, GitLab or Bitbucket repository for security problems. It's off until an owner or an admin turns it on for a repository, and only owners and admins see it.
 
 - A **scan** reads the code. The first scan is a full scan, and a later scheduled scan reads what changed since the last one.
-- A **record** is one problem a scan found. A **confirmed** finding is one the scan reproduced by running the code, and has a severity. A **lead to validate** is one it could not prove yet, and has no severity.
+- A **record** is one problem a scan found. A finding **confirmed by execution** is one a scan reproduced by running the code. A finding **confirmed from the source** is one a second, independent reader confirmed in the code, without running it. Both have a severity. A **lead to validate** is one not proven yet, and has no severity.
 - A **decision** is what your team does with a record: **Open**, **Accepted**, **Fixed elsewhere** or **Not an issue**.
 - One scan runs at a time in an account; the scan that has waited longest goes next.
 

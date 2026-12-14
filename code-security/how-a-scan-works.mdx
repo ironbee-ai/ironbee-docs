@@ -1,10 +1,10 @@
 ---
 title: How a code security scan works
 sidebarTitle: How a scan works
-description: What a code security scan reads, when it runs and waits its turn, how follow-up runs finish it, and what running your code with execution means.
+description: What a code security scan reads and counts, how its records carry over, when it runs and waits its turn, how follow-up runs finish it, and what running your code with execution means.
 ---
 
-A code security scan clones the repository's default branch, reads it, and writes a record for each security problem it finds. Each scan runs on a machine of its own and is given no secrets. The code it runs has no network access: with execution on, only the dependency install reaches the public package registries. See [Where it runs](#where-it-runs).
+A code security scan clones the repository's default branch, reads it, and writes a record for each security problem it finds. Each scan runs on a machine of its own and is given no secrets. The code it runs has no network access: with execution on, only the dependency install reaches the public package registries. With the dependency check on, the scan also asks a public advisory database about the repository's packages. See [Where it runs](#where-it-runs).
 
 This page explains what decides each scan and what happens when a scan may run your code. For what the console shows while a scan waits and runs, see [Where a scan stands](/console/code-security#where-a-scan-stands).
 
@@ -12,7 +12,7 @@ This page explains what decides each scan and what happens when a scan may run y
 
 ## What a scan reads
 
-A scan reads the default branch at its newest commit. Files under [**Paths to ignore**](/console/code-security-settings#paths-to-ignore) are left out of the scan and of the repository's size.
+A scan reads the default branch at its newest commit. It reviews the code in units, each a few files reviewed together. Files under [**Paths to ignore**](/console/code-security-settings#paths-to-ignore) are left out of the scan and of the repository's size.
 
 What the scan reads depends on what changed since the last one:
 
@@ -21,21 +21,82 @@ What the scan reads depends on what changed since the last one:
 | The repository has never been scanned | **Full** | The whole branch | A full scan |
 | **Run full scan** in the console, or `full` through the API | **Full** | The whole branch | A full scan |
 | **Paths to ignore** changed | **Full** | The whole branch | A full scan |
-| New commits on the default branch | **Incremental** | The files the commits changed, and whatever an earlier scan [put off](#follow-up-runs) | A period with changes |
+| The last full scan is as old as [**Full scan by age**](/console/code-security-settings#full-scan-by-age) says, whether the code changed or not | **Full** | The whole branch | A full scan |
+| New commits on the default branch | **Incremental** | The units whose files the commits changed, the units that import a changed file, and whatever an earlier scan [put off](#follow-up-runs) | A period with changes |
 | The default branch's history was rewritten, such as by a force push, or the repository's default branch changed | **Incremental** | The whole branch | A period with changes |
-| The last scan put work off, and no commit came since | **Follow-up** | What was put off | Free |
-| New commits touched only ignored paths | **Incremental** | Nothing: **Nothing to read** | Free |
+| The last scan put work off, and no commit came since | **Continuation** | What was put off | Free |
+| New commits touched only files a scan doesn't [count](#what-a-scan-counts), such as documentation, tests or ignored paths | **Incremental** | Nothing: **Nothing to read** | Free |
 | No new commit, and nothing was put off | **No scan** | Nothing: **Unchanged** | Free |
+
+With the [dependency check](/console/code-security-settings#dependency-check) on, every scan also looks up the repository's locked packages for advisories, and a scan that isn't full judges only the advisories no earlier scan judged. The check asks again at each scheduled scan, also when the branch hasn't moved. A look that finds no new advisory ends with **Nothing to read** and costs nothing. One that finds a new advisory judges it, and is priced as a period with changes.
 
 A scan reads the code with the [profile](/console/code-security-settings#profile) and [execution](#running-your-code) the repository's settings hold when it starts, and a follow-up run keeps those of the scan it finishes. A change to the settings applies at the next scan. A scan already running keeps the settings it started with.
 
+### What a scan counts
+
+A repository's size is the lines of code a scan reviews. Documentation, large data files, lockfiles, tests, binaries and generated files aren't counted, and neither are the paths to ignore. The scan counts the size again each time it starts, before it reads anything, and the price follows from it.
+
+A scan reviews, and counts, the files that hold code or steer how it's built and run:
+
+- source files of the programming languages it knows, at any size
+- templates, interface descriptions and configuration files, such as HTML, YAML, JSON, TOML, XML, `.proto` and GraphQL files, up to 32,000 bytes each
+- build and deploy files known by name, such as `Dockerfile`, `Makefile`, `Jenkinsfile`, `Procfile` and `.env` files, and scripts with no extension that start with `#!`
+- files that steer a CI pipeline, a dependency install or an AI coding agent, such as the files under `.github/` other than issue and pull request templates, `.gitlab-ci.yml`, `requirements.txt`, `AGENTS.md`, `CLAUDE.md` and `CODEOWNERS`
+
+It skips, and doesn't count:
+
+- **Documentation:** `docs/`, `doc/` and `documentation/` at the repository's root, Markdown, MDX, reStructuredText, AsciiDoc and text files, and project files such as the changelog, the license and `NOTICE`
+- **Tests:** test and fixture directories, such as `test/`, `tests/`, `__tests__/`, `e2e/` and `testdata/`, and test files by name, such as `*.test.ts`, `*.spec.js`, `*_test.go`, `test_*.py` and `*Test.java`
+- **Lockfiles:** such as `package-lock.json`, `yarn.lock`, `pnpm-lock.yaml`, `Cargo.lock`, `go.sum` and `poetry.lock`
+- **Vendored and generated code:** `vendor/`, `node_modules/`, `third_party/` and `dist/`, minified files, source maps, generated protocol code and snapshots, files whose lines run over 400 characters on average, and files whose first lines say they're generated, such as with `@generated` or `DO NOT EDIT`
+- **Large data files:** templates, interface descriptions and configuration files over 32,000 bytes
+- **Binary files**, translation files, empty files and symbolic links
+- **The paths to ignore**
+
+The run's details list the files it didn't read under **Files not read**, by reason. Each run shows the lines it was priced on under **Lines of code counted for the price**.
+
+### What a scan costs
+
+The rate card prices a scan by the repository's size and the profile. Each cell gives the credits of a full scan, then of a period with changes:
+
+| Size | Lines of code, at most | Quick | Standard | Deep |
+|---|---|---|---|---|
+| S | 10,000 | 30 / 10 | 60 / 20 | 120 / 40 |
+| M | 50,000 | 50 / 20 | 200 / 60 | 400 / 120 |
+| L | 200,000 | 70 / 30 | 400 / 120 | 800 / 250 |
+| XL | 1,000,000 | 500 / 150 | 800 / 250 | 1,500 / 500 |
+| XXL | 5,000,000 | 1,000 / 300 | 1,600 / 500 | 3,500 / 1,000 |
+| 3XL | No bound | By contract | By contract | By contract |
+
+- **Auto** takes **Standard** at S, M and L, up to 200,000 lines of code, and **Quick** at XL, XXL and 3XL. It never takes **Deep**.
+- With execution on, a scan costs 1.5 times its cell, rounded up to a whole credit.
+- A job on BYOM is charged as [Jobs on BYOM](/console/usage#jobs-on-byom) says.
+
+The console shows the same card under **What a job costs** on [Credit usage](/console/usage#what-a-job-costs). What's free is under [Credits](/code-security/overview#credits).
+
 ### How records carry over
 
-A record is identified from scan to scan, so a later scan that sees the same problem again updates its record. Its **Found** date stays, and **Last seen** moves to the new scan's commit.
+A record is identified from scan to scan, so a later scan that finds the same problem again updates its record. Its **Found** date stays, and **Last seen** moves to the new scan's commit.
 
-A record that a later scan doesn't see again stays as it was. An incremental scan reads only part of the branch, so a scan never drops a record because it didn't read that code. A record leaves the default list only when a scan rejects it or your team sets a [decision](/console/code-security-records#decide-on-a-record). If a later scan describes the same problem in a new way, it can appear as a second record.
+An incremental scan reviews only some units. The findings of the units it doesn't review carry over as they are, so a scan never drops a record because it didn't read that code. The checks that read the whole repository at once, such as the ones that follow the code across units and the one for **Earlier fixes**, run in a full scan only. Between full scans, the findings they made carry over, and each scan asks about them again. A question is asked about again when the code it's about is reviewed again. The run's details count these under **Earlier items**: **Carried**, **Asked about again**, **Answered**, **Dropped** and **Still waiting for an answer**.
 
-Your team's decisions are never sent to a scan, so a decision doesn't change what a scan reads or reports. A decision holds while the record's verdict and severity stay the same. A scan that changes either sets the record back to **Open**.
+If a later scan describes the same problem in a new way, it can appear as a second record. When a scan finds that two records are one problem, it joins one into the other.
+
+Your team's decisions are never sent to a scan, so a decision doesn't change what a scan reads or reports. A decision holds while the record's verdict and severity stay the same, and a move between **Confirmed by execution** and **Confirmed from the source** at the same severity keeps it. A scan that changes either otherwise sets the record back to **Open**.
+
+### Not reported again
+
+A record that a later scan no longer reports leaves the list. It's kept, marked **Not reported again**, with one of these reasons:
+
+- **its code was reviewed again and the finding was not reported**
+- **its file left the scan: deleted, moved or ignored**
+- **a later check found the code does not have the defect**
+- **a later check found its code gone**
+- **it was joined to another record as the same defect**, with a link to the record it was joined into
+- **the advisory no longer applies: the package was removed or upgraded past it**
+- **the documented statement it asked about is gone**
+
+A later scan that reports it again brings it back to the list. A fixed problem leaves the list this way: once a scan reviews the changed code and no longer finds it, its record is **Not reported again**. To see these records, see [What the list shows](/console/code-security-records#what-the-list-shows).
 
 ---
 
@@ -73,9 +134,9 @@ If a scan of the repository is already waiting, starting another brings that one
 
 ## Follow-up runs
 
-A scan plans the work its profile allows, and one run may not finish it. A scan that doesn't finish everything it planned ends **Incomplete**, **Stopped at its time limit**, **Stopped at its spend limit** or **Stopped at its context limit**. It keeps what it found, is charged like a complete scan, and puts off what it didn't read. The **Last scan** card shows those units as put off, and the run's details count them under **Put off to a follow-up run**. A scan that fails instead, such as with **The scan stopped before it could finish**, keeps nothing and is free.
+A scan plans the work its profile allows, and one run may not finish it. A scan that doesn't finish everything it planned ends **Incomplete**, **Stopped at its time limit**, **Stopped at its spend limit** or **Stopped at its context limit**. It keeps what it found, is charged like a complete scan, and puts off what it didn't read. The **Last scan** card shows those units as put off, and the run's details count them under **Not reviewed, left to a follow-up run**. A finding still waiting for its second check stays a lead to validate until a later run checks it. A scan that fails instead, such as with **The scan stopped before it could finish**, keeps nothing and is free.
 
-Work that was put off is finished by follow-up runs:
+Work that was put off is finished by follow-up runs, which the **Runs** tab lists as **Continuation**:
 
 - A follow-up run is queued as soon as the scan ends, and waits its turn behind the account's scans queued before it.
 - It reads only what was put off, at the commit the scan started on, with the profile and execution that scan was priced at, even if the settings changed since.
@@ -90,14 +151,20 @@ Commits pushed while follow-up runs finish a scan wait for the next scan, which 
 
 [**Execution**](/console/code-security-settings#execution) decides whether a scan may run the repository's code. It's off by default, and an owner or an admin turns it on for the account or for one repository.
 
-- **Off:** the scan reads the code and runs none of it. Everything it finds stays a lead to validate, with no severity.
-- **On:** the scan installs the repository's dependencies, then runs its code in its sandbox to try to reproduce what it found. A finding it reproduces is confirmed and gets a severity. What it can't reproduce stays a lead, with what blocked a verdict.
+- **Off:** the scan reads the code and runs none of it. Nothing it finds is confirmed by execution. A finding the second reader confirms in the code is **Confirmed from the source**, with a severity.
+- **On:** the scan also tries to reproduce its findings confirmed from the source, by running the code in its sandbox. A finding it reproduces is **Confirmed by execution**.
 
-A scan with execution costs more than one without. See the rate card on [Credit usage](/console/usage#what-a-job-costs).
+With execution on, a scan tries the findings confirmed from the source that have no attempt yet, the highest severity first, up to a number for each scan that its profile sets. The ones left over are tried by its follow-up runs or by a later scan. Each attempt's result is on the record, under **Reproduction**: **Reproduced**, **Not reproduced** or **Could not be tried**, with what ran, what it observed and the evidence it kept.
+
+- A finding that isn't reproduced stays confirmed from the source. A failed attempt doesn't reject it.
+- A reproduced finding stays confirmed by execution while the code it cites is unchanged, also through later scans that don't run the code.
+- When the file of an attempted finding changes, its attempt no longer holds. The finding is checked again, and tried again.
+
+A scan with execution costs more than one without. See [What a scan costs](#what-a-scan-costs).
 
 ### What it installs and runs
 
-With execution on, a scan first installs the dependencies the repository pins at its root:
+Before its first attempt, a scan with execution installs the dependencies the repository pins at its root. A scan with no finding to try installs nothing.
 
 | Language | What the scan installs from |
 |---|---|
@@ -115,9 +182,11 @@ Then the scan runs the repository's code: it starts the parts it needs, sends th
 ### Where it runs
 
 - Each scan runs on a machine of its own on IronBee's infrastructure, and the repository's code runs only inside the scan's sandbox there.
-- The code a scan runs has no network access outside its sandbox: not the internet, not your deployments, databases or cloud accounts, and not IronBee's own systems. A finding whose proof needs an outside service stays a lead.
+- The code a scan runs has no network access outside its sandbox: not the internet, not your deployments, databases or cloud accounts, and not IronBee's own systems. A finding whose reproduction needs an outside service isn't reproduced.
 - The sandbox provides no database server or other services.
 - Installs reach only the public package registries: the npm registry, PyPI and the Go module proxy, plus the sites the Node.js, Python and Go builds are downloaded from. A dependency from a private registry, or one hosted on your GitHub Enterprise or GitLab instance, can't be fetched, and that fails the whole install for its language: the scan then goes on without any of that language's dependencies installed. Registry settings in the repository, such as an `.npmrc` file, aren't used.
+- With the [dependency check](/console/code-security-settings#dependency-check) on, with execution on or off, the scan sends the names and locked versions of the repository's public packages to OSV (`api.osv.dev`), and downloads from the public package registries the source archives of the packages whose advisories it judges, to read them. It never sends a package that the repository's own configuration marks as private, and runs no install script for what it downloads.
+- With [**Earlier fixes**](/console/code-security-settings#earlier-fixes) on, the scan's clone takes the branch's history too, through the same connection. When the history can't be fetched in time or is too large, the scan goes on without it, and its run says so.
 - A checkout too large to scan with execution is refused before the scan reads the code, and nothing is charged. The tab then says **Too large to scan with execution**. Turn **Execution** off for that repository to scan it by reading only. The size limit is under [Execution](/console/code-security-settings#execution).
 
 ### What a scan is given
@@ -135,7 +204,7 @@ Then the scan runs the repository's code: it starts the parts it needs, sends th
     What code security is, where it runs, and what it costs.
   </Card>
   <Card title="Code security settings" icon="settings" href="/console/code-security-settings">
-    Choose the profile, the schedule, execution and the paths a scan leaves out.
+    Choose the profile, the schedule, execution, the extra checks and the paths a scan leaves out.
   </Card>
   <Card title="Security records and runs" icon="shield-alert" href="/console/code-security-records">
     Read a record, decide on it, and see every scan that ran.

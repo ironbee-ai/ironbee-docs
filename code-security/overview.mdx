@@ -5,7 +5,7 @@ description: IronBee scans the default branch of your GitHub, GitLab and Bitbuck
 keywords: ["vulnerability scan", "SAST", "dynamic analysis", "application security testing"]
 ---
 
-Code security scans the default branch of a repository for security problems, on a schedule you choose. Each problem a scan finds is kept as a record: where it is in the code, the path to it from an entry point, how it could be used and how to fix it. With **Execution** on, a scan also installs the repository's dependencies and runs its code in a sandbox, and a finding it reproduces there is confirmed and gets a severity.
+Code security scans the default branch of a repository for security problems, on a schedule you choose. Each problem a scan finds is kept as a record: where it is in the code, how an attacker could reach it, what it gives them and how to fix it. A second, independent reader checks each finding in the code, and a finding it confirms gets a severity. With **Execution** on, a scan also installs the repository's dependencies and runs its code in a sandbox, and a finding it reproduces there is confirmed by execution.
 
 - **In the console:** each project's **Code security** tab shows the scans, the records and the runs, and the settings pages choose how a scan runs. See [Code security scans of a repository](/console/code-security).
 - **Through the API:** read the records and runs, set your team's decisions, start a scan and change the settings. See [Code security API](/code-security/api).
@@ -46,6 +46,7 @@ Scans run on IronBee's infrastructure:
 
 - **Each scan runs on a machine of its own.**
 - **The code it runs has no network access.** With **Execution** on, only the dependency install reaches the public package registries.
+- **The dependency check asks a public advisory database.** With **Dependency check** on, a scan sends the names and locked versions of the repository's public packages to OSV, and downloads the source of the packages it judges from the public package registries.
 - **The scan is given no secrets:** none of the project's secrets, variables or environments, and the code it runs can't reach the token used for the clone or any IronBee credential.
 
 See [Where it runs](/code-security/how-a-scan-works#where-it-runs) and [What a scan is given](/code-security/how-a-scan-works#what-a-scan-is-given).
@@ -66,7 +67,7 @@ Code security is turned on one repository at a time. An owner or an admin does o
 - turns on **Scan this repository** in the project's **Settings > Code security**. See [Repository settings](/console/code-security-settings#repository-settings).
 - sets `enabled` to `true` through the API. See [Change a repository's settings](/code-security/api#change-a-repositorys-settings).
 
-No account setting turns it on for a repository. The account's settings hold the defaults each repository follows: the profile, execution and how often a scan comes. They also hold **Code security for this account**, a switch that turns code security off for every repository at once, whatever each one's own switch says, and keeps their records. See [Turn code security off for the account](/console/code-security-settings#turn-code-security-off-for-the-account).
+No account setting turns it on for a repository. The account's settings hold the defaults each repository follows, such as the profile, execution and how often a scan comes. They also hold **Code security for this account**, a switch that turns code security off for every repository at once, whatever each one's own switch says, and keeps their records. See [Turn code security off for the account](/console/code-security-settings#turn-code-security-off-for-the-account).
 
 A repository that has never been scanned is due at once, so its first scan, a full scan, comes within minutes of turning code security on, once no other code security scan of your account is waiting or running and the team has credits left. See [When a scan runs](/code-security/how-a-scan-works#when-a-scan-runs).
 
@@ -76,27 +77,39 @@ Once code security is off for a repository, or for the account, no scan of it st
 
 ## What a scan does
 
-A scan reads the default branch and writes a record for each problem it finds. Three settings shape it, at the account and for each repository:
+A scan reads the default branch and writes a record for each problem it finds. These settings shape it, at the account and for each repository:
 
-- **Profile:** how far a scan follows what it finds. **Auto** (the default) picks **Standard** for smaller repositories and **Quick** for larger ones, and never **Deep**. See [Profile](/console/code-security-settings#profile).
-- **Execution:** whether a scan may run the repository's code to prove what it finds. Off by default. See [Running your code](/code-security/how-a-scan-works#running-your-code).
+- **Profile:** how far a scan follows what it finds. **Auto** (the default) picks **Standard** up to 200,000 lines of code and **Quick** above, and never **Deep**. See [Profile](/console/code-security-settings#profile).
+- **Execution:** whether a scan may run the repository's code to reproduce what it finds. Off by default. See [Running your code](/code-security/how-a-scan-works#running-your-code).
 - **Scheduled scan:** how often a scan comes: **Daily**, **Weekly** (the default), **Every two weeks** or **Monthly**.
+- **Dependency check:** whether a scan may look up the repository's locked packages in a public advisory database, and judge whether its code reaches an advisory. Off by default. See [Dependency check](/console/code-security-settings#dependency-check).
+- **Earlier fixes:** whether a full scan at the **Standard** or **Deep** profile reads the security fixes in the branch's history, to find the same defect where a fix didn't reach. Off by default. See [Earlier fixes](/console/code-security-settings#earlier-fixes).
+- **Full scan by age:** how old the last full scan may get before a scan reads the whole repository again. **Off** by default. See [Full scan by age](/console/code-security-settings#full-scan-by-age).
 
-Each repository also has **Paths to ignore**: files left out of every scan and of the repository's size.
+Each repository also has **Paths to ignore**: files left out of every scan and of the repository's size. The size counts the lines of code a scan reviews. Documentation, large data files, lockfiles, tests, binaries and generated files aren't counted, and neither are the paths to ignore. See [What a scan counts](/code-security/how-a-scan-works#what-a-scan-counts).
 
-The first scan of a repository is a **Full** scan of the whole branch. After that, a scheduled scan is **Incremental**: it reads what changed since the last scan. A scan that couldn't read everything in one run puts the rest off to a **Follow-up** run, which is free. A period in which the branch didn't move scans nothing. See [How a scan works](/code-security/how-a-scan-works).
+The first scan of a repository is a **Full** scan of the whole branch. After that, a scheduled scan is **Incremental**: it reviews the code that changed since the last scan, and the code that imports it. A scan that couldn't finish in one run puts the rest off to a follow-up run, which is free and is listed as **Continuation**. A period in which the branch didn't move costs nothing, unless a full scan by age is due then or the dependency check finds a new advisory. See [How a scan works](/code-security/how-a-scan-works).
 
 ---
 
 ## Records, verdicts and decisions
 
-A **record** is one problem a scan found. A later scan that sees the same problem again updates its record instead of adding another. Every record has a verdict:
+A **record** is one problem a scan found. A later scan that finds the same problem again updates its record instead of adding another. Every record has a verdict:
 
-- **Confirmed:** the scan reproduced the problem by running the code. Only a confirmed finding has a severity: **Critical**, **High**, **Medium**, **Low** or **Informational**.
-- **Lead to validate:** the scan couldn't prove it yet. The record says what blocks a verdict and how to validate it yourself. With **Execution** off, everything a scan finds stays a lead.
+- **Confirmed by execution:** a scan reproduced the problem by running the code.
+- **Confirmed from the source:** a second, independent reader confirmed it in the code, without running it.
+- **Lead to validate:** it isn't proven yet. The record says what would decide it.
 - **Rejected:** a scan found that it doesn't hold.
 
-Your team's **decision** says what you do with a record: **Open**, **Accepted**, **Fixed elsewhere** or **Not an issue**. A decision holds while the record's verdict and severity stay the same. When you fix a problem in the code, leave its record **Open**: a later scan that reads the changed code checks the record again, and can reject it once the problem is gone. A scan changes only the records it reports, so until one does, the record stays as it was.
+A finding of either confirmed verdict has a severity: **Critical**, **High**, **Medium**, **Low** or **Informational**. A lead has none. With **Execution** off, nothing is confirmed by execution, and a finding can still be confirmed from the source.
+
+A lead that one fact outside the code decides is a **Question**. Its record names the fact, where to check it and why the scan asked.
+
+A record that a later scan no longer reports leaves the list and is kept as **Not reported again**, with the reason. See [Not reported again](/code-security/how-a-scan-works#not-reported-again).
+
+Your team's **decision** says what you do with a record: **Open**, **Accepted**, **Fixed elsewhere** or **Not an issue**. A decision holds while the record's verdict and severity stay the same, and a move between the two confirmed verdicts at the same severity keeps it. When you fix a problem in the code, leave its record **Open**. A later scan that reviews the changed code checks it again, and once the problem is gone, the record is no longer reported. Until a scan reviews that code, the record stays as it was.
+
+A repository scanned before findings were checked this way gets one full scan at its next scan, charged as a full scan. Once that scan finishes, the list shows its records. The records of the earlier scans are kept, with their decisions, but no longer listed. If that scan puts work off, the list fills in as its follow-up runs finish.
 
 To read a record, set a decision and see every scan that ran, see [Security records and runs](/console/code-security-records).
 
@@ -104,24 +117,26 @@ To read a record, set a decision and see every scan that ran, see [Security reco
 
 ## Credits
 
-Code security uses the team's credits, as code review and verification do. A scan is priced when it starts, before it reads anything, by the repository's size outside the paths to ignore, the profile and whether **Execution** is on. It's charged when it finishes.
+Code security uses the team's credits, as code review and verification do. A scan is priced when it starts, before it reads anything, by the repository's size in lines of code, the profile and whether **Execution** is on. It's charged when it finishes.
 
 What uses credits:
 
-- a full scan: the first scan, one you ask for with **Run full scan** or through the API, and the next scan after **Paths to ignore** changed
+- a full scan: the first scan, one you ask for with **Run full scan** or through the API, the next scan after **Paths to ignore** changed, and one that **Full scan by age** makes due
 - a scheduled or API scan of a period in which the default branch moved
+- a scan of a period with no change in which the dependency check finds a new advisory, priced as a period with changes
 - **Execution**, which makes a scan cost more
 
 What's free:
 
 - a follow-up run, which finishes a scan already paid for
-- a period in which the default branch didn't move, or changed only in ignored paths
+- a period in which the default branch didn't move, or changed only in files a scan doesn't count, such as documentation, tests or ignored paths
+- a look of the dependency check that finds no new advisory
 - a scan that fails, or that's refused before it reads the code, such as when the credits left don't cover it
 - reading records and runs, setting decisions and changing settings, in the console or through the API
 
 When the team has no credits left, no scheduled scan starts and **Run full scan** is unavailable until the credits reset or the team gets more. A repository larger than the rate card covers is scanned by contract with IronBee.
 
-The rates are under **What a job costs** on [Credit usage](/console/usage#what-a-job-costs), with what a scan on [BYOM](/byom/overview) is charged. Each plan's credits are on [Pricing](/console/pricing).
+The rates are under **What a job costs** on [Credit usage](/console/usage#what-a-job-costs), with what a scan on [BYOM](/byom/overview) is charged. The rate card for each size and profile is under [What a scan costs](/code-security/how-a-scan-works#what-a-scan-costs). Each plan's credits are on [Pricing](/console/pricing).
 
 ---
 
@@ -149,7 +164,7 @@ Through the API, the account API key acts as an owner, and a personal OAuth toke
     Read a record, decide on it, and see every scan that ran.
   </Card>
   <Card title="Code security settings" icon="settings" href="/console/code-security-settings">
-    Choose the profile, the schedule, execution and the paths a scan leaves out.
+    Choose the profile, the schedule, execution, the extra checks and the paths a scan leaves out.
   </Card>
   <Card title="Code review" icon="git-pull-request" href="/code-review/overview">
     Reviews of every pull request and merge request, before they merge.
