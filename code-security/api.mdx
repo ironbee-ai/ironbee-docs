@@ -140,7 +140,7 @@ curl -s "https://api.service.ironbee.ai/v1/code-analysis/projects/$PROJECT_ID/se
   "lastRun": { "jobId": "7d2e4f60-1a3b-4c5d-8e9f-0a1b2c3d4e5f", "status": "succeeded" },
   "counts": {
     "confirmed": { "critical": 0, "high": 1, "medium": 0, "low": 0, "informational": 0 },
-    "sourceConfirmed": { "critical": 0, "high": 0, "medium": 2, "low": 0, "informational": 1 },
+    "sourceConfirmed": { "critical": 0, "high": 0, "medium": 2, "low": 1, "informational": 0 },
     "needsValidation": 5,
     "questions": 2
   },
@@ -447,7 +447,7 @@ curl -s "https://api.service.ironbee.ai/v1/code-analysis/projects/$PROJECT_ID/se
 
 A run kept from scans before findings were checked by a second reader has the `counts` of that time: `counts.units` by status, `counts.deferred` for the units put off, and `counts.records` with `confirmed`, `needsValidation` and `rejected`. Its `scopePaths` gives the paths in its scope, 0 when it read the whole branch. Tell the two apart by `counts.units.total`, which only the newer `counts` have.
 
-The console's **Scan** column reads the kind from these fields: **No scan** when `scan` is `null`, or **Did not start** when `scan` is `null` and `status` is `failed`, then **Continuation** when `credits.reason` is `free_action`, and otherwise **Full** or **Incremental** from `scan`.
+The console's **Scan** column reads the kind from these fields: **Did not start** when `scan` is `null` and `status` is `failed`, **No scan** when `scan` is otherwise `null`, then **Continuation** when `credits.reason` is `free_action`, and otherwise **Full** or **Incremental** from `scan`.
 
 The **Units** in the console's run details are **Reviewed** (`reviewed`), **Carried over, unchanged** (`carried`) and **Not reviewed, left to a follow-up run** (`notReviewed`). On the **Last scan** card, the same units read as read, outside this scan and put off.
 
