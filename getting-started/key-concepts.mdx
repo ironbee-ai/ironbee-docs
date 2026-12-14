@@ -83,6 +83,7 @@ The **code wiki** is a set of pages IronBee writes about a GitHub, GitLab or Bit
 - A **scan** reads the code. The first scan is a full scan, and a later scheduled scan reads what changed since the last one.
 - A **record** is one problem a scan found. A finding **confirmed by execution** is one a scan reproduced by running the code. A finding **confirmed from the source** is one a second, independent reader confirmed in the code, without running it. Both have a severity. A **lead to validate** is one not proven yet, and has no severity. A **question** is a lead decided by something outside the code, such as a setting or how the code is deployed.
 - A **decision** is what your team does with a record: **Open**, **Accepted**, **Fixed elsewhere** or **Not an issue**.
+- A **threat model** is a file in the repository, such as `THREAT-MODEL.md`, that says who can attack the system, what must hold, and which kinds of defect your team wants found and which it doesn't act on. Every scan reads it. A **threat model draft** is a first version IronBee writes from the code, for your team to review before it's committed. See [The threat model file](/code-security/threat-model).
 - One scan runs at a time in an account. The scan that has waited longest goes next.
 
 The records are on the project's **Code security** tab. See [Code security](/code-security/overview) and [Code security scans of a repository](/console/code-security).

@@ -24,7 +24,7 @@ Code security and [code review](/code-review/overview) read the same repositorie
 | **When** | On a schedule, or when an owner or admin starts a scan | When a pull request opens or gets a push, or when someone asks |
 | **Where the results go** | The console and the API only | The pull request, and the console |
 
-Code security posts nothing on a pull request or merge request: no comment, no check, no pipeline status, no build status. It doesn't start from a push and doesn't scan other branches. It never changes the repository: a record's fix is shown for you to apply. The code it runs stays in its sandbox, so it never reaches your deployments or any other live service. To test a running app, use [verification](/console/verifications).
+Code security posts nothing on a pull request or merge request: no comment, no check, no pipeline status, no build status. It doesn't start from a push and doesn't scan other branches. A scan never changes the repository: a record's fix is shown for you to apply. The one thing IronBee writes there is a [threat model draft's pull request](/code-security/threat-model#the-pull-request-ironbee-opens), from a branch of its own, when an owner or an admin opens it in the console. The code a scan runs stays in its sandbox, so it never reaches your deployments or any other live service. To test a running app, use [verification](/console/verifications).
 
 ---
 
@@ -92,6 +92,12 @@ Each repository also has **Paths to ignore**: files left out of every scan and o
 
 The first scan of a repository is a **Full** scan of the whole branch. After that, a scheduled scan is **Incremental**: it reviews the code that changed since the last scan, and the code that imports it. A scan that couldn't finish in one run puts the rest off to a follow-up run, which is free and is listed as **Continuation**. A period in which the branch didn't move costs nothing, unless a full scan by age is due then or the dependency check finds a new advisory. See [How a scan works](/code-security/how-a-scan-works).
 
+### The threat model file
+
+A threat model file in the repository, `THREAT-MODEL.md` at its root, is your team's statement of who can attack the system, what must hold, and which kinds of defect you want found and which you don't act on. Every scan reads it, and it steers where the scan looks and what it reports. Without one, a scan assumes the attacker.
+
+IronBee can write a first draft of the file from the code, with every statement it couldn't find there marked as assumed. You can edit it in the console and have IronBee open a pull request, or a merge request on GitLab, that adds it. No scan reads a draft: it becomes the repository's threat model once your team has reviewed it and it's on the default branch. A change to the committed file has the next scan review every unit again. See [The threat model file](/code-security/threat-model).
+
 ---
 
 ## Records, verdicts and decisions
@@ -127,6 +133,7 @@ What uses credits:
 - a scheduled or API scan of a period in which the default branch moved
 - a scan of a period with no change in which the dependency check finds a new advisory, priced as a period with changes
 - **Execution**, which makes a scan cost more
+- a [threat model draft](/code-security/threat-model#a-first-draft-from-ironbee) that succeeds, at one flat price whatever the repository's size
 
 What's free:
 
@@ -134,6 +141,7 @@ What's free:
 - a period in which the default branch didn't move, or changed only in files a scan doesn't count, such as documentation, tests or ignored paths
 - a look of the dependency check that finds no new advisory
 - a scan that fails, or that's refused before it reads the code, such as when the credits left don't cover it
+- a threat model draft that fails
 - reading records and runs, setting decisions and changing settings, in the console or through the API
 
 When the team has no credits left, no scheduled scan starts and **Run full scan** is unavailable until the credits reset or the team gets more. A repository larger than the rate card covers is scanned by contract with IronBee.

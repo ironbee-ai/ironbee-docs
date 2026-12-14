@@ -426,6 +426,7 @@
                 "pages": [
                   "code-security/overview",
                   "code-security/how-a-scan-works",
+                  "code-security/threat-model",
                   "code-security/api"
                 ]
               },

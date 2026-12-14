@@ -25,11 +25,14 @@ What the scan reads depends on what changed since the last one:
 | The last full scan is as old as [**Full scan by age**](/console/code-security-settings#full-scan-by-age) says, whether the code changed or not | **Full** | The whole branch | A full scan |
 | New commits on the default branch | **Incremental** | The units whose files the commits changed, the units that import a changed file, and whatever an earlier scan [put off](#follow-up-runs) | A period with changes |
 | The default branch's history was rewritten, such as by a force push, or the repository's default branch changed | **Incremental** | The whole branch | A period with changes |
+| New commits added, changed or removed the repository's [threat model file](/code-security/threat-model) | **Incremental** | Every unit | A period with changes |
 | The last scan put work off, and no commit came since | **Continuation** | What was put off | Free |
-| New commits touched only files a scan doesn't [count](#what-a-scan-counts), such as documentation, tests or ignored paths | **Incremental** | Nothing: **Nothing to read** | Free |
+| New commits touched only files a scan doesn't [count](#what-a-scan-counts), such as documentation, tests or ignored paths, and not the threat model file | **Incremental** | Nothing: **Nothing to read** | Free |
 | No new commit, and nothing was put off | **No scan** | Nothing: **Unchanged** | Free |
 
 With the [dependency check](/console/code-security-settings#dependency-check) on, every scan also looks up the repository's locked packages for advisories, and a scan that isn't full judges only the advisories no earlier scan judged. The check asks again at each scheduled scan, also when the branch hasn't moved. A look that finds no new advisory ends with **Nothing to read** and costs nothing. One that finds a new advisory judges it, and is priced as a period with changes.
+
+Every scan also reads the repository's [threat model file](/code-security/threat-model), such as `THREAT-MODEL.md`, when it has one: who attacks, what must hold, and which defects you want found and which you don't. It steers where the scan looks and what it reports. The file isn't counted in the size, but a commit that adds, changes or removes it has the next scan review every unit again, at the price of a period with changes. The checks that read the whole repository at once read the new file at the next full scan.
 
 A scan reads the code with the [profile](/console/code-security-settings#profile) and [execution](#running-your-code) the repository's settings hold when it starts, and a follow-up run keeps those of the scan it finishes. A change to the settings applies at the next scan. A scan already running keeps the settings it started with.
 
@@ -74,6 +77,7 @@ The rate card prices a scan by the repository's size and the profile. Each cell 
 
 - **Auto** takes **Standard** at S, M and L, up to 200,000 lines of code, and **Quick** at XL, XXL and 3XL. It never takes **Deep**.
 - With execution on, a scan costs 1.5 times its cell, rounded up to a whole credit.
+- A [threat model draft](/code-security/threat-model#a-first-draft-from-ironbee) costs 4 credits when it succeeds, whatever the repository's size. A draft that fails costs nothing.
 - A job on BYOM is charged as [Jobs on BYOM](/console/usage#jobs-on-byom) says.
 
 The console shows the same card under **What a job costs** on [Credit usage](/console/usage#what-a-job-costs). What's free is under [Credits](/code-security/overview#credits).

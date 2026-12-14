@@ -139,7 +139,7 @@ A repository that can't be added because another project of the account already 
 
 | On GitLab | Why |
 |-----------|-----|
-| A service account named **IronBee**, with the username `ironbee-<group path>` (or `ironbee-<group path>-<group id>` if that name is taken), a Maintainer of the group | Posts reviews, replies and statuses, and resolves threads. It uses no seat |
+| A service account named **IronBee**, with the username `ironbee-<group path>` (or `ironbee-<group path>-<group id>` if that name is taken), a Maintainer of the group | Posts reviews, replies and statuses, and resolves threads. It also commits a [threat model draft](/code-security/threat-model#the-pull-request-ironbee-opens) on a new branch and opens its merge request, when an owner or an admin asks for one in the console. It uses no seat |
 | A webhook on each enabled repository | Tells IronBee about merge requests, comments and pushes |
 | An **IronBee reader** account in a project, with the Reporter role | Created at the project's first job, to check out code for a run or a review. Each job's token is revoked when the job ends |
 
