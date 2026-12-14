@@ -167,15 +167,17 @@ When the panel no longer offers your edit to send, a line above it says **Your e
 
 ### When the button is unavailable
 
+The **Threat model draft** button shows only while code security is on for the repository.
+
 **Draft for** the credits is unavailable, and says why when you hover over it, when:
 
-- code security is off for the repository, or the project is archived
+- the project is archived
 - a draft is already waiting or running
 - no credits are left this month
 
 It's also unavailable when the credits left this month are fewer than a draft needs, and the panel says so above it. A repository can be drafted once an hour, the console and the API counted together. Sooner, the console says **Drafted recently, again at** a time, and the button waits until then.
 
-**Open pull request** is unavailable when code security is off for the repository, the project is archived, the text is empty (**The text is empty**) or longer than 48 KiB (**The text is longer than 48 KiB**), or the host asked IronBee to wait (**Try again at** a time). It doesn't need credits.
+**Open pull request** is unavailable when the project is archived, the text is empty (**The text is empty**) or longer than 48 KiB (**The text is longer than 48 KiB**), or the host asked IronBee to wait (**Try again at** a time). It doesn't need credits.
 
 ### Other answers
 
@@ -199,7 +201,7 @@ A scan uses the team's credits, as code review and verification do. Its price de
 - A period in which nothing changed costs nothing, unless a full scan by age is due then, priced as a full scan, or the dependency check finds a new advisory, priced as a period with changes.
 - A follow-up run, which only finishes an earlier scan, is never charged.
 - A scan the team's credits can't cover is refused, free.
-- A [threat model draft](#draft-a-threat-model) that succeeds is charged one flat price, whatever the repository's size. One that fails costs nothing, and opening its pull request is free.
+- A [threat model draft](#draft-a-threat-model) that succeeds is charged [one flat price](/code-security/how-a-scan-works#what-a-scan-costs), whatever the repository's size, and the **Next scan** card shows it. One that fails costs nothing, and opening its pull request is free.
 
 The prices are on the rate card on [Usage](/console/usage#what-a-job-costs). While your account runs its jobs on its own model with [BYOM](/byom/overview), a scan is charged the BYOM price: the **Next scan** card shows it, and the **Run full scan** dialog shows it with a line that says so.
 

@@ -630,7 +630,7 @@ curl -s "https://api.service.ironbee.ai/v1/code-analysis/projects/$PROJECT_ID/se
 | `errorType` | Why a failed draft failed, such as `credits_exhausted` when the credits left couldn't cover it as it started, so nothing ran. `null` otherwise. Other values can appear |
 | `credits.estimated` | The flat price it started at. `null` before it starts |
 | `credits.charged` | What the draft was charged, once it ended: its price when it succeeded, else 0 |
-| `credits.reason` | Once it ended: `charged`, `not_started` (refused for credits as it started) or `failed` |
+| `credits.reason` | Once it ended: `charged`, `not_started` (it failed before it started, such as when the credits left couldn't cover it) or `failed` |
 | `commit` | The commit of the default branch it read. `null` until it succeeded |
 | `draft` | `null` until the draft succeeded |
 | `draft.text` | The draft in Markdown, at most 48 KiB, to read, edit and commit as the repository's threat model |
