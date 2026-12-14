@@ -13,8 +13,8 @@ The **Records** and **Runs** tabs are on a project's [**Code security**](/consol
 
 A record is one problem a scan found in the repository. A later scan that sees the problem again updates its record.
 
-<img className="ib-shot ib-shot-light" src="/images/console/code-security/security-records-light.png" alt="The Records tab with Search titles and Filter above five leads to validate, each with its title, file and line, when it was found and the commit it was last seen at, and Show every record under the list" />
-<img className="ib-shot ib-shot-dark" src="/images/console/code-security/security-records-dark.png" alt="The Records tab with Search titles and Filter above five leads to validate, each with its title, file and line, when it was found and the commit it was last seen at, and Show every record under the list" />
+<img className="ib-shot ib-shot-light" src="/images/console/code-security/security-records-light.png" alt="The Records tab with Search titles and Filter above the records grouped as Confirmed by execution, Confirmed from the source, Leads to validate and Questions, each with its title, file and line, when it was found and the commit it was last seen at, and Show every record and Show those not reported again under the list" />
+<img className="ib-shot ib-shot-dark" src="/images/console/code-security/security-records-dark.png" alt="The Records tab with Search titles and Filter above the records grouped as Confirmed by execution, Confirmed from the source, Leads to validate and Questions, each with its title, file and line, when it was found and the commit it was last seen at, and Show every record and Show those not reported again under the list" />
 
 The list groups the records by verdict:
 
@@ -23,7 +23,7 @@ The list groups the records by verdict:
 | **Confirmed by execution** | Reproduced by running the code. Each has a severity |
 | **Confirmed from the source** | A second reader confirmed them in the code, without running it. Each has a severity |
 | **Leads to validate** | Not proven yet, so they have no severity |
-| **Questions** | Leads that one fact outside the code decides each |
+| **Questions** | Leads decided by something outside the code, such as a setting or how it is deployed |
 | **Rejected** | A scan found they do not hold |
 
 Each record shows:
@@ -72,12 +72,12 @@ A record opens in a panel on the right. At the top, beside its mark, it says how
 - **Reproduced by running the code** for a finding confirmed by execution
 - **Confirmed in the code by a second reader, not run** for a finding confirmed from the source
 - **Not proven, so it has no severity** for a lead
-- **One fact outside the code decides it** for a question
+- **Decided by something outside the code, such as a setting or how it is deployed** for a question
 
 **Open on GitHub**, **Open on GitLab** or **Open on Bitbucket** opens the file at the scanned commit, on the record's line.
 
-<img className="ib-shot ib-shot-light" src="/images/console/code-security/security-record-light.png" alt="A lead open in the record panel, with What it is, Claimed root cause and the Trace from entry point to sink on the left, and What blocks a verdict, the Record facts and the Decision choices on the right" />
-<img className="ib-shot ib-shot-dark" src="/images/console/code-security/security-record-dark.png" alt="A lead open in the record panel, with What it is, Claimed root cause and the Trace from entry point to sink on the left, and What blocks a verdict, the Record facts and the Decision choices on the right" />
+<img className="ib-shot ib-shot-light" src="/images/console/code-security/security-record-light.png" alt="A lead open in the record panel, with Impact, Attacker, Path, Missing control, Holds if and Class on the left, and Why this verdict, Related records, the Record facts and the Decision choices on the right" />
+<img className="ib-shot ib-shot-dark" src="/images/console/code-security/security-record-dark.png" alt="A lead open in the record panel, with Impact, Attacker, Path, Missing control, Holds if and Class on the left, and Why this verdict, Related records, the Record facts and the Decision choices on the right" />
 
 A record shows only the parts it has something to say in:
 
@@ -88,19 +88,16 @@ A record shows only the parts it has something to say in:
 | **Holds if** | What must be true for the problem to hold |
 | **Already tracked** | A comment, a TODO, a ticket or a document in the repository that already calls the problem known or accepted |
 | **Class** | The kind of problem, with its CWE when it has one |
-| **First reviewer** | The severity and confidence the first reader gave it, before the second reader checked it |
 | **What decides it**, **Where to check**, **Why it was asked** | For a question: the fact that decides it, where to find that fact, and why the scan asked |
 | **Reproduction** | For a finding a scan tried to reproduce by running the code: the **Result** (**Reproduced**, **Not reproduced** or **Could not be tried**), **What ran**, what it **Observed** and the **Evidence kept** |
 | **How to fix** | The way to fix it. The fix is shown for you to apply. IronBee doesn't change the repository |
-
-**The record as the scan wrote it** shows the same record as data. Click **Show it as data** to open it.
 
 Beside these parts, the panel shows:
 
 - **Why this verdict:** the second reader's reasons, such as **Who controls the input**, **What they can do already**, **What the defect adds**, **Whose data it reaches**, **What must be true first** and **What decides**, with **Where** in the code it looked.
 - **Not reported again:** for a record a later scan no longer reports, the reason and **What decided it**. A record joined into another links to it under **Joined into**.
-- **Related records:** the records that share its root cause under **Same root cause**, the records a chain links under **A chain of**, the chains it's a link of under **Part of a chain**, and the other results that are this same problem under **Also reported as**. Click a related record to open it in the same panel.
-- **Record:** its **Kind** (**Finding in one part of the code**, **Finding across parts of the code** or **Question**), **Where** it is, when it was **First seen** and **Last seen**, and its **Fingerprint**, the id that stays the same from scan to scan. Click the copy button to copy it.
+- **Related records:** the records that share its root cause under **Same root cause**, the records a chain links under **A chain of**, the chains it's a link of under **Part of a chain**, and the other results that are this same problem under **Also reported as**, with a question marked **(Question)**. Click a related record to open it in the same panel.
+- **Record:** **Where** it is, when it was **First seen** and **Last seen**, and its **Fingerprint**, the id that stays the same from scan to scan. Click the copy button to copy it.
 - **Decision:** your team's decision. See [Decide on a record](#decide-on-a-record).
 
 A record kept from scans before findings were checked by a second reader shows the parts it was written with, such as **What it is**, **Root cause**, **Trace**, **Why this severity** and **What blocks a verdict**.
@@ -136,8 +133,8 @@ Only owners and admins can decide, and not on an archived project.
 
 The **Runs** tab lists every scan of the repository once it ends, scheduled or run by hand:
 
-<img className="ib-shot ib-shot-light" src="/images/console/code-security/security-runs-light.png" alt="The Runs tab with the Ended, Scan, Read, Records, Credits and How it ended columns, listing full, incremental and follow-up scans, periods with no scan, and a failed scan" />
-<img className="ib-shot ib-shot-dark" src="/images/console/code-security/security-runs-dark.png" alt="The Runs tab with the Ended, Scan, Read, Records, Credits and How it ended columns, listing full, incremental and follow-up scans, periods with no scan, and a failed scan" />
+<img className="ib-shot ib-shot-light" src="/images/console/code-security/security-runs-light.png" alt="The Runs tab with the Ended, Scan, Read, Records, Credits and How it ended columns, listing full, incremental and continuation scans, periods with no scan, and a failed scan" />
+<img className="ib-shot ib-shot-dark" src="/images/console/code-security/security-runs-dark.png" alt="The Runs tab with the Ended, Scan, Read, Records, Credits and How it ended columns, listing full, incremental and continuation scans, periods with no scan, and a failed scan" />
 
 | Column | What it shows |
 |--------|---------------|
@@ -151,11 +148,10 @@ The **Runs** tab lists every scan of the repository once it ends, scheduled or r
 Click **Show the details** on a run to open:
 
 - **Units:** how many were **Reviewed**, **Carried over, unchanged** and **Not reviewed, left to a follow-up run**. In a scan over changes, it also counts the units **Reviewed because they import a changed file**, and any **Importing units left out past the limit**.
-- **Earlier items:** the earlier findings and questions the scan **Carried**, and how many it **Asked about again**, **Answered** and **Dropped**, with those **Still waiting for an answer**.
-- **Records:** the scan's records by verdict, the questions among the leads under **Of them questions**, and how many are **Not reported again**. **Left out past the cap** and **Citing no file of the repository** count the findings that got no record.
-- **Checks:** the **Dependency check**, with the packages it sent, the advisories it found and judged, and how many are new, or **Off**. **Earlier fixes**: **Off**, **Read**, or a line that says the history couldn't be fetched and the scan went on without it.
+- **Records:** the scan's records by verdict, the questions among the leads under **Of them questions**, and how many are **Not reported again**.
+- **Checks:** shown when the scan ran with the dependency check or earlier fixes on. The **Dependency check**, with the packages it sent, the advisories it found and judged, and how many are new, or **Did not run**. **Earlier fixes**: **Read**, or a line that says the history couldn't be fetched and the scan went on without it.
 - **Files not read:** the files the scan didn't review, by reason, the paths to ignore among them.
-- **Reading:** the **Lines of code counted for the price**, the **Lines the models read** and the repository's **Size**.
+- **Reading:** the **Lines of code counted for the price**, the **Lines read** and the repository's **Size**.
 - **Run:** the **Commit** the scan read and its **Profile**.
 
 A run from before findings were checked by a second reader shows its units as **Read**, **Put off to a follow-up run**, **Outside this scan** and **Blocked**, and its **Reading** also gives the **Changed paths in scope**.

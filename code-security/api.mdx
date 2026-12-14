@@ -86,7 +86,7 @@ An error answers with a status and a JSON body:
 
 | Status | `code` | When |
 |--------|--------|------|
-| 400 | `BAD_REQUEST` | A query parameter or the body failed validation, or the JSON is malformed. `details` names each field. [List records](#list-records) and [List runs](#list-runs) also refuse a query parameter they don't read, or one given twice; the other routes ignore query parameters |
+| 400 | `BAD_REQUEST` | A query parameter or the body failed validation, or the JSON is malformed. `details` names each field. [List records](#list-records) and [List runs](#list-runs) also refuse a query parameter they don't read, or one given twice. The other routes ignore query parameters |
 | 400 | `INVALID_SETTINGS` | A settings change was refused, such as a value of `dependencyCheck` or `historyLens` where its `offered` is `false`. Nothing was changed. `details` names each field |
 | 401 | `UNAUTHORIZED` | The credential is missing or isn't valid |
 | 402 | `CREDITS_EXHAUSTED` | [Start a scan](#start-a-scan) only: the team has no credits left this month |
@@ -94,7 +94,7 @@ An error answers with a status and a JSON body:
 | 403 | `ACCOUNT_INACTIVE` | The account is disabled |
 | 404 | `NOT_FOUND` | No such project or record in your account |
 | 404 | `ROUTE_NOT_FOUND` | No such endpoint |
-| 409 | `CODE_SECURITY_DISABLED` | Code security is off for the repository, or for the whole account; the message names which. Its records are kept, and its runs within your plan's retention, but they aren't served |
+| 409 | `CODE_SECURITY_DISABLED` | Code security is off for the repository, or for the whole account, and the message names which. Its records are kept, and its runs within your plan's retention, but they aren't served |
 | 409 | `SECURITY_RECORD_CHANGED` | [Set a decision](#set-a-decision) only: a scan changed the record since you read it |
 | 413 | `PAYLOAD_TOO_LARGE` | The body is larger than 64 KiB |
 | 429 | `REFRESH_TOO_SOON` | [Start a scan](#start-a-scan) only: someone started a scan of this repository by hand less than an hour ago |
@@ -170,7 +170,7 @@ curl -s "https://api.service.ironbee.ai/v1/code-analysis/projects/$PROJECT_ID/se
 | `price` | What the repository's scans cost, at its newest count. `null` before the repository is first counted |
 | `price.profile`, `price.auto` | The profile a scan takes at this size, and whether **Auto** picked it |
 | `price.execution` | Whether the prices include **Execution** |
-| `price.checkoutLines`, `price.sizeClass` | The repository's lines of code, the ones a scan reviews outside the paths to ignore, and its size on the rate card, `S` to `XXXL` |
+| `price.checkoutLines`, `price.sizeClass` | The repository's lines of code, counted as in [What a scan counts](/code-security/how-a-scan-works#what-a-scan-counts), and its size on the rate card, `S` to `XXXL` |
 | `price.full` | The credits of a full scan. `null` at a size the rate card doesn't price |
 | `price.incremental` | The credits of a scan of a period with changes. `null` at a size the rate card doesn't price |
 
@@ -265,7 +265,7 @@ The records of the two confirmed verdicts come first, together, from `critical` 
 |-------|---------------|
 | `id` | The record's ID |
 | `fingerprint` | The record's identity, the same from scan to scan. The console's **Fingerprint** |
-| `kind` | `unit_finding`, `pass_finding` or `question`. The console's **Finding in one part of the code**, **Finding across parts of the code** and **Question**. `null` on a record kept from scans before findings were checked by a second reader |
+| `kind` | `unit_finding` for a finding in one unit of the code, `pass_finding` for a finding that spans several units, or `question` for a question. `null` on a record kept from scans before findings were checked by a second reader |
 | `verdict` | `confirmed`, `source_confirmed`, `needs_validation` or `rejected`. The console's **Confirmed by execution**, **Confirmed from the source**, **Lead to validate** and **Rejected**. A question is `needs_validation` |
 | `severity` | The severity of a `confirmed` or `source_confirmed` record. `null` for any other |
 | `title` | The record's title. For a question, its claim |
@@ -315,16 +315,16 @@ The answer has the fields of [List records](#list-records), and these:
 | `relations.group` | The records that share one root cause with it, itself included: the `rootCause` and the `records`, each with its `fingerprint` and `id`. `null` when no record shares it. The console's **Same root cause** |
 | `relations.chain` | For a record that chains others, the `links`, in order. `null` otherwise. The console's **A chain of** |
 | `relations.chains` | The chains that name it as a link. The console's **Part of a chain** |
-| `relations.also` | The other results that are this same problem and have no record of their own, each with its `fingerprint`, `kind` and `title`. The console's **Also reported as** |
+| `relations.also` | The other results that are this same problem and have no record of their own, each with its `fingerprint`, `kind` and `title`. The console's **Also reported as**, which marks a question **(Question)** |
 | `dispositionDetail.value` | The decision, as `disposition` |
 | `dispositionDetail.by` | Who set it: `{ "type": "user", "userId": "…" }`, or `{ "type": "account_key" }` for the API key. `null` while it's `none` |
 | `dispositionDetail.at` | When it was set |
 | `dispositionDetail.note` | The note, or `null` |
 | `dispositionDetail.verdict`, `dispositionDetail.severity` | The verdict and severity the decision was set on |
 
-`record` is the record's content as the scan wrote it: every result it holds, the second reader's check, the attempt to reproduce it when there was one, the fix, and for a question the fact that decides it. A record kept from scans before findings were checked by a second reader holds what the problem is, its root cause, the trace, the reproduction, the fix, the evidence and the conditions instead. It's the object the console shows under **Show it as data**.
+`record` is the record's content as the scan wrote it: every result it holds, the second reader's check, the attempt to reproduce it when there was one, the fix, and for a question the fact that decides it. A record kept from scans before findings were checked by a second reader holds what the problem is, its root cause, the trace, the reproduction, the fix, the evidence and the conditions instead. The keys of `record` aren't a fixed schema and can change between scans, so read the ones you need and ignore the rest. Secrets found in it are replaced before it's saved. The paths inside it aren't checked: check one yourself before you build a link from it, the way `location.file` already is.
 
-`relations` is `null` on a record kept from those earlier scans. A related record that the repository no longer holds answers `404` when you read it by its `id`. Its keys aren't a fixed schema and can change between scans, so read the ones you need and ignore the rest. Secrets found in it are replaced before it's saved. The paths inside it aren't checked: check one yourself before you build a link from it, the way `location.file` already is.
+`relations` is `null` on a record kept from those earlier scans. A related record that the repository no longer holds answers `404` when you read it by its `id`.
 
 ---
 
@@ -386,7 +386,6 @@ curl -s "https://api.service.ironbee.ai/v1/code-analysis/projects/$PROJECT_ID/se
       "endedAt": "2026-11-17T04:01:12.000Z",
       "endReason": "complete",
       "errorType": null,
-      "incompleteReason": null,
       "profile": "standard",
       "auto": true,
       "execution": true,
@@ -399,10 +398,9 @@ curl -s "https://api.service.ironbee.ai/v1/code-analysis/projects/$PROJECT_ID/se
           "total": 42, "reviewed": 5, "carried": 37, "notReviewed": 0,
           "importers": 2, "importersLeftOut": 0, "importersComplete": true
         },
-        "earlier": { "carried": 6, "due": 3, "answered": 2, "dropped": 0, "stillDue": 1 },
         "records": {
           "confirmed": 1, "sourceConfirmed": 2, "needsValidation": 3, "questions": 1,
-          "rejected": 0, "leftOut": 0, "noFile": 0
+          "rejected": 0
         },
         "new": 1,
         "retired": 1,
@@ -431,7 +429,6 @@ curl -s "https://api.service.ironbee.ai/v1/code-analysis/projects/$PROJECT_ID/se
 | `endedAt` | When it ended |
 | `endReason` | How it ended. See the table below |
 | `errorType` | Why a failed scan failed. See the table below |
-| `incompleteReason` | For an incomplete scan, why it didn't finish |
 | `profile`, `auto`, `execution` | As in [The scan object](#the-scan-object) |
 | `checkoutLines`, `sizeClass` | The repository's lines of code, the ones the scan reviews outside the paths to ignore, and its size on the rate card |
 | `credits` | As in [The scan object](#the-scan-object) |
@@ -440,8 +437,7 @@ curl -s "https://api.service.ironbee.ai/v1/code-analysis/projects/$PROJECT_ID/se
 | `counts.units` | The scan's units, each a few files reviewed together: the `total`, those `reviewed`, those `carried` over because their code didn't change, and those `notReviewed`, which a [follow-up run](/code-security/how-a-scan-works#follow-up-runs) or a later scan reviews first |
 | `counts.units.importers`, `counts.units.importersLeftOut` | Among the reviewed units, those added because they import a changed file, and the importing units left out past the profile's limit |
 | `counts.units.importersComplete` | `false` when the repository's imports couldn't be read whole, so importing units may be missing. `null` for a scan over the whole repository |
-| `counts.earlier` | The earlier findings and questions the scan `carried`, those `due` to be asked about again, those `answered` and `dropped`, and those `stillDue` |
-| `counts.records` | What this scan recorded: `confirmed`, `sourceConfirmed`, `needsValidation`, `questions` among them, and `rejected`. `leftOut` counts the records left out past the cap of a scan, and `noFile` the findings that cite no file of the repository, so got no record |
+| `counts.records` | What this scan recorded: `confirmed`, `sourceConfirmed`, `needsValidation`, `questions` among them, and `rejected` |
 | `counts.new` | Records this scan found for the first time |
 | `counts.retired` | Records this scan didn't report again. Each is listed under `retired=true` in [List records](#list-records) |
 | `counts.skipped` | The files the scan didn't review, by reason |
@@ -493,7 +489,7 @@ Asks for a scan of the repository's default branch now. The body is optional:
 
 | Field | What it does |
 |-------|--------------|
-| `full` | `true` reads the whole branch, as **Run full scan** does, at a full scan's price. Without it, the scan is the one the schedule would run: a full scan the first time and when **Full scan by age** is due, otherwise an incremental scan of what changed |
+| `full` | `true` reads the whole branch, as **Run full scan** does, at a full scan's price. Without it, the scan is the one the schedule would run: a full scan when one is due, such as the first time, after **Paths to ignore** changed or when **Full scan by age** is due, otherwise an incremental scan of what changed |
 
 ```bash
 curl -s -X POST "https://api.service.ironbee.ai/v1/code-analysis/projects/$PROJECT_ID/security/run" \
@@ -527,7 +523,7 @@ It answers `202 Accepted` with the waiting scan:
 - If a scan of the repository is already waiting, it's brought forward and answered instead of a second one. `full` makes it a full scan.
 - If a scan of the repository is running, the new one waits for it to end. The console's **Run full scan** isn't offered then, but the API takes the request.
 - A repository can be started by hand once an hour, the console and the API counted together. Sooner, the request is refused with `429 REFRESH_TOO_SOON`, and the `Retry-After` header gives the seconds until the next one can start.
-- With no credits left this month, the request is refused with `402 CREDITS_EXHAUSTED`, and nothing is queued. `error.details` holds `left`, the credits left, purchased ones included; `allowance`, the monthly allowance; `resetsAt`, when the credits reset; and `topUp`, how the team can get more: `add_seats`, `upgrade`, `pay_invoice`, `contact`, or `null`.
+- With no credits left this month, the request is refused with `402 CREDITS_EXHAUSTED`, and nothing is queued. In `error.details`, `left` is the credits left, purchased ones included, `allowance` is the monthly allowance, `resetsAt` is when the credits reset, and `topUp` is how the team can get more: `add_seats`, `upgrade`, `pay_invoice`, `contact`, or `null`.
 - The scan's price is counted when it starts. If it's more than the credits left, the scan is refused then, free: it ends `failed` with `credits_exhausted`, and the repository's `status` reads `waiting_for_credits`.
 
 To follow the scan, call [Where a repository stands](#where-a-repository-stands) every minute or so. While `job.id` is the scan's ID, `job.status` says where it is. While an earlier scan of the repository runs, `job.id` names that one, and the scan waits behind it. The scan has ended once `job.status` is `succeeded` or `failed` while `job.id` is its ID, once `job.id` names a scan queued after it, or once its ID appears as `jobId` in [List runs](#list-runs). Find it there, and its records in [List records](#list-records). A scan takes up to two hours. Follow-up runs can come after it, each a scan of its own.
@@ -685,6 +681,7 @@ The answer is the repository's settings after the change. A change that's refuse
 - Turning code security on queues no scan by itself. A repository that has never been scanned is due at once, so its first scheduled scan comes within minutes, in its turn. See [The schedule](/code-security/how-a-scan-works#the-schedule).
 - Turning it off keeps the records, and the runs within your plan's retention. While it's off, the records, runs, decision and start routes for the repository answer `409 CODE_SECURITY_DISABLED`, and [Where a repository stands](#where-a-repository-stands) answers with `status` `off`.
 - Changing `ignorePaths` makes the repository's next scan a full scan, at a full scan's price.
+
 ---
 
 ## What's next?

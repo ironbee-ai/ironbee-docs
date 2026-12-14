@@ -21,6 +21,7 @@ What the scan reads depends on what changed since the last one:
 | The repository has never been scanned | **Full** | The whole branch | A full scan |
 | **Run full scan** in the console, or `full` through the API | **Full** | The whole branch | A full scan |
 | **Paths to ignore** changed | **Full** | The whole branch | A full scan |
+| The repository was scanned before findings were checked by a second reader | **Full** | The whole branch, once | A full scan |
 | The last full scan is as old as [**Full scan by age**](/console/code-security-settings#full-scan-by-age) says, whether the code changed or not | **Full** | The whole branch | A full scan |
 | New commits on the default branch | **Incremental** | The units whose files the commits changed, the units that import a changed file, and whatever an earlier scan [put off](#follow-up-runs) | A period with changes |
 | The default branch's history was rewritten, such as by a force push, or the repository's default branch changed | **Incremental** | The whole branch | A period with changes |
@@ -39,9 +40,12 @@ A repository's size is the lines of code a scan reviews. Documentation, large da
 A scan reviews, and counts, the files that hold code or steer how it's built and run:
 
 - source files of the programming languages it knows, at any size
-- templates, interface descriptions and configuration files, such as HTML, YAML, JSON, TOML, XML, `.proto` and GraphQL files, up to 32,000 bytes each
-- build and deploy files known by name, such as `Dockerfile`, `Makefile`, `Jenkinsfile`, `Procfile` and `.env` files, and scripts with no extension that start with `#!`
+- scripts with no extension that start with `#!`, at any size
+- templates, interface descriptions and configuration files, such as HTML, YAML, JSON, TOML, XML, `.proto` and GraphQL files
+- build and deploy files known by name, such as `Dockerfile`, `Makefile`, `Jenkinsfile`, `Procfile` and `.env` files
 - files that steer a CI pipeline, a dependency install or an AI coding agent, such as the files under `.github/` other than issue and pull request templates, `.gitlab-ci.yml`, `requirements.txt`, `AGENTS.md`, `CLAUDE.md` and `CODEOWNERS`
+
+Every file but a source file or a script is reviewed up to 32,000 bytes.
 
 It skips, and doesn't count:
 
@@ -49,7 +53,7 @@ It skips, and doesn't count:
 - **Tests:** test and fixture directories, such as `test/`, `tests/`, `__tests__/`, `e2e/` and `testdata/`, and test files by name, such as `*.test.ts`, `*.spec.js`, `*_test.go`, `test_*.py` and `*Test.java`
 - **Lockfiles:** such as `package-lock.json`, `yarn.lock`, `pnpm-lock.yaml`, `Cargo.lock`, `go.sum` and `poetry.lock`
 - **Vendored and generated code:** `vendor/`, `node_modules/`, `third_party/` and `dist/`, minified files, source maps, generated protocol code and snapshots, files whose lines run over 400 characters on average, and files whose first lines say they're generated, such as with `@generated` or `DO NOT EDIT`
-- **Large data files:** templates, interface descriptions and configuration files over 32,000 bytes
+- **Large data files:** any file other than a source file or a script that's over 32,000 bytes
 - **Binary files**, translation files, empty files and symbolic links
 - **The paths to ignore**
 
@@ -78,9 +82,9 @@ The console shows the same card under **What a job costs** on [Credit usage](/co
 
 A record is identified from scan to scan, so a later scan that finds the same problem again updates its record. Its **Found** date stays, and **Last seen** moves to the new scan's commit.
 
-An incremental scan reviews only some units. The findings of the units it doesn't review carry over as they are, so a scan never drops a record because it didn't read that code. The checks that read the whole repository at once, such as the ones that follow the code across units and the one for **Earlier fixes**, run in a full scan only. Between full scans, the findings they made carry over, and each scan asks about them again. A question is asked about again when the code it's about is reviewed again. The run's details count these under **Earlier items**: **Carried**, **Asked about again**, **Answered**, **Dropped** and **Still waiting for an answer**.
+An incremental scan reviews only some units. The findings of the units it doesn't review carry over as they are, so a scan never drops a record because it didn't read that code. The checks that read the whole repository at once, such as the ones that follow the code across units and the one for **Earlier fixes**, run in a full scan only. Between full scans, the findings they made carry over, and later scans check them again. A question is asked again when the code it's about is reviewed again.
 
-If a later scan describes the same problem in a new way, it can appear as a second record. When a scan finds that two records are one problem, it joins one into the other.
+If a later scan describes the same problem in a new way, it can appear as a second record. When a scan finds that two records are one problem, it joins one into the other. The joined record is **Not reported again**, and links to the record it was joined into under **Joined into**.
 
 Your team's decisions are never sent to a scan, so a decision doesn't change what a scan reads or reports. A decision holds while the record's verdict and severity stay the same, and a move between **Confirmed by execution** and **Confirmed from the source** at the same severity keeps it. A scan that changes either otherwise sets the record back to **Open**.
 
@@ -92,7 +96,7 @@ A record that a later scan no longer reports leaves the list. It's kept, marked 
 - **its file left the scan: deleted, moved or ignored**
 - **a later check found the code does not have the defect**
 - **a later check found its code gone**
-- **it was joined to another record as the same defect**, with a link to the record it was joined into
+- **it was joined to another record as the same defect**, with a link under **Joined into** to the record it was joined into
 - **the advisory no longer applies: the package was removed or upgraded past it**
 - **the documented statement it asked about is gone**
 
@@ -134,7 +138,7 @@ If a scan of the repository is already waiting, starting another brings that one
 
 ## Follow-up runs
 
-A scan plans the work its profile allows, and one run may not finish it. A scan that doesn't finish everything it planned ends **Incomplete**, **Stopped at its time limit**, **Stopped at its spend limit** or **Stopped at its context limit**. It keeps what it found, is charged like a complete scan, and puts off what it didn't read. The **Last scan** card shows those units as put off, and the run's details count them under **Not reviewed, left to a follow-up run**. A finding still waiting for its second check stays a lead to validate until a later run checks it. A scan that fails instead, such as with **The scan stopped before it could finish**, keeps nothing and is free.
+A scan plans the work its profile allows, and one run may not finish it. A scan that doesn't finish everything it planned ends **Incomplete**, **Stopped at its time limit**, **Stopped at its spend limit** or **Stopped at its context limit**. It keeps what it found, is charged like a complete scan, and puts off what it didn't read. The **Last scan** card shows those units as put off, and the run's details count them under **Not reviewed, left to a follow-up run**. A finding the second reader hasn't checked yet stays a lead to validate until a later run checks it. A scan that fails instead, such as with **The scan stopped before it could finish**, keeps nothing and is free.
 
 Work that was put off is finished by follow-up runs, which the **Runs** tab lists as **Continuation**:
 
@@ -152,9 +156,9 @@ Commits pushed while follow-up runs finish a scan wait for the next scan, which 
 [**Execution**](/console/code-security-settings#execution) decides whether a scan may run the repository's code. It's off by default, and an owner or an admin turns it on for the account or for one repository.
 
 - **Off:** the scan reads the code and runs none of it. Nothing it finds is confirmed by execution. A finding the second reader confirms in the code is **Confirmed from the source**, with a severity.
-- **On:** the scan also tries to reproduce its findings confirmed from the source, by running the code in its sandbox. A finding it reproduces is **Confirmed by execution**.
+- **On:** in the same scan, once the second reader has confirmed its findings, the scan also tries to reproduce them by running the code in its sandbox. A finding it reproduces is **Confirmed by execution**.
 
-With execution on, a scan tries the findings confirmed from the source that have no attempt yet, the highest severity first, up to a number for each scan that its profile sets. The ones left over are tried by its follow-up runs or by a later scan. Each attempt's result is on the record, under **Reproduction**: **Reproduced**, **Not reproduced** or **Could not be tried**, with what ran, what it observed and the evidence it kept.
+With execution on, a scan tries the findings confirmed from the source that have no attempt yet, the highest severity first, up to a number for each scan that its profile sets. The ones left over are tried by a follow-up run or a later scan. Each attempt's result is on the record, under **Reproduction**: **Reproduced**, **Not reproduced** or **Could not be tried**, with what ran, what it observed and the evidence it kept. **Could not be tried** means the scan couldn't run the attempt, so the finding stays confirmed from the source.
 
 - A finding that isn't reproduced stays confirmed from the source. A failed attempt doesn't reject it.
 - A reproduced finding stays confirmed by execution while the code it cites is unchanged, also through later scans that don't run the code.

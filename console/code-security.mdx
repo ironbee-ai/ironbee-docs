@@ -24,9 +24,9 @@ A scan reads the code and writes a record for each problem it finds. Every recor
 | **Lead to validate** | It isn't proven yet, so it has no severity. The record says what would decide it |
 | **Rejected** | A scan found that it does not hold |
 
-A lead that one fact outside the code decides is a **Question**. Its record names the fact and where to check it.
+A lead decided by something outside the code, such as a setting or how the code is deployed, is a **Question**. Its record names what decides it and where to check it.
 
-A scan can confirm a finding by execution only when it may run the repository's code. That's the [**Execution**](/console/code-security-settings#execution) setting, and it's off by default. With **Execution** off, a scan reads the code and never runs it, and a finding can still be confirmed from the source.
+A scan can confirm a finding by execution only when it may run the repository's code. That's the [**Execution**](/console/code-security-settings#execution) setting, and it's off by default. With **Execution** on, the scan tries to reproduce its findings in the same scan, and a finding it couldn't try says so. With **Execution** off, a scan reads the code and never runs it, and a finding can still be confirmed from the source.
 
 A record that a later scan no longer reports leaves the list, and stays as **Not reported again**, with its reason. See [Not reported again](/code-security/how-a-scan-works#not-reported-again).
 
@@ -77,7 +77,7 @@ Until a scan has finished and its records are ready, a band at the top of the ta
 | **A scan is waiting to start** | It starts within a few minutes, or at the time the band shows. While a scan of another repository in your account runs, it waits for that one to end |
 | **A scan is getting ready** | The repository is being counted. The scan's price shows once it's counted, and nothing is charged before that |
 | **A scan is running** | The result shows on the tab when the scan ends |
-| **The last scan did not have enough credits** | The team has no credits left this month, or the last scan cost more than the credits left and didn't start. Nothing was charged. While no credits are left, no scheduled scan starts; once the credits reset or the team gets more, the next one starts when it's due. After a scan refused for its price, the next scheduled scan comes one **Scheduled scan** period later, as after any scan. **Usage and credits** opens [Usage](/console/usage) |
+| **The last scan did not have enough credits** | The team has no credits left this month, or the last scan cost more than the credits left and didn't start. Nothing was charged. While no credits are left, no scheduled scan starts. Once the credits reset or the team gets more, the next one starts when it's due. After a scan refused for its price, the next scheduled scan comes one **Scheduled scan** period later, as after any scan. **Usage and credits** opens [Usage](/console/usage) |
 | **This repository is larger than the rate card covers** | A scan at this size needs a contract with IronBee. Nothing was charged. **Edit paths to ignore** opens the repository's settings, because ignored paths are left out of the count |
 | **Too large to scan with execution** | The checkout is too large to scan with **Execution** on. Nothing was charged. **Open scan settings** opens the repository's settings, where you can turn **Execution** off |
 | **The last scan failed** | The band gives the reason. Nothing was charged, and the records below are from the last scan that finished |
@@ -94,8 +94,8 @@ When the scan ends, the console tells you what it recorded and what was charged,
 
 Under the band, three cards sum up the repository:
 
-<img className="ib-shot ib-shot-light" src="/images/console/code-security/security-summary-light.png" alt="The Open records card with no confirmed findings and five leads to validate, beside the Last scan card with the units read, when the scan ended, its kind, its commit and the credits charged" />
-<img className="ib-shot ib-shot-dark" src="/images/console/code-security/security-summary-dark.png" alt="The Open records card with no confirmed findings and five leads to validate, beside the Last scan card with the units read, when the scan ended, its kind, its commit and the credits charged" />
+<img className="ib-shot ib-shot-light" src="/images/console/code-security/security-summary-light.png" alt="The Open records card with one finding confirmed by execution, one confirmed from the source and three leads to validate, the confirmed findings by severity and the one question among the leads, beside the Last scan card with the units read, when the scan ended, its kind, its commit and the credits charged" />
+<img className="ib-shot ib-shot-dark" src="/images/console/code-security/security-summary-dark.png" alt="The Open records card with one finding confirmed by execution, one confirmed from the source and three leads to validate, the confirmed findings by severity and the one question among the leads, beside the Last scan card with the units read, when the scan ended, its kind, its commit and the credits charged" />
 
 - **Open records:** how many findings confirmed by execution, findings confirmed from the source and leads to validate are open, how many of the leads are questions, and the confirmed findings by severity, with each severity split between the two confirmed verdicts.
 - **Last scan:** how much of the repository the scan read, as units. The bar splits them into read, put off, outside this scan and blocked. Units put off are read by a follow-up run, free. Units outside this scan are the ones whose code didn't change, so their findings carried over. Below the bar: **Ended**, the **Scan** kind and what started it, the **Commit** it read, and the credits **Charged**.

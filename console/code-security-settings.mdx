@@ -43,7 +43,7 @@ The profile sets how far a scan follows what it finds. A deeper profile reads mo
 
 | Profile | What it does |
 |---------|--------------|
-| **Auto** | Picks by the repository's size: **Standard** up to 200,000 lines of code, **Quick** above. It never picks **Deep**. On a repository's page, the option says which one it takes there |
+| **Auto** | Picks by the repository's size: **Standard** for smaller repositories, **Quick** for larger ones. It never picks **Deep**. The option says where the line is, and on a repository's page, which one it takes there. The sizes are under [What a scan costs](/code-security/how-a-scan-works#what-a-scan-costs) |
 | **Quick** | The fastest scan. It follows fewer leads |
 | **Standard** | A broader scan that follows more leads |
 | **Deep** | The most thorough scan, and the slowest |
@@ -94,6 +94,16 @@ With earlier fixes on, a scan:
 - fetches the branch's history with the repository, whatever kind of scan it is
 - when it's a full scan at the **Standard** or **Deep** profile, reads up to 15 commits whose message names a security fix, and looks for a sibling of each fixed defect that the fix didn't reach
 - goes on without it when the history can't be fetched in time or is too large, and its run says so
+
+### Settings offered on some repositories
+
+**Dependency check** and **Earlier fixes** act on the scans of some repositories only:
+
+- On a repository whose scans use the setting, the page shows it as usual.
+- On a repository whose scans don't use it, the page doesn't show it, unless it's on or set for this repository. Then it's shown dimmed, with **This repository's scans do not use this setting. Its value is kept and has no effect.**
+- On the account page, the setting says **Applies only to the repositories whose scans use it. Their own settings page shows it.** When no repository of the account uses it, the account page shows it only while it's on or set there, dimmed, with **No repository of the account uses this setting now. Its value is kept and has no effect.**
+
+Through the [API](/code-security/api#settings), each of the two settings says whether it's offered.
 
 ### Full scan by age
 

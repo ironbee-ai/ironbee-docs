@@ -90,7 +90,7 @@ On BYOM two bills meet:
 
 While BYOM is on, the rate card on [Credit usage](/console/usage#what-a-job-costs) says so, the prices on the code review and code security settings pages are already halved, and each charge made on your model is marked **BYOM**. Each plan's credits are on [Pricing](/console/pricing).
 
-Jobs no person starts also run on your model, and your provider bills them: a repository's scheduled wiki refreshes, scheduled code security scans, and the [follow-up runs](/code-security/how-a-scan-works#follow-up-runs) after a scan. Follow-up runs are free on IronBee's side and billed in full by your provider. Measured on 2026-11-22 on `gpt-5.4` at OpenAI's API, a scan and its two follow-up runs together cost about 2.5 times the scan alone at the provider.
+Jobs no person starts also run on your model, and your provider bills them: a repository's scheduled wiki refreshes, scheduled code security scans, and the [follow-up runs](/code-security/how-a-scan-works#follow-up-runs) after a scan. Follow-up runs are free on IronBee's side and billed in full by your provider. With **Execution** on, reproducing a scan's findings adds model calls inside the same scan.
 
 <Warning>
 Set a spending or a rate limit on your gateway or at your provider. IronBee's caps on a job's tokens guard against a job that runs away, and aren't a budget. On BYOM, code security runs with no spending stop of IronBee's.
