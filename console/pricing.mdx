@@ -3,7 +3,7 @@ title: Pricing
 description: IronBee's Free, Team, Enterprise and Open Source plans and credits, and how owners and billing admins manage the plan, seats and invoices.
 ---
 
-IronBee has three plans: **Free**, **Team** and **Enterprise**. Start free, upgrade when your team needs more. Every plan includes code review, verification, Code wiki and code security.
+IronBee has three plans: **Free**, **Team** and **Enterprise**. Start free, upgrade when your team needs more. No credit card required. Every plan includes code review, verification, Code wiki and code security.
 
 The plans and prices on this page mirror [ironbee.ai/pricing](https://ironbee.ai/pricing), the current source. If this page and the website ever differ, go by the website.
 
@@ -49,20 +49,21 @@ An open-source project can apply for a fourth plan, free: a public repository un
 ### Credits
 
 - Credits are one monthly pool per account, shared by code review, verification and code security. A small Quick review costs about 1 credit, and so does one minute of a verification run. Credits reset each month on your plan date and do not carry over.
-- A review is priced by the lines it reads and the depth you choose. Up to 400 lines it costs 1 credit at Quick, 2 at Standard and 3 at Deep, and larger changes cost more. A follow-up push is priced on the new lines only, and a review that fails is free.
+- A review is priced by the lines it reads and the depth you choose. Up to 400 lines it costs 1 credit at Quick, 2 at Standard and 3 at Deep, and larger changes cost more: the full card is in the console. A follow-up push is priced on the new lines only, a review cancelled after it starts costs half, and a review that fails is free.
 - Verification costs one credit for each started minute of a run, setup included. A run that fails on our side before the agent first answers is free.
-- A security scan is priced by the size of the repository and the profile you choose. A full scan of a repository up to 10,000 lines costs 30 credits at Quick, 60 at Standard and 120 at Deep, and larger repositories cost more. After the first full scan, a scan reads only what changed and costs about a third. With execution on, a scan costs 1.5 times the price. The price is shown before a scan starts, and a scan that fails costs nothing. Neither does a period with no change.
-- When credits run out, new reviews and verifications wait until your credits reset, and a run that has already started always finishes. A scheduled security scan waits for them too. On Team, each seat you add brings 100 more credits a month. Code wiki keeps working: it uses no credits.
+- A security scan is priced by the size of the repository and the profile you choose. The size counts lines of code only. Documentation, large data files, lockfiles, tests, binaries, generated files and the paths to ignore are not counted. A full scan of a repository up to 10,000 lines of code costs 30 credits at Quick, 60 at Standard and 120 at Deep, and larger repositories cost more. After the first full scan, a scan reads only what changed and costs about a third. With execution on, a scan costs 1.5 times the price. The price is shown before a scan starts, and a scan that fails costs nothing. Neither does a period with no change, unless a full scan by age is due then or the dependency check finds a new advisory.
+- When credits run out, new reviews and verifications wait until your credits reset or you add credits, and a run that has already started always finishes. A scheduled security scan waits for them too. On Team, each seat you add brings 100 more credits a month. Code wiki keeps working: it uses no credits.
 
 In the console, **Settings > Usage** shows what your team spent and what a job costs. See [Credit usage](/console/usage).
+
+The code security rate card, size by size, is under [What a scan costs](/code-security/how-a-scan-works#what-a-scan-costs).
 
 #### Buy credits
 
 On Free, Team and Open Source, owners and billing admins can also buy credits in the console, beside the monthly pool:
 - A credit costs \$0.25, in US dollars.
 - One purchase is from 100 to 40,000 credits, up to \$10,000, in whole credits.
-- Purchased credits are spent after the month's credits are used up.
-- Each purchase stays valid for 12 months. Purchased credits don't reset each month.
+- Purchased credits are spent after the month's own credits, the soonest to expire first, and stay valid for 12 months. They don't reset each month.
 
 See [Add credits](#add-credits).
 
@@ -70,7 +71,6 @@ See [Add credits](#add-credits).
 
 - Team costs \$15 per seat per month billed monthly, or \$12 per seat per month billed annually, about 20% less. You can switch between the two at any time. The **Annual** switch says **Save 20%**.
 - On Team, you pay only for the seats you purchase, from 4 seats, and can change them as your team changes. Every seat adds 100 credits a month to the pool code review, verification and code security share.
-- Free needs no credit card.
 - You can upgrade, downgrade, or cancel at any time, and moving back to Free keeps your account within the Free plan limits.
 
 On the website, **Start for free** and **Get started** open the console's sign-up page. See [Sign in and team access](/console/sign-in). For Enterprise, click **Contact sales** or email [support@ironbee.ai](mailto:support@ironbee.ai) to scope your setup.
@@ -220,7 +220,7 @@ Refused: a private repository, a GitLab internal project, a repository on a regi
 
 Under **More credits**, an owner or a billing admin can:
 
-- buy credits, as on the Usage page. See [Add credits](#add-credits). Purchased credits are spent after the month's credits
+- buy credits, as on the Usage page. See [Add credits](#add-credits). Purchased credits are spent after the month's own credits, the soonest to expire first, and stay valid for 12 months
 - **Ask for more credits**: write what you need and why, once a day. IronBee answers by hand
 
 Buying isn't offered when IronBee set the account's credits by hand.

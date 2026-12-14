@@ -204,7 +204,7 @@ For owners and billing admins, the line under the list links to the invoices: **
 
 - **Code review:** "A review is priced by the size of what it reads and the depth chosen." A table has one row for each size, from **S** to **3XL**. **Lines read** gives the range of reviewable lines each size covers, and **Quick**, **Standard** and **Deep** give the credits a review of that size costs at each depth.
 - **Verification:** a sentence with the credits for each started minute of a run, and a table that works out a few runs: **A run that takes**, **Started minutes** and **Credits**.
-- **Code security:** a table with one row for each repository size. **Repository lines** gives the lines each size covers, and **Quick**, **Standard** and **Deep** give two prices at each profile: a full scan, then a period with changes. A size the card doesn't price reads **by contract**.
+- **Code security:** "A scan is priced by the repository's size, counted in the lines of the code the scan reviews, and by its profile." A table has one row for each repository size, from **S** to **3XL**. **Lines of code** gives the lines each size covers, and **Quick**, **Standard** and **Deep** give two prices at each profile: a full scan, then a period with changes. A size the card doesn't price reads **by contract**. The prices, and the profile **Auto** takes at each size, are under [What a scan costs](/code-security/how-a-scan-works#what-a-scan-costs).
 - **Free:** a line under the tables that lists the work that costs nothing.
 
 The rate card always shows the current rates. The plans and their monthly credits are on [Pricing](/console/pricing).
@@ -226,11 +226,11 @@ What starts a review and the work that's free are on [Code review on GitHub pull
 
 ### Code security
 
-A [code security](/console/code-security) scan is priced at its start, before it reads anything, by the repository's size and the scan's [profile](/console/code-security-settings#profile). The size is the repository's lines outside the [paths to ignore](/console/code-security-settings#paths-to-ignore). A scan with [execution](/console/code-security-settings#execution) on costs more.
-- A full scan costs the first price on the rate card. A scheduled scan of a period with changes costs the second.
+A [code security](/console/code-security) scan is priced at its start, before it reads anything, by the repository's size and the scan's [profile](/console/code-security-settings#profile). The size is the lines of code the scan reviews, outside the [paths to ignore](/console/code-security-settings#paths-to-ignore). Documentation, large data files, lockfiles, tests, binaries and generated files aren't counted. See [What a scan counts](/code-security/how-a-scan-works#what-a-scan-counts). A scan with [execution](/console/code-security-settings#execution) on costs more.
+- A full scan costs the first price on the rate card, one that [**Full scan by age**](/console/code-security-settings#full-scan-by-age) makes due included. A scheduled scan of a period with changes costs the second.
 - A scan is charged when it finishes.
 - A scan that fails, or is refused, is free.
-- A period in which the default branch didn't move is free.
+- A period in which the default branch didn't move is free, unless a full scan by age is due then. With the [dependency check](/console/code-security-settings#dependency-check) on, a look that finds no new advisory is free, and one that finds a new advisory costs the second price.
 - A follow-up run, which only finishes an earlier scan, is free.
 
 A repository larger than the rate card covers is scanned by contract with IronBee.

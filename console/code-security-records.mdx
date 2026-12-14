@@ -13,23 +13,25 @@ The **Records** and **Runs** tabs are on a project's [**Code security**](/consol
 
 A record is one problem a scan found in the repository. A later scan that sees the problem again updates its record.
 
-<img className="ib-shot ib-shot-light" src="/images/console/code-security/security-records-light.png" alt="The Records tab with Search titles and Filter above five leads to validate, each with its title, file and line, when it was found and the commit it was last seen at, and Show every record under the list" />
-<img className="ib-shot ib-shot-dark" src="/images/console/code-security/security-records-dark.png" alt="The Records tab with Search titles and Filter above five leads to validate, each with its title, file and line, when it was found and the commit it was last seen at, and Show every record under the list" />
+<img className="ib-shot ib-shot-light" src="/images/console/code-security/security-records-light.png" alt="The Records tab with Search titles and Filter above the records grouped as Confirmed by execution, Confirmed from the source, Leads to validate and Questions, each with its title, file and line, when it was found and the commit it was last seen at, and Show every record and Show those not reported again under the list" />
+<img className="ib-shot ib-shot-dark" src="/images/console/code-security/security-records-dark.png" alt="The Records tab with Search titles and Filter above the records grouped as Confirmed by execution, Confirmed from the source, Leads to validate and Questions, each with its title, file and line, when it was found and the commit it was last seen at, and Show every record and Show those not reported again under the list" />
 
 The list groups the records by verdict:
 
 | Group | What's in it |
 |-------|--------------|
-| **Confirmed** | Reproduced by running the code. Each has a severity |
+| **Confirmed by execution** | Reproduced by running the code. Each has a severity |
+| **Confirmed from the source** | A second reader confirmed them in the code, without running it. Each has a severity |
 | **Leads to validate** | Not proven yet, so they have no severity |
+| **Questions** | Leads decided by something outside the code, such as a setting or how it is deployed |
 | **Rejected** | A scan found they do not hold |
 
 Each record shows:
 
 | Column | What it shows |
 |--------|---------------|
-| **Severity** | The severity of a confirmed finding, or **Lead** for a lead to validate |
-| **Record** | The record's title and, under it, the file and line it's about, or **Repository-wide** |
+| **Severity** | The severity of a confirmed finding, **Lead** for a lead to validate, or **Question** for a question. The severity of a finding confirmed from the source is drawn in outline, and one confirmed by execution is filled in |
+| **Record** | The record's title and, under it, the file and line it's about, or **Repository-wide**. A record no longer reported also says **Not reported again** with its reason |
 | **Decision** | Your team's decision. The column shows when the list includes records that were decided on |
 | **Found** | When a scan first found it |
 | **Last seen** | The commit of the last scan that saw it |
@@ -38,15 +40,16 @@ Click a record's title to [open it](#read-a-record). **Load more** loads the nex
 
 ### What the list shows
 
-The list opens on what still needs a decision: the confirmed findings and the leads to validate whose decision is **Open**. Under the list, a line says **Rejected records and the ones the team decided on are not listed.** Click **Show every record** to see them all.
+The list opens on what still needs a decision: the findings of both confirmed verdicts and the leads to validate whose decision is **Open**, among the records a scan still reports. Under the list, a line says **Rejected records, the ones the team decided on and those not reported again are not listed.** Click **Show every record** to see the rejected records and the ones the team decided on, or **Show those not reported again** to see the records a later scan no longer reports, each with its reason.
 
 To narrow the list:
 
 - **Search titles** searches the titles of the records loaded so far. Click **Load more** to search the rest.
-- **Filter** has three groups:
-  - **Verdict:** **Confirmed**, **Lead to validate**, **Rejected**
-  - **Severity:** **Critical**, **High**, **Medium**, **Low**, **Informational**. A severity keeps confirmed records only
+- **Filter** has four groups:
+  - **Verdict:** **Confirmed by execution**, **Confirmed from the source**, **Lead to validate**, **Rejected**
+  - **Severity:** **Critical**, **High**, **Medium**, **Low**, **Informational**. A severity keeps the confirmed records only, of either kind
   - **Decision:** **Open**, **Accepted**, **Fixed elsewhere**, **Not an issue**
+  - **Reported:** **Not reported again only** lists the records a later scan no longer reports, each with its reason, in place of the reported ones. The filter then shows **Shown: Not reported again**
 - **Reset filters** goes back to the open records.
 
 The filters, and the record you have open, are kept in the page's address, so you can share a link to a filtered list or to one record.
@@ -57,40 +60,47 @@ When the list is empty, it says why:
 |---------------|---------------|
 | **Nothing is open** | The last scan left no confirmed finding and no lead to validate |
 | **No record matches these filters** | Change the filters to see more |
+| **Every record is still reported** | You asked for the records not reported again, and no scan has dropped a record it reported before |
 | **No records yet** | Records appear once a scan finishes |
 
 ---
 
 ## Read a record
 
-A record opens in a panel on the right. At the top, it says **Confirmed finding** with its severity, or **Not proven, so it has no severity** for a lead. **Open on GitHub**, **Open on GitLab** or **Open on Bitbucket** opens the file at the scanned commit, on the record's line.
+A record opens in a panel on the right. At the top, beside its mark, it says how the record stands:
 
-<img className="ib-shot ib-shot-light" src="/images/console/code-security/security-record-light.png" alt="A lead open in the record panel, with What it is, Claimed root cause and the Trace from entry point to sink on the left, and What blocks a verdict, the Record facts and the Decision choices on the right" />
-<img className="ib-shot ib-shot-dark" src="/images/console/code-security/security-record-dark.png" alt="A lead open in the record panel, with What it is, Claimed root cause and the Trace from entry point to sink on the left, and What blocks a verdict, the Record facts and the Decision choices on the right" />
+- **Reproduced by running the code** for a finding confirmed by execution
+- **Confirmed in the code by a second reader, not run** for a finding confirmed from the source
+- **Not proven, so it has no severity** for a lead
+- **Decided by something outside the code, such as a setting or how it is deployed** for a question
 
-A record shows only the sections it has something to say in:
+**Open on GitHub**, **Open on GitLab** or **Open on Bitbucket** opens the file at the scanned commit, on the record's line.
 
-| Section | What it holds |
-|---------|---------------|
-| **What it is** | A description of the problem |
-| **Root cause** | Why the code allows it. On a lead, it reads **Claimed root cause** |
-| **Intended behaviour** | What the code should do instead |
-| **Trace** | The path through the code, step by step, each step linked to its file and line: **Entry point**, **Through** and **Sink** |
-| **Reproduction** | How the scan reproduced it: the **Attacker**, the **Steps**, the **Payloads** and what it **Observed** |
-| **How to fix** | The way to fix it, and the fixed code of each file it touches. The fix is shown for you to apply. IronBee doesn't change the repository |
-| **Evidence** | The places in the code that support the record |
-| **Conditions** | What must be true for the problem to be used, such as **Authentication**, **Role**, **User interaction**, **Configuration** or **Network** |
-| **How to validate it** | For a lead: how to check it yourself, **Locally** or **On a deployment** |
-| **Why it does not hold** | For a rejected record: the reason |
+<img className="ib-shot ib-shot-light" src="/images/console/code-security/security-record-light.png" alt="A finding confirmed by execution open in the record panel, with Impact, Attacker, Path, Missing control, Class, Reproduction and How to fix on the left, and Why this verdict, Related records, the Record facts and the Decision choices on the right" />
+<img className="ib-shot ib-shot-dark" src="/images/console/code-security/security-record-dark.png" alt="A finding confirmed by execution open in the record panel, with Impact, Attacker, Path, Missing control, Class, Reproduction and How to fix on the left, and Why this verdict, Related records, the Record facts and the Decision choices on the right" />
 
-**The record as the scan wrote it** shows the same record as data. Click **Show it as data** to open it.
+A record shows only the parts it has something to say in:
 
-Beside the sections, the panel shows:
+| Part | What it holds |
+|------|---------------|
+| **Impact** | What the problem gives an attacker |
+| **Attacker**, **Path**, **Missing control** | Who can use it, the path through the code to it, and the control the code lacks |
+| **Holds if** | What must be true for the problem to hold |
+| **Already tracked** | A comment, a TODO, a ticket or a document in the repository that already calls the problem known or accepted |
+| **Class** | The kind of problem, with its CWE when it has one |
+| **What decides it**, **Where to check**, **Why it was asked** | For a question: the fact that decides it, where to find that fact, and why the scan asked |
+| **Reproduction** | For a finding a scan tried to reproduce by running the code: the **Result** (**Reproduced**, **Not reproduced** or **Could not be tried**), **What ran**, what it **Observed** and the **Evidence kept** |
+| **How to fix** | The way to fix it. The fix is shown for you to apply. IronBee doesn't change the repository |
 
-- **Why this severity:** the **Likelihood**, the **Impact** and the **Confidence**, each with its reason.
-- **What blocks a verdict:** for a lead, what kept the scan from proving it. When **Execution** is off for the repository, it says so and links to **Scan settings**: with [**Execution**](/console/code-security-settings#execution) on, a scan runs the code to try to prove a lead.
+Beside these parts, the panel shows:
+
+- **Why this verdict:** the second reader's reasons, such as **Who controls the input**, **What they can do already**, **What the defect adds**, **Whose data it reaches**, **What must be true first** and **What decides**, with **Where** in the code it looked.
+- **Not reported again:** for a record a later scan no longer reports, the reason and **What decided it**. A record joined into another links to it under **Joined into**.
+- **Related records:** the records that share its root cause under **Same root cause**, the records a chain links under **A chain of**, the chains it's a link of under **Part of a chain**, and the other results that are this same problem under **Also reported as**, with a question marked **(Question)**. Click a related record to open it in the same panel.
 - **Record:** **Where** it is, when it was **First seen** and **Last seen**, and its **Fingerprint**, the id that stays the same from scan to scan. Click the copy button to copy it.
 - **Decision:** your team's decision. See [Decide on a record](#decide-on-a-record).
+
+A record kept from scans before findings were checked by a second reader shows the parts it was written with, such as **What it is**, **Root cause**, **Trace**, **Why this severity** and **What blocks a verdict**.
 
 If a record can't be found, the panel says **This record is no longer here**. It may belong to another repository, or the link is wrong.
 
@@ -111,11 +121,11 @@ Add a note if you want to say why, then click **Save decision**. **Decision save
 
 Saving a decision other than **Open** takes the record off the default list. It stays under **Filter**.
 
-A decision holds while the record's verdict and severity stay as they are. If a later scan changes either, the record comes back as **Open**. If a scan updated the record while you had it open, the console says **The record changed since it was opened** and shows it again as it is now. Check it and choose again.
+A decision holds while the record's verdict and severity stay as they are. A move between **Confirmed by execution** and **Confirmed from the source** at the same severity keeps it. If a later scan changes either otherwise, the record comes back as **Open**. If a scan updated the record while you had it open, the console says **The record changed since it was opened** and shows it again as it is now. Check it and choose again.
 
-There's no decision for a problem you fixed in the code. Leave the record **Open**: a later scan that reads the changed code checks the record again, and can reject it once the problem is gone. A scan changes only the records it reports, so until one does, the record stays as it was.
+There's no decision for a problem you fixed in the code. Leave the record **Open**: a later scan that reviews the changed code checks it again, and once the problem is gone, the record is **Not reported again**. Until a scan reviews that code, the record stays as it was.
 
-Only owners and admins can decide, and not on an archived project.
+Only owners and admins can decide.
 
 ---
 
@@ -123,23 +133,28 @@ Only owners and admins can decide, and not on an archived project.
 
 The **Runs** tab lists every scan of the repository once it ends, scheduled or run by hand:
 
-<img className="ib-shot ib-shot-light" src="/images/console/code-security/security-runs-light.png" alt="The Runs tab with the Ended, Scan, Read, Records, Credits and How it ended columns, listing full, incremental and follow-up scans, periods with no scan, and a failed scan" />
-<img className="ib-shot ib-shot-dark" src="/images/console/code-security/security-runs-dark.png" alt="The Runs tab with the Ended, Scan, Read, Records, Credits and How it ended columns, listing full, incremental and follow-up scans, periods with no scan, and a failed scan" />
+<img className="ib-shot ib-shot-light" src="/images/console/code-security/security-runs-light.png" alt="The Runs tab with the Ended, Scan, Read, Records, Credits and How it ended columns, listing full, incremental and continuation scans, periods with no scan, and a failed scan" />
+<img className="ib-shot ib-shot-dark" src="/images/console/code-security/security-runs-dark.png" alt="The Runs tab with the Ended, Scan, Read, Records, Credits and How it ended columns, listing full, incremental and continuation scans, periods with no scan, and a failed scan" />
 
 | Column | What it shows |
 |--------|---------------|
 | **Ended** | When the scan ended |
-| **Scan** | The kind: **Full**, **Incremental**, **Follow-up**, or **No scan** when the branch had not moved. Under it, what started it, **Scheduled**, **Run by hand** or **API**, and the profile |
+| **Scan** | The kind: **Full**, **Incremental**, **Continuation** for a follow-up run, **No scan** when the branch had not moved, or **Did not start** when the run failed before a scan began. Under it, what started it, **Scheduled**, **Run by hand** or **API**, and the profile |
 | **Read** | How much of the repository the scan read, as units, or **Nothing to read** |
-| **Records** | What the scan recorded, such as **2 confirmed, 5 leads, 1 rejected**, and how many are new |
+| **Records** | What the scan recorded, such as **2 confirmed, 1 from the source, 5 leads, 1 rejected**, how many are new, and how many are not reported again |
 | **Credits** | What was charged, such as **120 charged**, or **No charge** with the reason, and **BYOM** for a scan that ran on your account's own model through [BYOM](/byom/overview) |
 | **How it ended** | **Complete**, **Incomplete**, **Stopped at its time limit**, **Stopped at its spend limit**, **Stopped at its context limit**, **Nothing to read**, **Unchanged** or **Failed** |
 
-Click **Show the details** on a run to open:
+Click the arrow at the start of a run's row to show its details:
 
-- **Units:** how many were **Read**, **Put off to a follow-up run**, **Outside this scan** and **Blocked**.
-- **Reading:** the **Lines counted for the price**, the **Lines the models read**, the **Changed paths in scope** and the repository's **Size**.
+- **Units:** how many were **Reviewed**, **Carried over, unchanged** and **Not reviewed, left to a follow-up run**. In a scan over changes, it also counts the units **Reviewed because they import a changed file**, and any **Importing units left out past the limit**.
+- **Records:** the scan's records by verdict, the questions among the leads under **Of them questions**, and how many are **Not reported again**.
+- **Checks:** shown when the scan ran with the dependency check or earlier fixes on. The **Dependency check**, with the packages it sent, the advisories it found and judged, and how many are new, or **Did not run**. **Earlier fixes**: **Read**, or a line that says the history couldn't be fetched and the scan went on without it.
+- **Files not read:** the files the scan didn't review, by reason, the paths to ignore among them.
+- **Reading:** the **Lines of code counted for the price**, the **Lines read** and the repository's **Size**.
 - **Run:** the **Commit** the scan read and its **Profile**.
+
+A run from before findings were checked by a second reader shows its units as **Read**, **Put off to a follow-up run**, **Outside this scan** and **Blocked**, and its **Reading** also gives the **Changed paths in scope**.
 
 A failed run shows the reason, such as **The scan ran out of time**, **The repository's connection is gone** or **The default branch has no commit yet**. A scan that fails costs nothing. A run that met a failure of your account's BYOM endpoint also shows what the endpoint answered, with **BYOM settings**. See [When a job fails](/byom/when-a-job-fails).
 
@@ -154,6 +169,6 @@ If no scan has ended yet, the tab says **No runs yet**.
     What a scan does, when it runs and what it costs.
   </Card>
   <Card title="Code security settings" icon="settings" href="/console/code-security-settings">
-    Choose the profile, the schedule, execution and the paths a scan leaves out.
+    Choose the profile, the schedule, execution, the extra checks and the paths a scan leaves out.
   </Card>
 </CardGroup>

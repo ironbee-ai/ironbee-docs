@@ -78,7 +78,7 @@ An error answers with a status and a JSON body:
     "code": "BAD_REQUEST",
     "message": "Request query failed validation",
     "details": [
-      { "field": "verdict", "message": "verdict must be a comma-separated list of confirmed, needs_validation, rejected" }
+      { "field": "verdict", "message": "verdict must be a comma-separated list of confirmed, source_confirmed, needs_validation, rejected" }
     ]
   }
 }
@@ -86,15 +86,16 @@ An error answers with a status and a JSON body:
 
 | Status | `code` | When |
 |--------|--------|------|
-| 400 | `BAD_REQUEST` | A query parameter or the body failed validation, or the JSON is malformed. `details` names each field. [List records](#list-records) and [List runs](#list-runs) also refuse a query parameter they don't read, or one given twice; the other routes ignore query parameters |
-| 400 | `INVALID_SETTINGS` | A settings change was refused. Nothing was changed. `details` names each field |
+| 400 | `BAD_REQUEST` | A query parameter or the body failed validation, or the JSON is malformed. `details` names each field. [List records](#list-records) and [List runs](#list-runs) also refuse a query parameter they don't read, or one given twice. The other routes ignore query parameters |
+| 400 | `INVALID_SETTINGS` | A settings change was refused, such as a value of `dependencyCheck` or `historyLens` where its `offered` is `false`. Nothing was changed. `details` names each field |
 | 401 | `UNAUTHORIZED` | The credential is missing or isn't valid |
 | 402 | `CREDITS_EXHAUSTED` | [Start a scan](#start-a-scan) only: the team has no credits left this month |
 | 403 | `FORBIDDEN` | The credential belongs to a member or a billing admin, or to a user who left the account |
 | 403 | `ACCOUNT_INACTIVE` | The account is disabled |
+| 403 | `PUBLIC_REPOSITORIES_ONLY` | [Start a scan](#start-a-scan) only: the account is on the [Open Source plan](/console/pricing#public-repositories-only), which covers public repositories only, and the repository isn't public. Nothing is queued |
 | 404 | `NOT_FOUND` | No such project or record in your account |
 | 404 | `ROUTE_NOT_FOUND` | No such endpoint |
-| 409 | `CODE_SECURITY_DISABLED` | Code security is off for the repository, or for the whole account; the message names which. Its records are kept, and its runs within your plan's retention, but they aren't served |
+| 409 | `CODE_SECURITY_DISABLED` | Code security is off for the repository, or for the whole account, and the message names which. Its records are kept, and its runs within your plan's retention, but they aren't served |
 | 409 | `SECURITY_RECORD_CHANGED` | [Set a decision](#set-a-decision) only: a scan changed the record since you read it |
 | 413 | `PAYLOAD_TOO_LARGE` | The body is larger than 64 KiB |
 | 429 | `REFRESH_TOO_SOON` | [Start a scan](#start-a-scan) only: someone started a scan of this repository by hand less than an hour ago |
@@ -138,8 +139,10 @@ curl -s "https://api.service.ironbee.ai/v1/code-analysis/projects/$PROJECT_ID/se
   },
   "lastRun": { "jobId": "7d2e4f60-1a3b-4c5d-8e9f-0a1b2c3d4e5f", "status": "succeeded" },
   "counts": {
-    "confirmed": { "critical": 0, "high": 1, "medium": 2, "low": 0, "informational": 1 },
-    "needsValidation": 5
+    "confirmed": { "critical": 0, "high": 1, "medium": 0, "low": 0, "informational": 0 },
+    "sourceConfirmed": { "critical": 0, "high": 0, "medium": 2, "low": 1, "informational": 0 },
+    "needsValidation": 5,
+    "questions": 2
   },
   "price": {
     "profile": "standard",
@@ -161,12 +164,14 @@ curl -s "https://api.service.ironbee.ai/v1/code-analysis/projects/$PROJECT_ID/se
 | `status` | Where things stand. See the table below |
 | `job` | The repository's current scan: the one running, else the one waiting, else the newest. See [The scan object](#the-scan-object). `null` before the first |
 | `lastRun` | The newest scan that stored its results, as a [run](#the-run-object). A period with no change and a failed scan store none. `null` before the first |
-| `counts.confirmed` | Open confirmed findings by severity: `critical`, `high`, `medium`, `low`, `informational`. Open means the decision is **Open** |
-| `counts.needsValidation` | Open leads to validate |
+| `counts.confirmed` | Open findings confirmed by execution, by severity: `critical`, `high`, `medium`, `low`, `informational`. Open means the decision is **Open**, and the record is still reported |
+| `counts.sourceConfirmed` | Open findings confirmed from the source, by severity |
+| `counts.needsValidation` | Open leads to validate, the questions among them |
+| `counts.questions` | Among `counts.needsValidation`, the questions |
 | `price` | What the repository's scans cost, at its newest count. `null` before the repository is first counted |
 | `price.profile`, `price.auto` | The profile a scan takes at this size, and whether **Auto** picked it |
 | `price.execution` | Whether the prices include **Execution** |
-| `price.checkoutLines`, `price.sizeClass` | The repository's lines outside the paths to ignore, and its size on the rate card, `S` to `XXXL` |
+| `price.checkoutLines`, `price.sizeClass` | The repository's lines of code, counted as in [What a scan counts](/code-security/how-a-scan-works#what-a-scan-counts), and its size on the rate card, `S` to `XXXL` |
 | `price.full` | The credits of a full scan. `null` at a size the rate card doesn't price |
 | `price.incremental` | The credits of a scan of a period with changes. `null` at a size the rate card doesn't price |
 
@@ -196,7 +201,7 @@ curl -s "https://api.service.ironbee.ai/v1/code-analysis/projects/$PROJECT_ID/se
 | `trigger` | What started it: `scheduled`, `console` or `api`. The console's **Scheduled**, **Run by hand** and **API**. A follow-up run is `scheduled` |
 | `full` | Someone asked for a full scan |
 | `scan` | `full` or `incremental`, once the scan has started. `null` while it waits, and when nothing had changed |
-| `sizeClass`, `checkoutLines` | The repository's size on the rate card and its lines outside the paths to ignore, once counted. `null` before |
+| `sizeClass`, `checkoutLines` | The repository's size on the rate card and its lines of code, once counted. `null` before |
 | `profile` | `quick`, `standard` or `deep`: the profile the scan runs at, once it's priced. `null` before |
 | `auto` | **Auto** picked the profile |
 | `execution` | The scan runs the code. `null` before it's priced |
@@ -212,22 +217,23 @@ curl -s "https://api.service.ironbee.ai/v1/code-analysis/projects/$PROJECT_ID/se
 GET /v1/code-analysis/projects/{projectId}/security/records
 ```
 
-A page of the repository's records. With no filter, the list holds what the console's **Records** tab opens on: the confirmed findings and the leads to validate whose decision is **Open**.
+A page of the repository's records. With no filter, the list holds what the console's **Records** tab opens on: the findings of both confirmed verdicts and the leads to validate whose decision is **Open**, among the records a scan still reports.
 
 | Parameter | Values | Default |
 |-----------|--------|---------|
-| `verdict` | A comma-separated list of `confirmed`, `needs_validation`, `rejected` | `confirmed,needs_validation` |
-| `severity` | A comma-separated list of `critical`, `high`, `medium`, `low`, `informational`. Given, only confirmed records match | Every severity |
+| `verdict` | A comma-separated list of `confirmed`, `source_confirmed`, `needs_validation`, `rejected` | `confirmed,source_confirmed,needs_validation` |
+| `severity` | A comma-separated list of `critical`, `high`, `medium`, `low`, `informational`. Given, only records of the two confirmed verdicts match | Every severity |
 | `disposition` | A comma-separated list of `none`, `accepted`, `fixed_elsewhere`, `not_an_issue` | `none` |
+| `retired` | `true` lists the records no scan reports any more, the console's **Not reported again**, in place of the reported ones. `false` lists the reported ones | `false` |
 | `limit` | Records on a page, 1-200 | 50 |
 | `cursor` | The previous page's `nextCursor`, as it came | The first page |
 
-To list every record, pass every value of `verdict` and `disposition`:
+To list every reported record, pass every value of `verdict` and `disposition`. Add `retired=true` for the records not reported again:
 
 ```bash
 curl -s -G "https://api.service.ironbee.ai/v1/code-analysis/projects/$PROJECT_ID/security/records" \
   -H "X-API-Key: $IRONBEE_API_KEY" \
-  --data-urlencode "verdict=confirmed,needs_validation,rejected" \
+  --data-urlencode "verdict=confirmed,source_confirmed,needs_validation,rejected" \
   --data-urlencode "disposition=none,accepted,fixed_elsewhere,not_an_issue"
 ```
 
@@ -237,13 +243,15 @@ curl -s -G "https://api.service.ironbee.ai/v1/code-analysis/projects/$PROJECT_ID
     {
       "id": "3b7e0c55d1a24f8e9b6c0d2e4f6a8b1c3d5e7f9a0b2c4d6e8f0a1b3c5d7e9f02",
       "fingerprint": "billing.getInvoice.missing-tenant-filter",
-      "verdict": "confirmed",
+      "kind": "unit_finding",
+      "verdict": "source_confirmed",
       "severity": "high",
       "title": "An invoice of another tenant can be read by its ID",
       "location": { "file": "src/repositories/billingRepo.ts", "line": 59 },
       "firstCommit": "9f2c4e1b7a3d5f60812e4c9b0a7d3e5f1c2b4a69",
       "lastCommit": "9f2c4e1b7a3d5f60812e4c9b0a7d3e5f1c2b4a69",
       "disposition": "none",
+      "retired": null,
       "createdAt": "2026-11-10T03:12:00.000Z",
       "updatedAt": "2026-11-10T03:12:00.000Z"
     }
@@ -252,20 +260,36 @@ curl -s -G "https://api.service.ironbee.ai/v1/code-analysis/projects/$PROJECT_ID
 }
 ```
 
-The records come confirmed first, from `critical` to `informational`, then the leads to validate, then the rejected ones, newest first within each. While `nextCursor` isn't `null`, pass it as `cursor` for the next page.
+The records of the two confirmed verdicts come first, together, from `critical` to `informational`, then the leads to validate, then the rejected ones, newest first within each. While `nextCursor` isn't `null`, pass it as `cursor` for the next page.
 
 | Field | What it holds |
 |-------|---------------|
 | `id` | The record's ID |
 | `fingerprint` | The record's identity, the same from scan to scan. The console's **Fingerprint** |
-| `verdict` | `confirmed`, `needs_validation` or `rejected`. The console's **Confirmed**, **Lead to validate** and **Rejected** |
-| `severity` | A confirmed record's severity. `null` for any other |
-| `title` | The record's title |
+| `kind` | `unit_finding` for a finding in one unit of the code, `pass_finding` for a finding that spans several units, or `question` for a question. `null` on a record kept from scans before findings were checked by a second reader |
+| `verdict` | `confirmed`, `source_confirmed`, `needs_validation` or `rejected`. The console's **Confirmed by execution**, **Confirmed from the source**, **Lead to validate** and **Rejected**. A question is `needs_validation` |
+| `severity` | The severity of a `confirmed` or `source_confirmed` record. `null` for any other |
+| `title` | The record's title. For a question, its claim |
 | `location` | The `file`, relative to the repository's root, and the `line`, from 1. `null` when the record names no single place: the console shows **Repository-wide** |
 | `firstCommit`, `lastCommit` | The commits of the scans that first and last saw it |
 | `disposition` | Your team's decision: `none`, `accepted`, `fixed_elsewhere` or `not_an_issue`. The console's **Open**, **Accepted**, **Fixed elsewhere** and **Not an issue** |
+| `retired` | `null` while a scan reports it. Once a scan no longer reports it, its `reason`, `into` and `detail`. See below |
 | `createdAt` | When a scan first found it |
 | `updatedAt` | When a scan last changed its verdict, severity or title |
+
+`retired.reason` says why it's no longer reported, in the console's words under **Not reported again**:
+
+| `retired.reason` | The console says |
+|------------------|------------------|
+| `not_seen_again` | **its code was reviewed again and the finding was not reported** |
+| `gone` | **its file left the scan: deleted, moved or ignored** |
+| `answered` | **a later check found the code does not have the defect** |
+| `code_gone` | **a later check found its code gone** |
+| `joined` | **it was joined to another record as the same defect**. `retired.into` is the `id` of that record |
+| `advisory_gone` | **the advisory no longer applies: the package was removed or upgraded past it** |
+| `statement_gone` | **the documented statement it asked about is gone** |
+
+`retired.into` is `null` for every other reason. `retired.detail` is the line that decided it, up to 300 characters, or `null`. A later scan that reports the record again sets `retired` back to `null`.
 
 ---
 
@@ -289,13 +313,19 @@ The answer has the fields of [List records](#list-records), and these:
 |-------|---------------|
 | `firstJobId`, `lastJobId` | The scans that first and last saw it, as `jobId` in [List runs](#list-runs) |
 | `record` | The record as the scan wrote it. See below |
+| `relations.group` | The records that share one root cause with it, itself included: the `rootCause` and the `records`, each with its `fingerprint` and `id`. `null` when no record shares it. The console's **Same root cause** |
+| `relations.chain` | For a record that chains others, the `links`, in order. `null` otherwise. The console's **A chain of** |
+| `relations.chains` | The chains that name it as a link. The console's **Part of a chain** |
+| `relations.also` | The other results that are this same problem and have no record of their own, each with its `fingerprint`, `kind` and `title`. The console's **Also reported as**, which marks a question **(Question)** |
 | `dispositionDetail.value` | The decision, as `disposition` |
 | `dispositionDetail.by` | Who set it: `{ "type": "user", "userId": "…" }`, or `{ "type": "account_key" }` for the API key. `null` while it's `none` |
 | `dispositionDetail.at` | When it was set |
 | `dispositionDetail.note` | The note, or `null` |
 | `dispositionDetail.verdict`, `dispositionDetail.severity` | The verdict and severity the decision was set on |
 
-`record` is the record's content as the scan wrote it: what the problem is, its root cause, the trace from the entry point, the reproduction, the fix, the evidence and the conditions, and for a lead how to validate it, or for a rejected record why it doesn't hold. It's the object the console shows under **Show it as data**. Its keys aren't a fixed schema and can change between scans, so read the ones you need and ignore the rest. Secrets found in it are replaced before it's saved. The paths inside it aren't checked: check one yourself before you build a link from it, the way `location.file` already is.
+`record` is the record's content as the scan wrote it: every result it holds, the second reader's check, the attempt to reproduce it when there was one, the fix, and for a question the fact that decides it. A record kept from scans before findings were checked by a second reader holds what the problem is, its root cause, the trace, the reproduction, the fix, the evidence and the conditions instead. The keys of `record` aren't a fixed schema and can change between scans, so read the ones you need and ignore the rest. Secrets found in it are replaced before it's saved. The paths inside it aren't checked: check one yourself before you build a link from it, the way `location.file` already is.
+
+`relations` is `null` on a record kept from those earlier scans. A related record that the repository no longer holds answers `404` when you read it by its `id`.
 
 ---
 
@@ -311,7 +341,7 @@ Sets your team's decision on a record, as **Save decision** does in the console.
 |-------|----------|---------------|
 | `disposition` | Yes | `none`, `accepted`, `fixed_elsewhere` or `not_an_issue`. `none` is **Open**, and clears who set it, when and the note |
 | `verdict` | Yes | The record's `verdict` as you read it |
-| `severity` | Yes | The record's `severity` as you read it: `null` unless the verdict is `confirmed` |
+| `severity` | Yes | The record's `severity` as you read it: `null` unless the verdict is `confirmed` or `source_confirmed` |
 | `note` | No | Why, up to 1,000 characters. `null` or left out for no note |
 
 ```bash
@@ -323,7 +353,7 @@ curl -s -X PUT "https://api.service.ironbee.ai/v1/code-analysis/projects/$PROJEC
 
 The answer is the record after the change, as in [Get a record](#get-a-record).
 
-A decision holds while the record keeps the verdict and severity it was set on: a scan that changes either sets it back to `none`. The `verdict` and `severity` you send guard against that. If a scan changed the record since you read it, the request is refused with `409 SECURITY_RECORD_CHANGED` and nothing is written. Read the record again and decide again. A `verdict` and `severity` that no record can hold together, such as `confirmed` with no severity, are refused with `400`.
+A decision holds while the record keeps the verdict and severity it was set on: a scan that changes either sets it back to `none`. A move between `confirmed` and `source_confirmed` at the same severity keeps it. The `verdict` and `severity` you send guard against that. If a scan changed the record since you read it, the request is refused with `409 SECURITY_RECORD_CHANGED` and nothing is written. Read the record again and decide again. A `verdict` and `severity` that no record can hold together, such as `confirmed` with no severity, are refused with `400`.
 
 ---
 
@@ -357,23 +387,30 @@ curl -s "https://api.service.ironbee.ai/v1/code-analysis/projects/$PROJECT_ID/se
       "endedAt": "2026-11-17T04:01:12.000Z",
       "endReason": "complete",
       "errorType": null,
-      "incompleteReason": null,
       "profile": "standard",
       "auto": true,
       "execution": true,
-      "scopePaths": 14,
       "checkoutLines": 48210,
       "sizeClass": "M",
       "credits": { "estimated": "…", "charged": "…", "reason": "charged" },
       "linesRead": 18420,
       "counts": {
         "units": {
-          "planned": 0, "in_progress": 0, "covered": 9, "candidate": 2, "blocked": 0,
-          "deferred": 0, "out_of_scope": 1, "not_applicable": 0
+          "total": 42, "reviewed": 5, "carried": 37, "notReviewed": 0,
+          "importers": 2, "importersLeftOut": 0, "importersComplete": true
         },
-        "deferred": 0,
-        "records": { "confirmed": 1, "needsValidation": 2, "rejected": 0 },
-        "new": 1
+        "records": {
+          "confirmed": 1, "sourceConfirmed": 2, "needsValidation": 3, "questions": 1,
+          "rejected": 0
+        },
+        "new": 1,
+        "retired": 1,
+        "skipped": { "test": 120, "doc": 34, "lockfile": 1 },
+        "dependencyCheck": {
+          "ran": true, "complete": true, "packages": 212, "advisories": 3,
+          "judged": 1, "leftOut": 0, "new": 1, "unreadable": 0
+        },
+        "historyLens": "off"
       }
     }
   ],
@@ -393,21 +430,26 @@ curl -s "https://api.service.ironbee.ai/v1/code-analysis/projects/$PROJECT_ID/se
 | `endedAt` | When it ended |
 | `endReason` | How it ended. See the table below |
 | `errorType` | Why a failed scan failed. See the table below |
-| `incompleteReason` | For an incomplete scan, why it didn't finish |
 | `profile`, `auto`, `execution` | As in [The scan object](#the-scan-object) |
-| `scopePaths` | The paths in the scan's scope. 0 when it read the whole branch |
-| `checkoutLines`, `sizeClass` | The repository's lines outside the paths to ignore, and its size on the rate card |
+| `checkoutLines`, `sizeClass` | The repository's lines of code, the ones the scan reviews outside the paths to ignore, and its size on the rate card |
 | `credits` | As in [The scan object](#the-scan-object) |
 | `linesRead` | The lines the scan read, counting a line again each time it was read. A scan isn't charged on it |
 | `counts` | What the scan stored. `null` when it stored nothing: nothing had changed, or it failed |
-| `counts.units` | The units of work the scan planned, by status. See below |
-| `counts.deferred` | Units put off to a [follow-up run](/code-security/how-a-scan-works#follow-up-runs) |
-| `counts.records` | What this scan recorded: `confirmed`, `needsValidation` and `rejected` |
+| `counts.units` | The scan's units, each a few files reviewed together: the `total`, those `reviewed`, those `carried` over because their code didn't change, and those `notReviewed`, which a [follow-up run](/code-security/how-a-scan-works#follow-up-runs) or a later scan reviews first |
+| `counts.units.importers`, `counts.units.importersLeftOut` | Among the reviewed units, those added because they import a changed file, and the importing units left out past the profile's limit |
+| `counts.units.importersComplete` | `false` when the repository's imports couldn't be read whole, so importing units may be missing. `null` for a scan over the whole repository |
+| `counts.records` | What this scan recorded: `confirmed`, `sourceConfirmed`, `needsValidation`, `questions` among them, and `rejected` |
 | `counts.new` | Records this scan found for the first time |
+| `counts.retired` | Records this scan didn't report again. Each is listed under `retired=true` in [List records](#list-records) |
+| `counts.skipped` | The files the scan didn't review, by reason |
+| `counts.dependencyCheck` | With the dependency check on: whether it `ran`, whether the advisory lookup answered whole (`complete`), the public `packages` sent, the `advisories` found, those `judged`, those `leftOut` and those `new`, and the lockfiles it couldn't read (`unreadable`). `null` with the dependency check off |
+| `counts.historyLens` | **Earlier fixes**: `off`, `fetched`, or `not_fetched` when the setting was on and the scan went on without the history |
 
-The console's **Scan** column reads the kind from these fields: **Follow-up** when `credits.reason` is `free_action`, **No scan** when `scan` is `null`, and otherwise **Full** or **Incremental** from `scan`.
+A run kept from scans before findings were checked by a second reader has the `counts` of that time: `counts.units` by status, `counts.deferred` for the units put off, and `counts.records` with `confirmed`, `needsValidation` and `rejected`. Its `scopePaths` gives the paths in its scope, 0 when it read the whole branch. Tell the two apart by `counts.units.total`, which only the newer `counts` have.
 
-The **Units** in the console's run details add up `counts.units` this way: **Read** is `covered` and `candidate`, **Put off to a follow-up run** is `deferred`, **Outside this scan** is `out_of_scope` and `not_applicable`, and **Blocked** is `blocked`, `planned` and `in_progress`.
+The console's **Scan** column reads the kind from these fields: **Did not start** when `scan` is `null` and `status` is `failed`, **No scan** when `scan` is otherwise `null`, then **Continuation** when `credits.reason` is `free_action`, and otherwise **Full** or **Incremental** from `scan`.
+
+The **Units** in the console's run details are **Reviewed** (`reviewed`), **Carried over, unchanged** (`carried`) and **Not reviewed, left to a follow-up run** (`notReviewed`). On the **Last scan** card, the same units read as read, outside this scan and put off.
 
 | `endReason` | The console's **How it ended** |
 |-------------|-------------------------------|
@@ -448,7 +490,7 @@ Asks for a scan of the repository's default branch now. The body is optional:
 
 | Field | What it does |
 |-------|--------------|
-| `full` | `true` reads the whole branch, as **Run full scan** does, at a full scan's price. Without it, the scan is the one the schedule would run: a full scan the first time, then an incremental scan of what changed |
+| `full` | `true` reads the whole branch, as **Run full scan** does, at a full scan's price. Without it, the scan is the one the schedule would run: a full scan when one is due, such as the first time, after **Paths to ignore** changed or when **Full scan by age** is due, otherwise an incremental scan of what changed |
 
 ```bash
 curl -s -X POST "https://api.service.ironbee.ai/v1/code-analysis/projects/$PROJECT_ID/security/run" \
@@ -482,7 +524,8 @@ It answers `202 Accepted` with the waiting scan:
 - If a scan of the repository is already waiting, it's brought forward and answered instead of a second one. `full` makes it a full scan.
 - If a scan of the repository is running, the new one waits for it to end. The console's **Run full scan** isn't offered then, but the API takes the request.
 - A repository can be started by hand once an hour, the console and the API counted together. Sooner, the request is refused with `429 REFRESH_TOO_SOON`, and the `Retry-After` header gives the seconds until the next one can start.
-- With no credits left this month, the request is refused with `402 CREDITS_EXHAUSTED`, and nothing is queued. `error.details` holds `left`, the credits left, purchased ones included; `allowance`, the monthly allowance; `resetsAt`, when the credits reset; and `topUp`, how the team can get more: `add_seats`, `upgrade`, `pay_invoice`, `contact`, or `null`.
+- With no credits left this month, the request is refused with `402 CREDITS_EXHAUSTED`, and nothing is queued. In `error.details`, `left` is the credits left, purchased ones included, `allowance` is the monthly allowance, `resetsAt` is when the credits reset, and `topUp` is how the team can get more: `add_seats`, `upgrade`, `pay_invoice`, `contact`, or `null`.
+- On the [Open Source plan](/console/pricing#public-repositories-only), a repository that isn't public is refused with `403 PUBLIC_REPOSITORIES_ONLY`, and nothing is queued.
 - The scan's price is counted when it starts. If it's more than the credits left, the scan is refused then, free: it ends `failed` with `credits_exhausted`, and the repository's `status` reads `waiting_for_credits`.
 
 To follow the scan, call [Where a repository stands](#where-a-repository-stands) every minute or so. While `job.id` is the scan's ID, `job.status` says where it is. While an earlier scan of the repository runs, `job.id` names that one, and the scan waits behind it. The scan has ended once `job.status` is `succeeded` or `failed` while `job.id` is its ID, once `job.id` names a scan queued after it, or once its ID appears as `jobId` in [List runs](#list-runs). Find it there, and its records in [List records](#list-records). A scan takes up to two hours. Follow-up runs can come after it, each a scan of its own.
@@ -500,8 +543,15 @@ The settings routes read and change what [Code security settings](/console/code-
 | `refresh` | `daily`, `weekly`, `biweekly`, `monthly` | **Scheduled scan**: **Daily**, **Weekly**, **Every two weeks**, **Monthly** |
 | `profile` | `auto`, `quick`, `standard`, `deep` | **Profile**: **Auto**, **Quick**, **Standard**, **Deep** |
 | `execution` | `false`, `true` | **Execution**: **Off**, **On** |
+| `dependencyCheck` | `false`, `true` | **Dependency check**: **Off**, **On** |
+| `historyLens` | `false`, `true` | **Earlier fixes**: **Off**, **On** |
+| `fullScan` | `off`, `daily`, `weekly`, `biweekly`, `monthly` | **Full scan by age**: **Off**, **Daily**, **Weekly**, **Every two weeks**, **Monthly** |
 
-Each setting is answered with its `value` and its `source`: `repository` (set for this repository), `account` (the account's default) or `default` (IronBee's default). IronBee's defaults are `weekly`, `auto` and `false`.
+Each setting is answered with its `value` and its `source`: `repository` (set for this repository), `account` (the account's default) or `default` (IronBee's default). IronBee's defaults are `weekly`, `auto`, `false`, `false`, `false` and `off`.
+
+`dependencyCheck` and `historyLens` also carry `offered`: whether the setting acts on the repository's scans, or, at the account, on any of its repositories. A write of a value where `offered` is `false` is refused with `400 INVALID_SETTINGS`, naming the field. A reset with `null` is not.
+
+Both reads also carry `autoProfiles`: the profile **Auto** takes at each size, `S` to `XXXL`, as `quick` or `standard`. `withoutExecution` is the table for a repository with `execution` off, and `withExecution` the one with it on. The account's tables are for a repository that follows its defaults.
 
 A change applies at each repository's next scan. A scan already running keeps the settings it started with.
 
@@ -522,7 +572,14 @@ curl -s "https://api.service.ironbee.ai/v1/code-security/settings" \
   "settings": {
     "refresh": { "value": "weekly", "source": "default", "repositoriesDiffering": 0 },
     "profile": { "value": "auto", "source": "default", "repositoriesDiffering": 2 },
-    "execution": { "value": true, "source": "account", "repositoriesDiffering": 1 }
+    "execution": { "value": true, "source": "account", "repositoriesDiffering": 1 },
+    "dependencyCheck": { "value": true, "source": "account", "offered": true, "repositoriesDiffering": 0 },
+    "historyLens": { "value": false, "source": "default", "offered": true, "repositoriesDiffering": 0 },
+    "fullScan": { "value": "monthly", "source": "account", "repositoriesDiffering": 0 }
+  },
+  "autoProfiles": {
+    "withoutExecution": { "S": "standard", "M": "standard", "L": "standard", "XL": "quick", "XXL": "quick", "XXXL": "quick" },
+    "withExecution": { "S": "standard", "M": "standard", "L": "standard", "XL": "quick", "XXL": "quick", "XXXL": "quick" }
   }
 }
 ```
@@ -530,7 +587,8 @@ curl -s "https://api.service.ironbee.ai/v1/code-security/settings" \
 | Field | What it holds |
 |-------|---------------|
 | `enabled` | The account's switch, the console's **Code security for this account**. `true` until you turn it off. While it's `false`, no repository of the account is scanned or served, whatever its own `enabled` says |
-| `settings` | `refresh`, `profile` and `execution`, each with its `value`, its `source`, and `repositoriesDiffering`: the repositories that set their own value |
+| `settings` | `refresh`, `profile`, `execution`, `dependencyCheck`, `historyLens` and `fullScan`, each with its `value`, its `source`, and `repositoriesDiffering`: the repositories that set their own value |
+| `autoProfiles` | The profile **Auto** takes at each size, for a repository that follows the account's defaults |
 
 ### Change the account's settings
 
@@ -543,13 +601,13 @@ Send at least one field:
 | Field | What it does |
 |-------|--------------|
 | `enabled` | `false` turns code security off for every repository of the account, `true` turns the account's switch back on. It takes `true` or `false` only: `null` is refused with `400 INVALID_SETTINGS` |
-| `settings.refresh`, `settings.profile`, `settings.execution` | The account's default. `null` puts one back to IronBee's |
+| `settings.refresh`, `settings.profile`, `settings.execution`, `settings.dependencyCheck`, `settings.historyLens`, `settings.fullScan` | The account's default. `null` puts one back to IronBee's |
 
 ```bash
 curl -s -X PATCH "https://api.service.ironbee.ai/v1/code-security/settings" \
   -H "X-API-Key: $IRONBEE_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"settings": {"execution": true, "refresh": "biweekly"}}'
+  -d '{"settings": {"execution": true, "refresh": "biweekly", "fullScan": "monthly"}}'
 ```
 
 The answer is the account's settings after the change.
@@ -579,7 +637,14 @@ curl -s "https://api.service.ironbee.ai/v1/code-security/projects/$PROJECT_ID/se
   "settings": {
     "refresh": { "value": "weekly", "source": "default" },
     "profile": { "value": "standard", "source": "repository" },
-    "execution": { "value": true, "source": "account" }
+    "execution": { "value": true, "source": "account" },
+    "dependencyCheck": { "value": true, "source": "account", "offered": true },
+    "historyLens": { "value": false, "source": "default", "offered": true },
+    "fullScan": { "value": "monthly", "source": "account" }
+  },
+  "autoProfiles": {
+    "withoutExecution": { "S": "standard", "M": "standard", "L": "standard", "XL": "quick", "XXL": "quick", "XXXL": "quick" },
+    "withExecution": { "S": "standard", "M": "standard", "L": "standard", "XL": "quick", "XXL": "quick", "XXXL": "quick" }
   }
 }
 ```
@@ -589,7 +654,8 @@ curl -s "https://api.service.ironbee.ai/v1/code-security/projects/$PROJECT_ID/se
 | `enabled` | The repository's own switch, the console's **Scan this repository** |
 | `accountEnabled` | The account's switch, read-only here. While it's `false`, the repository isn't scanned or served, whatever `enabled` says. Change it with [Change the account's settings](#change-the-accounts-settings) |
 | `ignorePaths` | **Paths to ignore**: globs from the repository's root |
-| `settings` | `refresh`, `profile` and `execution`, each with its `value` and `source` |
+| `settings` | `refresh`, `profile`, `execution`, `dependencyCheck`, `historyLens` and `fullScan`, each with its `value` and `source` |
+| `autoProfiles` | The profile **Auto** takes at each size for this repository |
 
 ### Change a repository's settings
 
@@ -603,7 +669,7 @@ Send the fields to change, at least one:
 |-------|--------------|
 | `enabled` | `true` turns code security on for the repository, `false` turns it off. While the account's switch is off, `true` scans nothing until the account's is on again |
 | `ignorePaths` | Replaces **Paths to ignore**: up to 100 globs from the repository's root, of up to 500 characters each, with no leading `/`, no `..` segment and at most 10 `**` in one. `null` clears the list |
-| `settings.refresh`, `settings.profile`, `settings.execution` | The repository's own value. `null` puts one back to the account's |
+| `settings.refresh`, `settings.profile`, `settings.execution`, `settings.dependencyCheck`, `settings.historyLens`, `settings.fullScan` | The repository's own value. `null` puts one back to the account's |
 
 ```bash
 curl -s -X PATCH "https://api.service.ironbee.ai/v1/code-security/projects/$PROJECT_ID/settings" \

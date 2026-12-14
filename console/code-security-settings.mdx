@@ -1,10 +1,10 @@
 ---
 title: Code security settings
 sidebarTitle: Settings
-description: Turn code security on for a repository, and choose a scan's profile, whether it may run the code, how often it's scheduled and which paths it leaves out.
+description: Turn code security on for a repository, and choose a scan's profile, whether it may run the code, how often it's scheduled, its extra checks and which paths it leaves out.
 ---
 
-Code security settings decide which repositories are [scanned](/console/code-security), how far a scan goes, whether it may run the repository's code and how often it comes. You set them at two levels:
+Code security settings decide which repositories are [scanned](/console/code-security), how far a scan goes, whether it may run the repository's code, how often it comes and which extra checks it makes. You set them at two levels:
 
 - **The account:** open **Settings > Code security**. Its defaults apply to every repository.
 - **One repository:** open the project, go to its **Settings** tab and select **Code security**, or click **Scan settings** on the project's **Code security** tab.
@@ -15,13 +15,16 @@ A repository follows the account's defaults until it sets its own value. Only ow
 
 ## Account settings
 
-The account page opens with [**Code security for this account**](#turn-code-security-off-for-the-account), then holds the defaults for every repository: **Profile**, **Execution** and **Scheduled scan**. A repository can set its own on its settings page. When repositories hold their own value of a setting, the setting counts them, such as **2 repositories set their own**.
+The account page opens with [**Code security for this account**](#turn-code-security-off-for-the-account), then holds the defaults for every repository: **Profile**, **Execution**, **Scheduled scan**, **Dependency check**, **Earlier fixes** and **Full scan by age**. A repository can set its own on its settings page. When repositories hold their own value of a setting, the setting counts them, such as **2 repositories set their own**.
 
 | Setting | Options | Default |
 |---------|---------|---------|
 | [**Profile**](#profile) | **Auto**, **Quick**, **Standard**, **Deep** | **Auto** |
 | [**Execution**](#execution) | **Off**, **On** | **Off** |
 | [**Scheduled scan**](#scheduled-scan) | **Daily**, **Weekly**, **Every two weeks**, **Monthly** | **Weekly** |
+| [**Dependency check**](#dependency-check) | **Off**, **On** | **Off** |
+| [**Earlier fixes**](#earlier-fixes) | **Off**, **On** | **Off** |
+| [**Full scan by age**](#full-scan-by-age) | **Off**, **Monthly**, **Every two weeks**, **Weekly**, **Daily** | **Off** |
 
 No account setting turns code security on for a repository. Each repository has its own switch, and it's off until you turn it on. The account's switch can turn it off for all of them at once.
 
@@ -40,10 +43,12 @@ The profile sets how far a scan follows what it finds. A deeper profile reads mo
 
 | Profile | What it does |
 |---------|--------------|
-| **Auto** | Picks by the repository's size: **Standard** for smaller repositories, **Quick** for larger ones. It never picks **Deep**. The option says where the line is |
+| **Auto** | Picks by the repository's size: **Standard** for smaller repositories, **Quick** for larger ones. It never picks **Deep**. On a repository's page, the option says where the line is and which profile it takes there. On the account page, its row reads **By size, never Deep**, and its price at each size shows which profile it takes. The sizes are under [What a scan costs](/code-security/how-a-scan-works#what-a-scan-costs) |
 | **Quick** | The fastest scan. It follows fewer leads |
 | **Standard** | A broader scan that follows more leads |
 | **Deep** | The most thorough scan, and the slowest |
+
+The size counts the lines of code a scan reviews. Documentation, large data files, lockfiles, tests, binaries and generated files aren't counted, and neither are the paths to ignore. See [What a scan counts](/code-security/how-a-scan-works#what-a-scan-counts).
 
 On the account page, the profiles are a table with a column for each repository size, which gives the credits of a full scan at that size. **The whole rate card** opens [Usage](/console/usage#what-a-job-costs). While your account runs its jobs on its own model with [BYOM](/byom/overview), the prices in this table and on a repository's page are BYOM prices, and a line says so. The rate card on Usage keeps its own prices, with a line that says what a job on BYOM is charged.
 
@@ -51,10 +56,10 @@ On the account page, the profiles are a table with a column for each repository 
 
 **Execution** decides whether a scan may run a repository's code to prove what it finds.
 
-- **Off:** the scan reads the code and never runs it. What it finds stays a lead to validate, with no severity.
-- **On:** the scan installs the dependencies and runs the code in its sandbox. A finding it reproduces is confirmed and gets a severity. A scan with execution costs more: the option shows by how much.
+- **Off:** the scan reads the code and never runs it, so nothing it finds is confirmed by execution. A finding can still be confirmed from the source, with a severity.
+- **On:** the code may be built and run in a sandbox to reproduce what a scan finds. A finding reproduced so is confirmed by execution and gets a severity. A scan with execution costs more: the option shows by how much.
 
-With execution on, a scan:
+With execution on, a run that reproduces a finding:
 
 - runs install scripts and the repository's own code, inside the sandbox only
 - reaches the package registries while it installs. The code it runs has no network beyond itself
@@ -65,7 +70,46 @@ See [Running your code](/code-security/how-a-scan-works#running-your-code).
 
 ### Scheduled scan
 
-**Scheduled scan** sets how often each repository's scheduled scan comes: **Daily**, **Weekly**, **Every two weeks** or **Monthly**. A period in which the default branch didn't move scans nothing and costs nothing.
+**Scheduled scan** sets how often each repository's scheduled scan comes: **Daily**, **Weekly**, **Every two weeks** or **Monthly**. A period in which the default branch didn't move costs nothing, unless a full scan by age is due then or the dependency check finds a new advisory.
+
+### Dependency check
+
+**Dependency check** decides whether a scan may look up the repository's locked packages in a public advisory database, and judge whether its code reaches an advisory. A scan reads code, not versions, so a known defect of a dependency is found only this way. It's off by default.
+
+With the dependency check on, a scan:
+
+- sends the names and locked versions of the repository's public packages to OSV (`api.osv.dev`), to ask which have a known advisory
+- downloads from the public package registries the source archives of the packages whose advisories it judges, and of the few dependencies a full scan at the **Standard** or **Deep** profile reads for how they parse outside data
+- never sends a package that the repository's own configuration marks as private, and runs no install script
+- asks again at each scheduled scan, also when the branch hasn't moved. A look that finds no new advisory costs nothing. One that finds a new advisory is priced as a period with changes
+
+A record of the dependency check is no longer reported once its advisory no longer applies, such as when the package was removed or upgraded past it.
+
+### Earlier fixes
+
+**Earlier fixes** decides whether a full scan at the **Standard** or **Deep** profile reads the security fixes in the branch's history, to find the same defect where a fix didn't reach. It's off by default.
+
+With earlier fixes on, a scan:
+
+- fetches the branch's history with the repository, whatever kind of scan it is
+- when it's a full scan at the **Standard** or **Deep** profile, reads up to 15 commits whose message names a security fix, and looks for a sibling of each fixed defect that the fix didn't reach
+- goes on without it when the history can't be fetched in time or is too large, and its run says so
+
+### Settings offered on some repositories
+
+**Dependency check** and **Earlier fixes** act on the scans of some repositories only:
+
+- On a repository whose scans use the setting, the page shows it as usual.
+- On a repository whose scans don't use it, the page doesn't show it, unless it's on or set for this repository. Then it's shown dimmed, with **This repository's scans do not use this setting. Its value is kept and has no effect.**
+- On the account page, the setting says **Applies only to the repositories whose scans use it. Their own settings page shows it.** When no repository of the account uses it, the account page shows it only while it's on or set there, dimmed, with **No repository of the account uses this setting now. Its value is kept and has no effect.**
+
+Through the [API](/code-security/api#settings), each of the two settings says whether it's offered.
+
+### Full scan by age
+
+A scan over changes reads only what changed. With an age set in **Full scan by age**, the first scan after the last full scan is that old is a full scan, which reads the whole repository again, whether the code changed or not. The options are **Off** (the default), **Monthly**, **Every two weeks**, **Weekly** and **Daily**.
+
+A full scan by age is priced as a full scan. On a repository's page, the setting gives that price at the repository's size and profile. An age shorter than the scheduled scan acts as the schedule.
 
 ---
 
@@ -83,11 +127,11 @@ The page opens with **Scan this repository**:
 
 Turning the switch on starts no scan by itself, but a repository that has never been scanned is due at once: its first scheduled scan, a full scan, usually starts within minutes, once no other code security scan of your account is waiting or running and the team has credits left. You can also start one with [**Run full scan**](/console/code-security#run-a-full-scan).
 
-Under the switch, a line counts the settings this repository follows and the ones it sets itself, such as **3 of 3 settings follow the account, 0 set here.** When the repository sets something, it offers **Reset all to account settings**.
+Under the switch, a line counts the settings this repository follows and the ones it sets itself, such as **6 of 6 settings follow the account, 0 set here.** When the repository sets something, it offers **Reset all to account settings**.
 
 Below it:
 
-- **Profile**, **Execution** and **Scheduled scan**, as in [Account settings](#account-settings). A setting that follows the account reads **Account default**, with **Change for every repository** to open the account page. Change one, and it reads **Set for this repository**, with a link to reset it to the account default.
+- **Profile**, **Execution**, **Scheduled scan**, **Dependency check**, **Earlier fixes** and **Full scan by age**, as in [Account settings](#account-settings). A setting that follows the account reads **Account default**, with **Change for every repository** to open the account page. Change one, and it reads **Set for this repository**, with a link to reset it to the account default.
 - **Paths to ignore**, which exists only on a repository's page.
 
 Once a scan has counted the repository, each profile shows its price at this repository's size, in credits: a full scan, then a period with changes. Before that, the page says the price depends on the repository's size, with **See the rate card**.
@@ -106,6 +150,8 @@ Changing the list makes the next scan a full scan. The page says so, with the fu
 
 Click **Save changes** to save, or **Discard** to drop your changes. **Code security settings saved** confirms it. If the console refuses a value, it says **Some settings were refused**.
 
+A save that changes **Execution** leaves out a change to **Dependency check** or **Earlier fixes**, and the setting says so. Save the execution change first, then change the other.
+
 A change applies at a repository's next scan. A scan already running keeps the settings it started with.
 
 ---
@@ -114,7 +160,7 @@ A change applies at a repository's next scan. A scan already running keeps the s
 
 Only owners and admins see code security settings, at both levels, and only they change them. A member or a billing admin who opens a settings page's address sees **Only owners and admins see the code security settings.** See [Roles and permissions](/console/roles).
 
-An archived project's page is read-only, and says **This project is archived. Unarchive it to change its code security settings.** See [Project settings](/console/project-settings).
+An archived project's page says **No code security for this project**, as its **Code security** tab does. To see or change its settings, unarchive the project first. See [Project settings](/console/project-settings).
 
 Code security scans GitHub, GitLab and Bitbucket repositories only. On a Vercel, Netlify or CLI project, the page says **Code security scans GitHub, GitLab and Bitbucket repositories**.
 
@@ -125,6 +171,9 @@ Code security scans GitHub, GitLab and Bitbucket repositories only. On a Vercel,
 <CardGroup cols={2}>
   <Card title="Code security" icon="shield-check" href="/console/code-security">
     What a scan does, when it runs and what it costs.
+  </Card>
+  <Card title="How a scan works" icon="scan-search" href="/code-security/how-a-scan-works">
+    What a scan reads and counts, and what running your code means.
   </Card>
   <Card title="Usage" icon="gauge" href="/console/usage">
     The team's credits this month and the rate card.
