@@ -30,7 +30,7 @@ A scan can confirm a finding by execution only when it may run the repository's 
 
 A record that a later scan no longer reports leaves the list, and stays as **Not reported again**, with its reason. See [Not reported again](/code-security/how-a-scan-works#not-reported-again).
 
-Code security works in the console and through the [API](/code-security/api) only. It posts no comment, check or status on a pull request or merge request, and it changes nothing in the repository.
+Code security works in the console and through the [API](/code-security/api) only. It posts no comment, check or status on a pull request or merge request, and a scan changes nothing in the repository. The one thing IronBee writes there is a threat model draft's pull request, when an owner or an admin opens it. See [Draft a threat model](#draft-a-threat-model).
 
 To read the records and decide on them, see [Security records and runs](/console/code-security-records).
 
@@ -99,7 +99,7 @@ Under the band, three cards sum up the repository:
 
 - **Open records:** how many findings confirmed by execution, findings confirmed from the source and leads to validate are open, how many of the leads are questions, and the confirmed findings by severity, with each severity split between the two confirmed verdicts.
 - **Last scan:** how much of the repository the scan read, as units. The bar splits them into read, put off, outside this scan and blocked. Units put off are read by a follow-up run, free. Units outside this scan are the ones whose code didn't change, so their findings carried over. Below the bar: **Ended**, the **Scan** kind and what started it, the **Commit** it read, and the credits **Charged**.
-- **Next scan:** what the next scan costs **If the code changed** and **If nothing changed**, and what **A full scan, run by hand** costs, with the **Schedule**, the **Profile** and the repository's **Size** in lines of code. **Rate card** opens [Usage](/console/usage#what-a-job-costs). When a full scan by age or the dependency check can make a scan of a period with no change cost credits, **If nothing changed** reads **Usually no charge**, with a note that says when. Before the first scan, the card says its price is counted before anything is read.
+- **Next scan:** what the next scan costs **If the code changed** and **If nothing changed**, and what **A full scan, run by hand** costs, with the **Schedule**, the **Profile** and the repository's **Size** in lines of code. Where a threat model draft is offered, **A threat model draft** gives its price. **Rate card** opens [Usage](/console/usage#what-a-job-costs). When a full scan by age or the dependency check can make a scan of a period with no change cost credits, **If nothing changed** reads **Usually no charge**, with a note that says when. Before the first scan, the card says its price is counted before anything is read. Its buttons are **Run full scan** and [**Threat model draft**](#draft-a-threat-model).
 
 **Scan settings**, at the end of the tab row, opens the repository's [code security settings](/console/code-security-settings#repository-settings).
 
@@ -129,6 +129,67 @@ You can run a full scan of a repository by hand once an hour. The button is unav
 
 ---
 
+## Draft a threat model
+
+IronBee can write a first draft of the repository's [threat model file](/code-security/threat-model), the file every scan reads to learn who can attack the system and what your team wants found. You read and edit the draft here, then have IronBee open a pull request that adds it to the repository, or copy it and commit it yourself.
+
+1. On the **Next scan** card, click **Threat model draft**. A panel opens that says what a draft is and, at its foot, what it costs.
+2. Click **Draft for** the credits, or **Draft again for** the credits once the repository has had a draft. **Threat model draft queued** confirms it. The panel follows it through **Waiting to start** and **Drafting**. When it's done while you're on the tab, the console says **The threat model draft is ready**. A draft that fails says why in the panel, and costs nothing.
+3. Read the draft. The panel shows when it **Ended**, the **Commit** it read and what was **Charged**. Under **Assumed: not found in the code** are the statements the reader couldn't find in the code, and under **Paths that match no file** the draft's paths that match no file at that commit. Check each one.
+4. Edit it under **The draft**, on the **Edit** tab. **Preview** shows it as formatted Markdown. Under the text, a counter shows its size in bytes against the limit of 48 KiB, and a text longer than 250 lines gets a note that a longer threat model is read less carefully. **Restore the draft** puts IronBee's text back. **Copy** and **Download** take your edited text.
+
+<img className="ib-shot ib-shot-light" src="/images/console/code-security/threat-model-draft-light.png" alt="A finished threat model draft in its panel, with when it ended, its commit and its charge beside Copy and Download, the statements Assumed: not found in the code, the Paths that match no file, and The draft with its Edit and Preview tabs over the text" />
+<img className="ib-shot ib-shot-dark" src="/images/console/code-security/threat-model-draft-dark.png" alt="A finished threat model draft in its panel, with when it ended, its commit and its charge beside Copy and Download, the statements Assumed: not found in the code, the Paths that match no file, and The draft with its Edit and Preview tabs over the text" />
+
+5. Under **Pull request**, or **Merge request** on GitLab, read where the file goes and what merging it does. Then click **Open pull request**, or **Open merge request** on GitLab.
+6. Once it's open, the panel says **IronBee opened pull request** with its number, the host and the date, and **View pull request** opens it on the host. The editor closes, and the panel shows the draft as IronBee wrote it: your edited text is in the pull request.
+
+<img className="ib-shot ib-shot-light" src="/images/console/code-security/threat-model-pull-request-light.png" alt="The end of the draft as IronBee wrote it, then the Pull request block that says IronBee opened pull request 15 on GitHub on its date, with the View pull request link" />
+<img className="ib-shot ib-shot-dark" src="/images/console/code-security/threat-model-pull-request-dark.png" alt="The end of the draft as IronBee wrote it, then the Pull request block that says IronBee opened pull request 15 on GitHub on its date, with the View pull request link" />
+
+Before you click, the block above the button says:
+
+- where the file goes: a new `THREAT-MODEL.md` on a new branch, or the threat model file the repository already has, whose text the pull request replaces
+- that everyone who can read the repository can read the branch and the pull request, so the file should leave out known open defects, secrets, internal host names and customer names
+- how many statements are still marked (assumed), when any are
+- that once it's merged, the next incremental scan reads all of the repository's code with it. When `THREAT-MODEL.md` is under the project's [**Paths to ignore**](/console/code-security-settings#paths-to-ignore), it says that no scan would read it there instead
+
+What IronBee opens, and why a host can refuse it, is under [The pull request IronBee opens](/code-security/threat-model#the-pull-request-ironbee-opens) and [When the pull request is refused](/code-security/threat-model#when-the-pull-request-is-refused).
+
+### Your edit
+
+Your edit is kept in this browser, for you and this project, until the pull request opens with it, you restore or discard it, or you sign out with **Sign out**. A reload keeps it. It isn't saved in IronBee, so another browser or another admin doesn't see it.
+
+When the panel no longer offers your edit to send, a line above it says **Your edited text was not sent.**, with **Download** and **Discard**. That happens when a newer draft was started, by you or by another admin, or when the draft's pull request was opened from another tab or by another admin. While the line is there, a newer draft's text can't be edited, and the line adds **Download or discard it before you edit this draft.** Download your edit if you want to keep it, then click **Discard**.
+
+<img className="ib-shot ib-shot-light" src="/images/console/code-security/threat-model-edit-not-sent-light.png" alt="The line Your edited text was not sent, with Download and Discard, above the draft's ended time, commit and charge" />
+<img className="ib-shot ib-shot-dark" src="/images/console/code-security/threat-model-edit-not-sent-dark.png" alt="The line Your edited text was not sent, with Download and Discard, above the draft's ended time, commit and charge" />
+
+### When the button is unavailable
+
+**Draft for** the credits is unavailable, and says why when you hover over it, when:
+
+- code security is off for the repository, or the project is archived
+- a draft is already waiting or running
+- no credits are left this month
+
+It's also unavailable when the credits left this month are fewer than a draft needs, and the panel says so above it. A repository can be drafted once an hour, the console and the API counted together. Sooner, the console says **Drafted recently, again at** a time, and the button waits until then.
+
+**Open pull request** is unavailable when code security is off for the repository, the project is archived, the text is empty (**The text is empty**) or longer than 48 KiB (**The text is longer than 48 KiB**), or the host asked IronBee to wait (**Try again at** a time). It doesn't need credits.
+
+### Other answers
+
+Besides the host's refusals under [When the pull request is refused](/code-security/threat-model#when-the-pull-request-is-refused), the panel can say:
+
+| The panel says | What it means |
+|----------------|---------------|
+| **A pull request for this draft was already opened, with the text sent first. Your edit was not sent.** | The draft's pull request was already open, such as one opened from another tab or by another admin. The panel shows that one, and keeps your edit with **Download** and **Discard** |
+| **A newer draft was started, so this one can no longer open a pull request. Your edit is kept, so you can download it.** | Only the repository's latest draft can open a pull request. Download your edit and copy what you want into the newer draft |
+| **The text is empty, longer than 48 KiB, or holds a character a file cannot hold.** | Correct the text and try again |
+| **This draft was made before IronBee could open pull requests from it. Draft again to open one.** | The draft has no button. Its editor, **Copy** and **Download** still work. Draft again to open a pull request |
+
+---
+
 ## Credits
 
 A scan uses the team's credits, as code review and verification do. Its price depends on the repository's size, counted in the lines of code a scan reviews, on the [**Profile**](/console/code-security-settings#profile) and on [**Execution**](/console/code-security-settings#execution). Documentation, large data files, lockfiles, tests, binaries and generated files aren't counted, and neither are the paths to ignore. A full scan costs more than a period with changes.
@@ -138,6 +199,7 @@ A scan uses the team's credits, as code review and verification do. Its price de
 - A period in which nothing changed costs nothing, unless a full scan by age is due then, priced as a full scan, or the dependency check finds a new advisory, priced as a period with changes.
 - A follow-up run, which only finishes an earlier scan, is never charged.
 - A scan the team's credits can't cover is refused, free.
+- A [threat model draft](#draft-a-threat-model) that succeeds is charged one flat price, whatever the repository's size. One that fails costs nothing, and opening its pull request is free.
 
 The prices are on the rate card on [Usage](/console/usage#what-a-job-costs). While your account runs its jobs on its own model with [BYOM](/byom/overview), a scan is charged the BYOM price: the **Next scan** card shows it, and the **Run full scan** dialog shows it with a line that says so.
 
@@ -162,6 +224,8 @@ When code security is turned off for a repository, or for the whole account, its
 | See the **Code security** tab, its records and its runs | Yes | Yes | No | No |
 | Turn code security on, and **Run full scan** | Yes | Yes | No | No |
 | Set a [decision](/console/code-security-records#decide-on-a-record) on a record | Yes | Yes | No | No |
+| Start a [threat model draft](#draft-a-threat-model) | Yes | Yes | No | No |
+| Open a threat model draft's pull request or merge request | Yes | Yes | No | No |
 | See and change [Code security settings](/console/code-security-settings) | Yes | Yes | No | No |
 
 Members and billing admins don't see the **Code security** tab or its settings pages. See [Roles and permissions](/console/roles).

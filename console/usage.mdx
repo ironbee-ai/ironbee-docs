@@ -232,6 +232,7 @@ A [code security](/console/code-security) scan is priced at its start, before it
 - A scan that fails, or is refused, is free.
 - A period in which the default branch didn't move is free, unless a full scan by age is due then. With the [dependency check](/console/code-security-settings#dependency-check) on, a look that finds no new advisory is free, and one that finds a new advisory costs the second price.
 - A follow-up run, which only finishes an earlier scan, is free.
+- A [threat model draft](/code-security/threat-model#a-first-draft-from-ironbee) that succeeds costs one flat price, whatever the repository's size, under **Code security**. One that fails is free. The price is under [What a scan costs](/code-security/how-a-scan-works#what-a-scan-costs).
 
 A repository larger than the rate card covers is scanned by contract with IronBee.
 
@@ -251,7 +252,7 @@ A run isn't charged when:
 A job that starts while [BYOM](/byom/overview) is enabled for your account runs on your own model, and is charged the rate card's credits times 0.5, rounded up to a whole credit. A job already running when BYOM is enabled finishes on IronBee's model, at the rate card's price.
 
 - **Code review:** the review's price times 0.5, rounded up. A review cancelled after it started is charged half of that.
-- **Code security:** the scan's price, with what **Execution** adds, times 0.5, rounded up.
+- **Code security:** the scan's price, with what **Execution** adds, times 0.5, rounded up, and a threat model draft's price times 0.5, rounded up.
 - **Verification:** the price of the run's started minutes times 0.5, rounded up once for the whole run, and never less than one started minute's price on the rate card. Its cap is the cap at the same rate.
 
 What's free stays free, and the prices the console shows for the next review or scan are BYOM prices while BYOM is enabled. A BYOM job that fails is charged as any failed job of its product is. Why one fails, a job running when BYOM is disabled included, is on [When a job fails](/byom/when-a-job-fails).

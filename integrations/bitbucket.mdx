@@ -119,7 +119,9 @@ A repository that can't be added because another project of the account already 
 
 IronBee installs as an app in the workspace, and everything it writes on Bitbucket appears as that app's own user. The app uses no seat, and you create no token for it. It needs no webhooks: Bitbucket sends the app the workspace's pull request, comment, push and repository events itself. IronBee creates no tasks and no Code Insights reports.
 
-When an admin installs the app, Atlassian asks to let it read the workspace's repositories, projects, pull requests and users, and to write on pull requests. The app gets no write access to your code: fixes are pushed by the [Bitbucket Pipe](/bitbucket-pipe/get-started/getting-started), with the step's own token.
+When an admin installs the app, Atlassian asks to let it read the workspace's repositories, projects, pull requests and users, and to write to repositories and on pull requests. IronBee writes to a repository only to open a [threat model draft's pull request](/code-security/threat-model#the-pull-request-ironbee-opens), from a new branch of its own, when an owner or an admin asks for one in the console. Fixes are pushed by the [Bitbucket Pipe](/bitbucket-pipe/get-started/getting-started), with the step's own token.
+
+A workspace that installed an earlier version of the app, which had no write to repositories, stays on it until a workspace admin updates the IronBee app in the workspace's settings. Until then, IronBee can't open that pull request, and everything else works as before.
 
 ---
 

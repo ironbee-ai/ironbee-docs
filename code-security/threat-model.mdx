@@ -1,0 +1,175 @@
+---
+title: The threat model file for code security
+sidebarTitle: Threat model
+description: A THREAT-MODEL.md in your repository tells each code security scan who attacks, what must hold and which defects you want. IronBee can draft the first one.
+keywords: ["threat modeling", "attack surface", "security requirements"]
+---
+
+A threat model file is a short statement by a repository's owners about its security. It says who can attack the system and through which code, which properties must hold, which kinds of defect you want found, which kinds you don't act on, and what a finding must show before you accept it. You keep it in the repository, as `THREAT-MODEL.md` at its root, and review changes to it like changes to code.
+
+Every code security scan of the repository reads the file. Without one, a scan has to assume who the attacker is and what matters to you.
+
+IronBee can write a first draft of the file for one repository, from its code, for your team to review, and open the pull request that adds it. See [A first draft from IronBee](#a-first-draft-from-ironbee).
+
+---
+
+## What the file changes in a scan
+
+A scan reads the file at the commit it scans, and uses it in three ways:
+
+- **Where to look.** The places where input enters, the properties that must hold and the kinds of defect you want found get the most attention.
+- **What to report.** A finding of a kind you don't act on is dropped.
+- **What a finding must show.** Your validation rules set the proof a finding needs.
+
+The file is strong guidance, not a hard filter. Two things still go against it:
+
+- **The code contradicts a statement.** When the file names a check the code doesn't have, or calls a part internal that anyone can reach, the scan follows the code.
+- **A defect is serious.** A finding of a kind the file leaves out is still reported when it's **Critical**, or **High** with every step of it read in the code.
+
+The file can't change how a scan works, what it writes or what it may do. It's repository data: whoever can push to the default branch can change it, the same people who can change the code a scan reads.
+
+---
+
+## Where to keep it
+
+Keep it at the root as `THREAT-MODEL.md`. A scan also finds it at these paths, and takes the first of them that exists:
+
+- `THREAT-MODEL.md`, `THREAT_MODEL.md`, `THREATMODEL.md` or `threat-model.md` at the root
+- `docs/THREAT-MODEL.md`, `docs/threat-model.md` or `docs/security/threat-model.md`
+- `security/THREAT-MODEL.md`, `security/threat-model.md` or `.security/threat-model.md`
+- `.github/THREAT-MODEL.md` or `.gitlab/THREAT-MODEL.md`
+
+When none of them exists, a scan takes a file named `threat-model`, `threat_model`, `threat model` or `threatmodel` elsewhere, in any case, ending in `.md`, `.markdown` or `.txt`. It takes the one nearest the root, and the first in alphabetical order among those as near. It skips such a file under `node_modules/`, `vendor/`, `third_party/`, `test/`, `tests/`, `__tests__/` or `fixtures/`.
+
+A file under [**Paths to ignore**](/console/code-security-settings#paths-to-ignore) isn't read. The file isn't counted in the repository's size, as no Markdown file is.
+
+---
+
+## What goes in it
+
+The file is Markdown with fixed headings. Each entry has an identifier, such as `S1` for a surface or `N2` for a kind of defect you don't want, so a finding can name the entry it's about.
+
+```markdown
+# Threat model: <system name>
+<!-- threat-model-format: 1 -->
+
+## System
+What the system is, how it runs or how others use it, who operates it,
+and which parts of the repository don't ship.
+
+## Principals
+- P1 <name>: <who they are>. Controls: <the inputs they choose>. Trusted for: <what they may do, or "nothing">.
+
+## Assets
+- A1 <asset>: <what an attacker gains or what you lose>.
+
+## Wanted
+- W1 <a kind of defect you want found>. Where: S1. Why: <one clause>.
+
+## Not wanted
+- N1 <a kind of defect you don't act on>.
+  Reason: <accepted risk, trusted principal, handled elsewhere, doesn't ship>. Source: <document or decision>.
+
+## Validation
+- V1 <what a finding must show before you act on it>
+
+## Surfaces
+### S1 <name>
+- paths: `src/api/**`, `src/server/routes/*.ts`
+- reached by: P1
+- input: <the data these principals control when it arrives here>
+- invariants:
+  - I1 <a property that must stay true>. Enforced: `path/to/file` `symbol`.
+- sinks: <operations here that do harm with bad input>
+
+## Global invariants
+- G1 <a property that holds across surfaces>. Enforced: `path/to/file` `symbol`.
+```
+
+- **Principals** are every party whose input reaches the code, from the least trusted to the most trusted, with what each one controls.
+- **Deployment facts** the code doesn't show belong under **System** or with a principal: whether it faces the internet, whether it's multi-tenant, what sits in front of it, which features are on by default.
+- **Wanted** names the results that matter most for this system, in your order of concern, each pointing to its surfaces. Be specific: "a tenant reads another tenant's invoices through the export API" helps, "injection" doesn't.
+- **Not wanted** names the kinds of report you keep closing, with the reason and where that decision is written. Don't add an entry only to quiet a finding.
+- **Surfaces** are the places where input enters: a group of routes, a parser, a message consumer, a command, a configuration loader, a build or release file. Their `paths:` globs match files from the root, `**` at any depth and `*` within one folder.
+- **Invariants** are properties a reader can check in the code, each with the file and the symbol that enforce it. A few strong ones beat many weak ones.
+
+Keep the file short, about 250 lines at most, and keep identifiers stable: mark a removed entry `(retired)` rather than numbering again. Leave out known open defects, secrets, internal host names and customer names. The file is as public as the repository.
+
+The code already shows most of what the file says. The entries that change what a scan reports are the ones only your team knows: **Wanted**, **Not wanted** and **Validation**. An empty **Not wanted** is right for a first version. Add an entry when your team decides that a kind of report isn't one it acts on, such as after setting records to **Not an issue** for the same reason.
+
+---
+
+## A first draft from IronBee
+
+IronBee can write a first draft of a repository's threat model file from its code, while code security is on for the repository. An owner or an admin asks for one with **Threat model draft** on the project's [**Code security** tab](/console/code-security#draft-a-threat-model), or through the [API](/code-security/api#threat-model-draft). One reader drafts it from the newest commit of the default branch, reads the code and runs none of it. It writes each statement it couldn't find in the code with `(assumed)` after it, and lists the draft's `paths:` entries that match no file.
+
+No scan reads a draft. It becomes the repository's threat model once it's on the default branch, after your team has checked each assumed statement and corrected what's wrong. There are two ways to put it there:
+
+- **Have IronBee open a pull request.** Edit the draft in the console, then click **Open pull request**, or **Open merge request** on GitLab. IronBee opens it on the repository's host, and your team reviews and merges it like any other. The steps are under [Draft a threat model](/console/code-security#draft-a-threat-model).
+- **Commit it yourself.** **Copy** or **Download** the text in the console, or read it through the API, and commit it as `THREAT-MODEL.md`.
+
+A draft that succeeds uses credits, one flat price whatever the repository's size, and a draft that fails costs nothing. The price is under [What a scan costs](/code-security/how-a-scan-works#what-a-scan-costs). Opening the pull request is free, also when the team has no credits left.
+
+### The pull request IronBee opens
+
+IronBee opens it only when an owner or an admin clicks the button in the console. The API can start a draft and read it, but it can't open the pull request.
+
+- **The branch** is a new one, `ironbee/threat-model-<draft id>`, made from the default branch's newest commit and named after the draft.
+- **The commit** is one commit with one file, made by IronBee's app: the IronBee GitHub App on GitHub, the group's IronBee service account on GitLab, and the IronBee app's user on Bitbucket. Its message is the pull request's title.
+- **The file** goes where the next scan would read it. When the repository already had a threat model file at the draft's commit, found [the way a scan finds it](#where-to-keep-it), the pull request replaces its text with yours. Otherwise it adds `THREAT-MODEL.md` at the root.
+- **The pull request** goes into the default branch. Its title is "Add the threat model", or "Update the threat model" when it replaces a file. Its description says what the file is, which commit IronBee drafted it from, and how many statements are still marked `(assumed)`, with a request to confirm or correct each one before merging. It doesn't name who asked for it.
+
+Nothing changes on the default branch until someone merges the pull request, under the repository's own rules. Protection on the default branch doesn't stop IronBee from opening it, since IronBee writes to a new branch. Everyone who can read the repository can read the branch and the pull request, so leave out known open defects, secrets, internal host names and customer names, as under [What goes in it](#what-goes-in-it).
+
+Once it's merged, the file is the repository's threat model, and the next scan reads all of the code with it. See [When the file changes](#when-the-file-changes).
+
+IronBee opens one pull request per draft. A second request for the same draft, from another tab or another admin, opens nothing new: the console shows the pull request already opened. IronBee doesn't follow the pull request after it opens. Reviewing, merging or closing it is up to your team on the host. On GitLab and Bitbucket it's set to delete the branch when it's merged, and on GitHub the repository's own setting decides. IronBee never deletes the branch itself. A newer draft opens its own pull request from a branch of its own, and an earlier draft's pull request stays as it is.
+
+### When the pull request is refused
+
+The draft's panel says why, and keeps your edited text, **Copy** and **Download**. The messages below are GitHub's. On GitLab they say merge request and name GitLab, and on Bitbucket they name Bitbucket.
+
+| The panel says | What to do |
+|----------------|------------|
+| **The repository is archived, so IronBee cannot open a pull request. Copy or download the file instead.** | GitHub and GitLab only. Commit the file yourself, or try again once the repository is no longer archived |
+| **The repository's default branch has no commits. Copy or download the file instead.** | Commit the file yourself |
+| **IronBee's GitHub app is not allowed to write code in this repository yet. An organization owner can accept the app's updated permissions in the organization's GitHub settings.** | GitHub only. The installation hasn't approved the App's write access to repository contents. An owner of the organization accepts the request under the installation's settings on GitHub. Then try again |
+| **IronBee's Bitbucket app in this workspace is on an older version that cannot write to repositories. A workspace admin must update the IronBee app in the workspace's settings. After the update it can take a few hours before IronBee can open the pull request. If the app is up to date, the repository's branch permissions may not let it create the branch.** | Bitbucket only. A workspace admin updates the app, and you try again a few hours later. If the app is already up to date, check the repository's branch permissions, as for the next message |
+| **GitHub refused the branch `ironbee/threat-model-<draft id>`. The repository's rules may not let IronBee's app create a branch or commit to it. A repository admin can let the app create branches under `ironbee/`, or you can copy or download the file instead.** | A rule that covers the new branch, such as a ruleset, a push rule or a branch permission, refused the branch or the commit. A repository admin lets IronBee's app create branches under `ironbee/`, or you commit the file yourself |
+| **The branch `ironbee/threat-model-<draft id>` on GitHub already holds other changes, so IronBee did not open a pull request from it. Delete the branch and try again.** | Someone pushed other changes to IronBee's branch. Delete the branch on the host, then try again |
+| **The repository's connection to GitHub is not working. Check it under Integrations.** | Check the repository's connection under **Integrations** |
+| **GitHub did not answer. Try again in a moment.** | Try again. When the host said how long to wait, the button waits until then and says **Try again at** a time |
+
+The console's other answers, such as for a draft that's no longer the latest, are under [Draft a threat model](/console/code-security#draft-a-threat-model).
+
+---
+
+## When the file changes
+
+Adding the file, changing it or removing it makes the next scan review every unit again, though the file isn't counted in the repository's size:
+
+- That scan is **Incremental**, priced as a period with changes, unless it's full for another reason.
+- The checks that read the whole repository at once run in a full scan only, so they read the new file at the next full scan. To have them read it now, start a full scan with [**Run full scan**](/console/code-security#run-a-full-scan), at a full scan's price.
+- Every finding is checked again. A record whose verdict or severity changes goes back to **Open**, as after any scan.
+- A finding the file now leaves out isn't reported again, and its record leaves the list as **Not reported again**, unless it's serious enough to [go against the file](#what-the-file-changes-in-a-scan).
+
+See [What a scan reads](/code-security/how-a-scan-works#what-a-scan-reads).
+
+---
+
+## What's next?
+
+<CardGroup cols={2}>
+  <Card title="How a scan works" icon="scan-search" href="/code-security/how-a-scan-works">
+    What a scan reads, when it runs, and what it costs.
+  </Card>
+  <Card title="Code security overview" icon="shield-check" href="/code-security/overview">
+    What code security is, where it runs, and what it costs.
+  </Card>
+  <Card title="Security records and runs" icon="shield-alert" href="/console/code-security-records">
+    Read a record, decide on it, and see every scan that ran.
+  </Card>
+  <Card title="Code security settings" icon="settings" href="/console/code-security-settings">
+    Choose the profile, the schedule, execution, the extra checks and the paths a scan leaves out.
+  </Card>
+</CardGroup>

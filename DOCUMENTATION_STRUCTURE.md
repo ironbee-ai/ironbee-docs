@@ -182,6 +182,7 @@ Current structure as of the `docs.json` navigation configuration.
 |------|-------|--------|
 | `code-security/overview.mdx` | Code security of your repositories | ✅ |
 | `code-security/how-a-scan-works.mdx` | How a code security scan works | ✅ |
+| `code-security/threat-model.mdx` | The threat model file for code security | ✅ |
 | `code-security/api.mdx` | Code security API | ✅ |
 
 ### Code security in the console

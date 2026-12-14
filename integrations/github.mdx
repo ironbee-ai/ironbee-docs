@@ -79,13 +79,13 @@ A repository stays a project while the App covers it. To stop reviewing one, tur
 
 | Access | Why |
 |--------|-----|
-| Repository contents (read and write) | Read the code to review a pull request, to write the code wiki and to scan the default branch when code security is on, and check out the commit under verification during a run. The write access is what GitHub requires to resolve a review thread; IronBee uses it for nothing else |
+| Repository contents (read and write) | Read the code to review a pull request, to write the code wiki and to scan the default branch when code security is on, and check out the commit under verification during a run. The write access is what GitHub requires to resolve a review thread, and it lets IronBee open a [threat model draft's pull request](/code-security/threat-model#the-pull-request-ironbee-opens) when an owner or an admin asks for one in the console. IronBee uses it for nothing else. An installation that hasn't approved the write access can't open that pull request: an owner of the organization accepts GitHub's request under the installation's settings on GitHub |
 | Issues (read and write) | Read the issues a pull request links to, receive the `@ironbee-ai` commands in pull request comments, and write IronBee's comment on the issues a pull request closes. An installation made before the App asked for the write access gets a request from GitHub to approve it: an owner of the organization accepts it under the installation's settings on GitHub. Until then, IronBee reads the issues and writes no comment on them. See [Tickets](/code-review/tickets#on-the-ticket) |
 | Pull requests (read and write) | Find the pull request behind a commit, post a verification's result as a comment with inline comments on its findings, and post code reviews, their replies and the summary in the description |
 | Checks (read and write) | Open the **IronBee Verification** check on the commit and complete it with the verdict, and set the **IronBee review** check |
 | Email addresses (read) | Sign up and sign in with GitHub |
 
-The App never pushes to your repository and never opens or merges a pull request. When the GitHub Action fixes a finding, the action commits the fix with your workflow's own token.
+The App never pushes to a branch of yours and never merges a pull request. The one pull request it opens is a threat model draft's, from a new branch of its own, when an owner or an admin asks for it in the console. When the GitHub Action fixes a finding, the action commits the fix with your workflow's own token.
 
 ---
 
