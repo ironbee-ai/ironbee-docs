@@ -92,6 +92,7 @@ An error answers with a status and a JSON body:
 | 402 | `CREDITS_EXHAUSTED` | [Start a scan](#start-a-scan) only: the team has no credits left this month |
 | 403 | `FORBIDDEN` | The credential belongs to a member or a billing admin, or to a user who left the account |
 | 403 | `ACCOUNT_INACTIVE` | The account is disabled |
+| 403 | `PUBLIC_REPOSITORIES_ONLY` | [Start a scan](#start-a-scan) only: the account is on the [Open Source plan](/console/pricing#public-repositories-only), which covers public repositories only, and the repository isn't public. Nothing is queued |
 | 404 | `NOT_FOUND` | No such project or record in your account |
 | 404 | `ROUTE_NOT_FOUND` | No such endpoint |
 | 409 | `CODE_SECURITY_DISABLED` | Code security is off for the repository, or for the whole account, and the message names which. Its records are kept, and its runs within your plan's retention, but they aren't served |
@@ -446,7 +447,7 @@ curl -s "https://api.service.ironbee.ai/v1/code-analysis/projects/$PROJECT_ID/se
 
 A run kept from scans before findings were checked by a second reader has the `counts` of that time: `counts.units` by status, `counts.deferred` for the units put off, and `counts.records` with `confirmed`, `needsValidation` and `rejected`. Its `scopePaths` gives the paths in its scope, 0 when it read the whole branch. Tell the two apart by `counts.units.total`, which only the newer `counts` have.
 
-The console's **Scan** column reads the kind from these fields: **Continuation** when `credits.reason` is `free_action`, **No scan** when `scan` is `null`, and otherwise **Full** or **Incremental** from `scan`.
+The console's **Scan** column reads the kind from these fields: **No scan** when `scan` is `null`, or **Did not start** when `scan` is `null` and `status` is `failed`, then **Continuation** when `credits.reason` is `free_action`, and otherwise **Full** or **Incremental** from `scan`.
 
 The **Units** in the console's run details are **Reviewed** (`reviewed`), **Carried over, unchanged** (`carried`) and **Not reviewed, left to a follow-up run** (`notReviewed`). On the **Last scan** card, the same units read as read, outside this scan and put off.
 
@@ -524,6 +525,7 @@ It answers `202 Accepted` with the waiting scan:
 - If a scan of the repository is running, the new one waits for it to end. The console's **Run full scan** isn't offered then, but the API takes the request.
 - A repository can be started by hand once an hour, the console and the API counted together. Sooner, the request is refused with `429 REFRESH_TOO_SOON`, and the `Retry-After` header gives the seconds until the next one can start.
 - With no credits left this month, the request is refused with `402 CREDITS_EXHAUSTED`, and nothing is queued. In `error.details`, `left` is the credits left, purchased ones included, `allowance` is the monthly allowance, `resetsAt` is when the credits reset, and `topUp` is how the team can get more: `add_seats`, `upgrade`, `pay_invoice`, `contact`, or `null`.
+- On the [Open Source plan](/console/pricing#public-repositories-only), a repository that isn't public is refused with `403 PUBLIC_REPOSITORIES_ONLY`, and nothing is queued.
 - The scan's price is counted when it starts. If it's more than the credits left, the scan is refused then, free: it ends `failed` with `credits_exhausted`, and the repository's `status` reads `waiting_for_credits`.
 
 To follow the scan, call [Where a repository stands](#where-a-repository-stands) every minute or so. While `job.id` is the scan's ID, `job.status` says where it is. While an earlier scan of the repository runs, `job.id` names that one, and the scan waits behind it. The scan has ended once `job.status` is `succeeded` or `failed` while `job.id` is its ID, once `job.id` names a scan queued after it, or once its ID appears as `jobId` in [List runs](#list-runs). Find it there, and its records in [List records](#list-records). A scan takes up to two hours. Follow-up runs can come after it, each a scan of its own.

@@ -84,9 +84,9 @@ A scan reads the default branch and writes a record for each problem it finds. T
 - **Scheduled scan:** how often a scan comes: **Daily**, **Weekly** (the default), **Every two weeks** or **Monthly**.
 - **Dependency check:** whether a scan may look up the repository's locked packages in a public advisory database, and judge whether its code reaches an advisory. Off by default. See [Dependency check](/console/code-security-settings#dependency-check).
 - **Earlier fixes:** whether a full scan at the **Standard** or **Deep** profile reads the security fixes in the branch's history, to find the same defect where a fix didn't reach. Off by default. See [Earlier fixes](/console/code-security-settings#earlier-fixes).
+- **Full scan by age:** how old the last full scan may get before a scan reads the whole repository again. **Off** by default. See [Full scan by age](/console/code-security-settings#full-scan-by-age).
 
 The dependency check and earlier fixes are offered on some repositories only. A repository whose scans don't use one doesn't offer it on its settings page. See [Settings offered on some repositories](/console/code-security-settings#settings-offered-on-some-repositories).
-- **Full scan by age:** how old the last full scan may get before a scan reads the whole repository again. **Off** by default. See [Full scan by age](/console/code-security-settings#full-scan-by-age).
 
 Each repository also has **Paths to ignore**: files left out of every scan and of the repository's size. The size counts the lines of code a scan reviews. Documentation, large data files, lockfiles, tests, binaries and generated files aren't counted, and neither are the paths to ignore. See [What a scan counts](/code-security/how-a-scan-works#what-a-scan-counts).
 
@@ -103,7 +103,7 @@ A **record** is one problem a scan found. A later scan that finds the same probl
 - **Lead to validate:** it isn't proven yet. The record says what would decide it.
 - **Rejected:** a scan found that it doesn't hold.
 
-A finding of either confirmed verdict has a severity: **Critical**, **High**, **Medium**, **Low** or **Informational**. A lead has none. With **Execution** off, nothing is confirmed by execution, and a finding can still be confirmed from the source.
+A finding of either confirmed verdict has a severity: **Critical**, **High**, **Medium** or **Low**. A lead has none. With **Execution** off, nothing is confirmed by execution, and a finding can still be confirmed from the source.
 
 A lead decided by something outside the code, such as a setting or how the code is deployed, is a **Question**. Its record names what decides it, where to check it and why the scan asked.
 

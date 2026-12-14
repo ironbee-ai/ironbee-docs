@@ -43,7 +43,7 @@ The profile sets how far a scan follows what it finds. A deeper profile reads mo
 
 | Profile | What it does |
 |---------|--------------|
-| **Auto** | Picks by the repository's size: **Standard** for smaller repositories, **Quick** for larger ones. It never picks **Deep**. The option says where the line is, and on a repository's page, which one it takes there. The sizes are under [What a scan costs](/code-security/how-a-scan-works#what-a-scan-costs) |
+| **Auto** | Picks by the repository's size: **Standard** for smaller repositories, **Quick** for larger ones. It never picks **Deep**. On a repository's page, the option says where the line is and which profile it takes there. On the account page, its row reads **By size, never Deep**, and its price at each size shows which profile it takes. The sizes are under [What a scan costs](/code-security/how-a-scan-works#what-a-scan-costs) |
 | **Quick** | The fastest scan. It follows fewer leads |
 | **Standard** | A broader scan that follows more leads |
 | **Deep** | The most thorough scan, and the slowest |
@@ -160,7 +160,7 @@ A change applies at a repository's next scan. A scan already running keeps the s
 
 Only owners and admins see code security settings, at both levels, and only they change them. A member or a billing admin who opens a settings page's address sees **Only owners and admins see the code security settings.** See [Roles and permissions](/console/roles).
 
-An archived project's page is read-only, and says **This project is archived. Unarchive it to change its code security settings.** See [Project settings](/console/project-settings).
+An archived project's page says **No code security for this project**, as its **Code security** tab does. To see or change its settings, unarchive the project first. See [Project settings](/console/project-settings).
 
 Code security scans GitHub, GitLab and Bitbucket repositories only. On a Vercel, Netlify or CLI project, the page says **Code security scans GitHub, GitLab and Bitbucket repositories**.
 
