@@ -155,6 +155,7 @@ curl -s "https://api.service.ironbee.ai/v1/code-analysis/projects/$PROJECT_ID/se
     "full": "…",
     "incremental": "…"
   },
+  "nextFullScan": null,
   "threatModelDraft": { "offered": true, "credits": "…" }
 }
 ```
@@ -171,12 +172,13 @@ curl -s "https://api.service.ironbee.ai/v1/code-analysis/projects/$PROJECT_ID/se
 | `counts.sourceConfirmed` | Open findings confirmed from the source, by severity |
 | `counts.needsValidation` | Open leads to validate, the questions among them |
 | `counts.questions` | Among `counts.needsValidation`, the questions |
-| `price` | What the repository's scans cost, at its newest count. `null` before the repository is first counted |
+| `price` | What the repository's scans cost, at the newest count made the way its next scan counts. `null` before such a count, also right after IronBee changed how it scans the repository, until the next scan counts it again |
 | `price.profile`, `price.auto` | The profile a scan takes at this size, and whether **Auto** picked it |
 | `price.execution` | Whether the prices include **Execution** |
 | `price.checkoutLines`, `price.sizeClass` | The repository's lines of code, counted as in [What a scan counts](/code-security/how-a-scan-works#what-a-scan-counts), and its size on the rate card, `S` to `XXXL` |
 | `price.full` | The credits of a full scan. `null` at a size the rate card doesn't price |
 | `price.incremental` | The credits of a scan of a period with changes. `null` at a size the rate card doesn't price |
+| `nextFullScan` | Why the next scheduled scan reads the whole repository whatever the code did. At `price.full`: `no_state` (no stored scan to build on), `workflow_changed` (IronBee changed how it scans the repository since the stored scan), `ignore_changed` (the paths to ignore changed since it), `last_scan_unusable` (the next scan can't build on the stored one) or `full_scan_due` (the last full scan is as old as **Full scan by age**). At `price.incremental`: `state_unavailable` (the last scans couldn't read what the earlier scans stored). `null` when what changed in the code decides, while a scan starts or runs unless it only checks earlier findings by running the code, and while code security is off. A value not listed here may be added later |
 | `threatModelDraft.offered` | Whether the repository can be drafted with [Draft the threat model](#draft-the-threat-model). `false` while code security is off, and where the draft isn't offered for the repository |
 | `threatModelDraft.credits` | The credits a draft that succeeds is charged, one flat price whatever the repository's size. `null` while `offered` is `false` |
 
