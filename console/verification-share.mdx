@@ -7,13 +7,15 @@ keywords: ["public link", "public verification", "open source", "share evidence"
 
 An owner or an admin can open a public repository's verification runs to anyone. Each run then has a public page that a contributor or a reviewer reads in their browser, with no IronBee account: the verdict, the findings, the steps, the screenshots and the recording, and as much of the network as you choose. The links IronBee writes on the pull request or merge request, and the CI report's link, open that page in place of the console.
 
-Sharing is off until you turn it on. For the code wiki's public link, see [Share the wiki](/console/code-wiki#share-the-wiki-with-a-public-link).
+Sharing is off until you turn it on. For the code wiki's public link, see [Share the wiki](/console/code-wiki#share-the-wiki-with-a-public-link). For a repository's code reviews, see [Share code reviews](/code-review/public-share).
 
 ---
 
 ## Which projects can share
 
 Only a project whose repository is public can share: a repository on github.com, gitlab.com or bitbucket.org that everyone can see, connected through the [GitHub App](/integrations/github), a [GitLab group](/integrations/gitlab) or a [Bitbucket workspace](/integrations/bitbucket).
+
+On GitLab, the project's visibility must be public, and its repository and its merge requests must both be open to everyone with access. A GitLab project whose repository or merge requests are limited to project members, or turned off, counts as private.
 
 These can't share:
 
@@ -74,6 +76,8 @@ A shared run's address is `console.ironbee.ai/share/verifications/` followed by 
 - The CI report's **View the verification** link, and the `job_url` or `IRONBEE_JOB_URL` output.
 
 A link is chosen when IronBee writes it. Turning sharing on reaches an open pull request at its next run, when the comment is written again.
+
+A link written before sharing was on leads to the run's page in the console. For someone with no IronBee session, that page opens the run's public page instead, while the run is shared. A signed-in member of your team gets the console as before. The public page's **Open in console** always leads to the console, through the sign-in.
 
 ---
 
@@ -150,11 +154,12 @@ You can always turn sharing off, on an archived project too.
 
 Sharing stays on, and the public pages open nothing, while:
 
-- the repository is private. When it's made private, its pages stop working within 5 minutes on GitLab and Bitbucket. On GitHub they usually stop at once, and within the hour at the latest
-- the repository is no longer connected
+- the repository is private. When it's made private, its pages stop working within 5 minutes on GitLab and Bitbucket. On GitHub they usually stop at once, and within the hour at the latest. On GitLab, limiting the repository or the merge requests to project members, or turning either off, counts the same as making it private
 - the project is archived
 
 The card then says why, such as **Only people with access to the repository can see it now, so its verifications are not shared. Sharing comes back by itself when everyone can see it again.**, and offers only **Turn off sharing**. Sharing comes back by itself once that changes.
+
+Sharing is turned off when the repository is disabled under **Integrations**, taken out of the GitHub App's repositories or out of the GitLab group's or Bitbucket workspace's selection, or when its connection is removed. It stays off when the repository is connected again, until someone turns it on.
 
 When the repository is renamed, sharing follows it. Runs after the rename are shared, and runs from before it are not.
 

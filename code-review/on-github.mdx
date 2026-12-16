@@ -48,7 +48,7 @@ IronBee keeps one review comment in the pull request's conversation, which holds
 
 The first review posts the review comment on the **Conversation** tab, and every later review edits the same comment in place. It stays where it was first posted, and an edit notifies nobody. If someone deletes it, the next review posts it again.
 
-The comment opens with an **Open in IronBee** button, which opens the pull request in the console:
+The comment opens with an **Open in IronBee** button, which opens the pull request in the console, or its public page when the project [shares its code reviews](/code-review/public-share):
 
 <img className="ib-mark ib-mark-button ib-mark-light" src="/images/code-review/badges/open-in-ironbee-light.svg" alt="Open in IronBee" noZoom /><img className="ib-mark ib-mark-button ib-mark-dark" src="/images/code-review/badges/open-in-ironbee-dark.svg" alt="Open in IronBee" noZoom />
 
@@ -94,7 +94,7 @@ A review with nothing new to comment on posts no GitHub review. A first review t
 
 Each finding gets an inline comment on its line of the diff. A comment holds, in order:
 
-1. An **Open in IronBee** button, which opens the finding in the console.
+1. An **Open in IronBee** button, which opens the finding in the console, or on the pull request's public page when the comment was posted while the project [shared its code reviews](/code-review/public-share).
 2. The severity and the kind: <img className="ib-mark ib-mark-light" src="/images/code-review/badges/severity-high-light.svg" alt="High" noZoom /><img className="ib-mark ib-mark-dark" src="/images/code-review/badges/severity-high-dark.svg" alt="High" noZoom /> **High** · <img className="ib-mark ib-mark-light" src="/images/code-review/badges/kind-correctness-light.svg" alt="correctness" noZoom /><img className="ib-mark ib-mark-dark" src="/images/code-review/badges/kind-correctness-dark.svg" alt="correctness" noZoom /> correctness.
 3. The finding, in bold.
 4. **Happens when:** the condition that triggers it, and **Then:** what goes wrong.
@@ -197,6 +197,8 @@ With **Pull request summary** on, IronBee adds a section at the end of the pull 
 
 > _Written by IronBee from the code at `abc1234`. This section is rewritten when the pull request changes; the text outside it is the author's._
 
+On a project that [shares its code reviews](/code-review/public-share), **Open in IronBee** opens the pull request's public page from the next time IronBee writes the section.
+
 <img className="ib-shot" src="/images/code-review/github/pr-summary.png" alt="The Summary of this pull request section on GitHub: the Open in IronBee button, the line that says where it comes from, the overview, and the change in numbers by kind" />
 
 The section walks the approver through the change: an overview, **Why:**, and these parts, each shown only when it has something to say:
@@ -252,7 +254,7 @@ New findings don't repeat what an earlier review said, or what someone turned do
 
 ## The IronBee review check
 
-Every review sets the **IronBee review** check on the commit it reviewed. **Details** opens the pull request in the console. See [Pull requests](/code-review/pull-requests).
+Every review sets the **IronBee review** check on the commit it reviewed. **Details** opens the pull request in the console. See [Pull requests](/code-review/pull-requests). On a project that [shares its code reviews](/code-review/public-share), **Details** opens the pull request's public page from the next time IronBee sets the check.
 
 ### While the review runs
 
