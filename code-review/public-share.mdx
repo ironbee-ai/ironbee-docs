@@ -119,7 +119,7 @@ The page keeps a few more limits:
 
 - While a job runs, the page reads the pull request again by itself.
 - A very long text is cut at 64 KB.
-- A file's diff longer than 64 KB isn't shown, nor one where masking took out whole lines, such as a private key across several lines. The finding's quoted lines take its place. A value masked inside a line reads `[masked]` in the diff.
+- A file's diff longer than 64 KB isn't shown, nor one where masking took out whole lines, such as a private key across several lines, or took too long. The finding's quoted lines take its place. A value masked inside a line reads `[masked]` in the diff.
 - A link in a finding, the summary or a comment stays a link only when it leads into the repository on its host. Any other link shows as text.
 - A diagram that names an address, or holds anything that could make a link, shows as its source text instead of a drawing.
 - Search engines are asked not to index the page.
