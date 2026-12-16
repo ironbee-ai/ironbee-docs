@@ -107,7 +107,7 @@ The public page shows the pull request alone, with none of the console around it
 
 - **The status band:** the review's result, what's open by severity, IronBee's check and the reviews. It leaves out the merge block in effect.
 - **Summary:** the [pull request summary](/code-review/on-github#the-pull-request-summary), read from the host. A pull request's tickets show only inside it, as the summary lists them.
-- **Jobs on this pull request:** each job's kind, status and times, and what a run read.
+- **Jobs on this pull request:** each job's kind and status, how long it ran and when.
 - **The findings**, in every state, with their filters and the [finding dialog](/code-review/pull-requests#the-finding-dialog): the finding, its inline comment with the fix and the diagram, the file's diff, where it rests, and its history with links to the replies on the host. A finding with an inline comment shows the names of the rules and memories it cites, as the comment does.
 
 <img className="ib-shot ib-shot-light" src="/images/console/code-review/code-review-public-light.png" alt="A shared pull request's public page: the number and title, Public view and Open in console in the top bar, the repository with Open on GitHub, the status band, the summary, the jobs on this pull request and the findings grouped by state" />
@@ -119,7 +119,7 @@ The page keeps a few more limits:
 
 - While a job runs, the page reads the pull request again by itself.
 - A very long text is cut at 64 KB.
-- A file's diff longer than 64 KB, or one that masking changed, isn't shown. The finding's quoted lines take its place.
+- A file's diff longer than 64 KB isn't shown, nor one where masking took out whole lines, such as a private key across several lines. The finding's quoted lines take its place. A value masked inside a line reads `[masked]` in the diff.
 - A link in a finding, the summary or a comment stays a link only when it leads into the repository on its host. Any other link shows as text.
 - A diagram that names an address, or holds anything that could make a link, shows as its source text instead of a drawing.
 - Search engines are asked not to index the page.
@@ -152,7 +152,8 @@ On a public repository, the diff and IronBee's comments are on the host already,
 
 - **Personal data.** Names, emails and whatever else the code, the comments or the pull request hold are published as they are.
 - **A secret with no telling name in front of it and no known format**, such as a random token in a URL.
-- **A text the host no longer has.** IronBee keeps what a review quoted. When a force-push takes a committed key out of the branch, or someone deletes a comment, the public page can still show the finding's quote, masked only where its name or format gives it away. Turning sharing off closes the page.
+- **A secret in some code shapes.** A name masks the value after it in `name=value`, `name = "value"`, `name: value` and `"name": "value"`, but not in every way code writes one, such as `apiKey: "value"` in a JavaScript object or in YAML.
+- **A text the host no longer has.** IronBee keeps what a review quoted. When a force-push takes a committed key out of the branch, or someone deletes a comment, the public page can still show the finding's quote, masked only where its format, or a name in one of those shapes, gives it away. Turning sharing off closes the page.
 
 ---
 
