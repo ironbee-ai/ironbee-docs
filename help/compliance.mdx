@@ -1,10 +1,27 @@
 ---
-title: Compliance
-description: Security and compliance posture of the IronBee platform.
+title: Security and compliance
+description: How IronBee protects your code and data, and where to find its security documents.
 ---
 
 IronBee is built with security and privacy as first-class concerns.
 
-- **Encryption:** all data is encrypted at rest and in transit.
+- All data is encrypted at rest and in transit.
+- Each job IronBee runs, whether a code review, the code wiki, a code security scan or a verification, runs in its own isolated environment that exists only for that job and is destroyed when the job ends.
+- IronBee does not train or fine-tune models on your code.
+- Activity, sessions, telemetry, verification evidence and job runs are kept for a period set by your plan. See [Security](https://trust.ironbee.ai/security) on the Trust Center for each plan's period.
 
-For compliance documentation or to request a security questionnaire, contact [support@ironbee.ai](mailto:support@ironbee.ai).
+## Trust Center
+
+The [IronBee Trust Center](https://trust.ironbee.ai) holds the full details:
+
+- [Security](https://trust.ironbee.ai/security): where your data lives, how jobs handle your code, encryption, access and retention.
+- [Subprocessors](https://trust.ironbee.ai/subprocessors): the companies that help us run IronBee.
+- [Data Processing Agreement](https://trust.ironbee.ai/dpa): how we process personal data on your behalf.
+- [Service Level Agreement](https://trust.ironbee.ai/sla): the uptime commitment for Enterprise.
+- [Vulnerability disclosure](https://trust.ironbee.ai/disclosure): how to report a security issue.
+
+Live system status is at [status.ironbee.ai](https://status.ironbee.ai).
+
+## Contact
+
+For security questions or a security questionnaire, email [security@ironbee.ai](mailto:security@ironbee.ai). For privacy and data requests, email [privacy@ironbee.ai](mailto:privacy@ironbee.ai).
