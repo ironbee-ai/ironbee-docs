@@ -152,8 +152,7 @@ On a public repository, the diff and IronBee's comments are on the host already,
 
 - **Personal data.** Names, emails and whatever else the code, the comments or the pull request hold are published as they are.
 - **A secret with no telling name in front of it and no known format**, such as a random token in a URL.
-- **A secret in some code shapes.** A name masks the value after it in `name=value`, `name = "value"`, `name: value` and `"name": "value"`, but not in every way code writes one, such as `apiKey: "value"` in a JavaScript object or in YAML.
-- **A text the host no longer has.** IronBee keeps what a review quoted. When a force-push takes a committed key out of the branch, or someone deletes a comment, the public page can still show the finding's quote, masked only where its format, or a name in one of those shapes, gives it away. Turning sharing off closes the page.
+- **A text the host no longer has.** IronBee keeps what a review quoted. When a force-push takes a committed key out of the branch, or someone deletes a comment, the public page can still show the finding's quote, masked only where its name or format gives it away. Turning sharing off closes the page.
 
 ---
 

@@ -134,7 +134,6 @@ When masking a page takes too long, the rest of it reads `[withheld]` and the pa
 - **A short value seen again.** A value masked for its name is looked for elsewhere only when it's at least 12 characters long with a letter and a digit. A shorter one can show wherever else it appears.
 - **A value the agent quoted.** The summary, a finding or a step's reason can repeat a value the agent saw. A value masked in a request isn't looked for in the summary or the findings, which are in the other part of the page and are the agent's own text. The agent is asked to name a credential and never write its value, but a value it copies there anyway can show.
 - **A secret with no telling name in front of it and no known format**, such as a random token in the path of a reset link.
-- **A secret in some code shapes.** A name masks the value after it in `name=value`, `name = "value"`, `name: value` and `"name": "value"`, but not in every way code writes one, such as `apiKey: "value"` in a JavaScript object or in YAML.
 - **Some numbers.** A number such as a PIN or a one-time code can show under a name IronBee doesn't know as a secret's, and under any name in a body that was cut short.
 - **Values in forms and queries.** A value in a multipart form field, in an HTML form field or a page attribute (such as a hidden field's value), or in an argument written inside a query (such as a GraphQL inline argument) isn't read under its name, so its name alone doesn't mask it.
 - **Screenshots and the recording.** They show what the application showed, and can't be masked.
