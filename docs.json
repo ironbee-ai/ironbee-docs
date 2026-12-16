@@ -391,6 +391,7 @@
                 "icon": "layout-dashboard",
                 "pages": [
                   "code-review/pull-requests",
+                  "code-review/public-share",
                   "code-review/rules-and-memories",
                   "code-review/settings"
                 ]

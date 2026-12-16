@@ -164,6 +164,7 @@ Current structure as of the `docs.json` navigation configuration.
 | File | Title | Status |
 |------|-------|--------|
 | `code-review/pull-requests.mdx` | Pull requests and findings in the console | ✅ |
+| `code-review/public-share.mdx` | Share a repository's code reviews | ✅ |
 | `code-review/rules-and-memories.mdx` | Code review rules and memories | ✅ |
 | `code-review/settings.mdx` | Code review settings | ✅ |
 

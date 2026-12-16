@@ -101,7 +101,7 @@ After a refresh, the next one has to wait a while. Until then, IronBee says **Re
 
 An owner or an admin can make a public repository's wiki readable by anyone. A visitor reads it in their browser and needs no IronBee account.
 
-Only a public repository's wiki can be shared: one on github.com, gitlab.com or bitbucket.org that everyone can see. The wiki of a private repository can't be shared, and neither can the wiki of a repository on a [GitHub Enterprise](/integrations/github-enterprise) host or a [GitLab Self-Managed or Dedicated](/integrations/gitlab-self-managed) instance registered to your account.
+Only a public repository's wiki can be shared: one on github.com, gitlab.com or bitbucket.org that everyone can see. On GitLab, the project's visibility must be public, and its repository and its merge requests must both be open to everyone with access. A GitLab project whose repository or merge requests are limited to project members, or turned off, counts as private. The wiki of a private repository can't be shared, and neither can the wiki of a repository on a [GitHub Enterprise](/integrations/github-enterprise) host or a [GitLab Self-Managed or Dedicated](/integrations/gitlab-self-managed) instance registered to your account.
 
 The link shows every page of the wiki: how the repository is laid out, its file paths, its commands and the titles of merged pull requests. It gives no access to the repository itself.
 
@@ -143,12 +143,13 @@ The link opens the wiki alone, with none of the console around it: the page list
 
 A shared wiki opens nothing while:
 
-- the repository is private. When it's made private, the link stops working within 5 minutes on GitLab and Bitbucket. On GitHub it usually stops at once, and within the hour at the latest
+- the repository is private. When it's made private, the link stops working within 5 minutes on GitLab and Bitbucket. On GitHub it usually stops at once, and within the hour at the latest. On GitLab, limiting the repository or the merge requests to project members, or turning either off, counts the same as making it private
 - the wiki is off for the repository, or for the whole account
 - the project is archived
-- the repository is no longer connected
 
-Sharing stays on, and the wiki opens again at the same address once that changes. Until then, the button reads **Share** again, and its dialog says **Sharing is on for this wiki, and nothing is shared now.** with the reason, and offers only **Turn off sharing**. While sharing is off, **Share** is unavailable for any of these reasons and says why.
+Sharing stays on, and the wiki opens again at the same address once that changes. Until then, the button reads **Share** again, and its dialog says **Sharing is on for this wiki, and nothing is shared now.** with the reason, and offers only **Turn off sharing**. While sharing is off, **Share** is unavailable for any of these reasons, or while the repository isn't connected, and says why.
+
+Sharing is turned off when the repository is disabled under **Integrations**, taken out of the GitHub App's repositories or out of the GitLab group's or Bitbucket workspace's selection, or when its connection is removed. It stays off when the repository is connected again, until someone turns it on.
 
 ---
 

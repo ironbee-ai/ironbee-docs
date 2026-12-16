@@ -1,0 +1,189 @@
+---
+title: Share a repository's code reviews
+sidebarTitle: Share code reviews
+description: Open a public repository's code reviews to anyone, with no account. Each pull request gets a public page with its findings, summary and jobs.
+keywords: ["public link", "public code review", "open source", "share pull request"]
+---
+
+An owner or an admin can open a public repository's code reviews to anyone. Each pull request then has a public page that a contributor or a reviewer reads in their browser, with no IronBee account: the findings with their history, the summary and the jobs that ran. The links IronBee writes on the pull request or merge request open that page in place of the console.
+
+Sharing is off until you turn it on. For a repository's verification runs, see [Share verifications](/console/verification-share). For the code wiki, see [Share the wiki](/console/code-wiki#share-the-wiki-with-a-public-link).
+
+---
+
+## Which projects can share
+
+Only a project whose repository is public can share: a repository on github.com, gitlab.com or bitbucket.org that everyone can see, connected through the [GitHub App](/integrations/github), a [GitLab group](/integrations/gitlab) or a [Bitbucket workspace](/integrations/bitbucket).
+
+On GitLab, the project's visibility must be public, and its repository and its merge requests must both be open to everyone with access. A GitLab project whose repository or merge requests are limited to project members, or turned off, counts as private.
+
+These can't share:
+
+- a private repository
+- a repository on a [GitHub Enterprise](/integrations/github-enterprise) host or a [GitLab Self-Managed or Dedicated](/integrations/gitlab-self-managed) instance registered to your account
+- a Vercel, Netlify or CLI project
+- an archived project
+
+Turning code review off for the repository, or for the whole account, doesn't stop sharing. No new review runs, and what was reviewed stays on the public pages.
+
+---
+
+## Turn sharing on
+
+1. Open the project's **Settings** tab, then **Code review**.
+2. Find **Share this repository's code reviews**, under **Review pull requests in this repository**. While sharing is off, the card says what becomes public.
+3. Turn on the switch. The change takes effect at once, apart from **Save changes**.
+
+<img className="ib-shot ib-shot-light" src="/images/console/code-review/code-review-share-off-light.png" alt="The Share this repository's code reviews card while sharing is off, with what becomes public and the switch at Off" />
+<img className="ib-shot ib-shot-dark" src="/images/console/code-review/code-review-share-off-dark.png" alt="The Share this repository's code reviews card while sharing is off, with what becomes public and the switch at Off" />
+
+Before you turn it on, the card says:
+
+> Every pull request of this repository becomes public in IronBee, past and future: its findings with their history, the summary, the jobs that ran and when. Anyone can open it, with no account. It is what the pull request already shows on the host, in IronBee's page. Credits, errors and your settings are never shown. Masking hides known secret formats in the texts. It does not hide personal data.
+
+While sharing is on, the card shows the form of the address under **Address**, `console.ironbee.ai/share/code-review/<project id>/<pull request number>`. Every pull request has its own address, so the card has none to copy. Copy a pull request's address from its page instead. See [Get a pull request's public address](#get-a-pull-requests-public-address).
+
+<img className="ib-shot ib-shot-light" src="/images/console/code-review/code-review-share-on-light.png" alt="The Share this repository's code reviews card while sharing is on, with the switch at On and the Address line with the form of a pull request's address" />
+<img className="ib-shot ib-shot-dark" src="/images/console/code-review/code-review-share-on-dark.png" alt="The Share this repository's code reviews card while sharing is on, with the switch at On and the Address line with the form of a pull request's address" />
+
+When the project can't share, the switch is unavailable and the card says why, such as **The repository is private. Only a public repository's code reviews can be shared.**
+
+Owners and admins turn sharing on and off, in the console. There's no API route or CLI command for it. Members and billing admins see the card and **Only owners and admins can change this setting.**
+
+---
+
+## Which pull requests become public
+
+Every pull request of the repository becomes public, past and future: open, closed or merged, reviewed or not, and from a fork too. On GitLab, that's every merge request. When the repository is renamed, sharing follows it and every pull request stays shared.
+
+These are never shared:
+
+- reviews by the [self-hosted runner](/code-review/self-hosted-runner/overview), since IronBee keeps only their counts
+- local reviews with [`ironbee review`](/cli/guides/code-review), which have no page
+
+Nothing lists the shared pull requests. A visitor opens one by its address.
+
+A project keeps its pull requests when its repository is deleted or moved and another repository takes the same path. Turning sharing on for the new repository then shares the older pull requests too.
+
+---
+
+## Get a pull request's public address
+
+A shared pull request's address is `console.ironbee.ai/share/code-review/` followed by the [project id](/console/project-settings#general) and the pull request's number. Get it from:
+
+- **Copy public link** in the header of the pull request's [page in the console](/code-review/pull-requests#the-pull-request-page). It shows only while the project shares its code reviews, and everyone in your team can use it.
+- The links IronBee writes on the pull request or merge request. See [Where IronBee's links lead](#where-ironbees-links-lead).
+
+The public page's URL keeps the finding open in its dialog, so an address copied from the browser opens on that finding.
+
+---
+
+## Where IronBee's links lead
+
+While sharing is on, these links open the pull request's public page in place of the console:
+
+- the **IronBee review** check's **Details** link on GitHub, and the link of the **IronBee review** pipeline status on GitLab or build status on Bitbucket
+- **Open in IronBee** on the review comment, on each inline comment and in the pull request summary
+- the map of where the findings sit, in the review comment
+- **Open in IronBee** in IronBee's comment on a [ticket](/code-review/tickets#on-the-ticket)
+
+A link is chosen when IronBee writes it, and IronBee doesn't go back to change it. After you turn sharing on:
+
+- the check's or the status's link changes the next time IronBee sets it, such as at the next review
+- the review comment changes at the next review
+- the pull request summary changes the next time IronBee writes it, after a push or when the findings or the tickets change
+- the ticket comment changes the next time IronBee writes it
+- an inline comment keeps the link it was posted with. A new finding's comment opens the public page
+
+A link written before sharing was on leads to the pull request's page in the console. For someone with no IronBee session, that page opens the public page instead, while the pull request is shared. A signed-in member of your team gets the console as before. The public page's **Open in console** always leads to the console, through the sign-in.
+
+Once sharing is off, a public link already posted opens a page that says **No code review is shared at this address**, with **Open in console** for your team.
+
+---
+
+## What a visitor sees
+
+The public page shows the pull request alone, with none of the console around it. The top bar shows the pull request's number and title, **Public view**, **Open in console**, which opens the pull request in the console for your team, and a switch between the light and dark theme. Under it, **Repository** names the repository with a link to it, and **Open on GitHub** (or GitLab, or Bitbucket) opens the pull request. Then come the same parts as the console's [pull request page](/code-review/pull-requests#the-pull-request-page):
+
+- **The status band:** the review's result, what's open by severity, IronBee's check and the reviews. It leaves out the merge block in effect.
+- **Summary:** the [pull request summary](/code-review/on-github#the-pull-request-summary), read from the host. A pull request's tickets show only inside it, as the summary lists them.
+- **Jobs on this pull request:** each job's kind and status, how long it ran and when.
+- **The findings**, in every state, with their filters and the [finding dialog](/code-review/pull-requests#the-finding-dialog): the finding, its inline comment with the fix and the diagram, the file's diff, where it rests, and its history with links to the replies on the host. A finding with an inline comment shows the names of the rules and memories it cites, as the comment does.
+
+<img className="ib-shot ib-shot-light" src="/images/console/code-review/code-review-public-light.png" alt="A shared pull request's public page: the number and title, Public view and Open in console in the top bar, the repository with Open on GitHub, the status band, the summary, the jobs on this pull request and the findings grouped by state" />
+<img className="ib-shot ib-shot-dark" src="/images/console/code-review/code-review-public-dark.png" alt="A shared pull request's public page: the number and title, Public view and Open in console in the top bar, the repository with Open on GitHub, the status band, the summary, the jobs on this pull request and the findings grouped by state" />
+
+The page never shows your credits, a job's errors, your [BYOM](/console/byom) model, the settings in effect such as the depth, the **Tickets** panel with what was written back and the verification results, or the ids of your account, your team and your jobs. The text of your rules and memories is never shown. A visitor can't ask for a review, cancel a job or open your settings.
+
+The page keeps a few more limits:
+
+- While a job runs, the page reads the pull request again by itself.
+- A very long text is cut at 64 KB.
+- A file's diff longer than 64 KB isn't shown, nor one where masking took out whole lines, such as a private key across several lines, or took too long. The finding's quoted lines take its place. A value masked inside a line reads `[masked]` in the diff.
+- A link in a finding, the summary or a comment stays a link only when it leads into the repository on its host. Any other link shows as text.
+- A diagram that names an address, or holds anything that could make a link, shows as its source text instead of a drawing.
+- Search engines are asked not to index the page.
+
+### When the page doesn't read the host
+
+The summary, a finding's inline comment and a file's diff come from the host, read through your GitHub App, GitLab group or Bitbucket workspace connection, as the console reads them. Many visitors of the same pull request share one read. IronBee also limits how often visitors can make it read the host, so they can't use up what the host lets your connection read.
+
+When that limit is reached, or the host doesn't answer, the page shows what IronBee keeps, with a link to the host:
+
+| In place of | The page shows |
+|-------------|----------------|
+| The summary | **IronBee's summary of this pull request is on GitHub**, linked to the pull request |
+| A finding's inline comment | The finding as IronBee keeps it, with its history, and **The fix and its details are in the comment on GitHub**, linked to the thread |
+| A file's diff | The finding's quoted lines, and **The file is on GitHub at the reviewed commit.**, linked to the file |
+
+The page names your host in place of GitHub, and asks the host again the next time it's opened.
+
+---
+
+## What masking hides
+
+Before a public page leaves IronBee, its text is masked: the title, the findings with their quotes and history, the summary, the inline comments and the diffs. Your team still sees everything in the console. A masked value reads `[masked]`.
+
+Masking hides a value under a name that says it's a secret, such as a password, a token or an API key, and a secret in a known format, such as a JWT, a private key or a key of GitHub, GitLab, Slack, Stripe, OpenAI, Anthropic, Google or AWS. It's the masking of [shared verifications](/console/verification-share#what-masking-hides). When masking a text takes too long, the text reads `[withheld]`.
+
+On a public repository, the diff and IronBee's comments are on the host already, unmasked. Masking doesn't change what anyone can read there. It keeps IronBee's page from repeating a credential.
+
+### What masking doesn't catch
+
+- **Personal data.** Names, emails and whatever else the code, the comments or the pull request hold are published as they are.
+- **A secret with no telling name in front of it and no known format**, such as a random token in a URL.
+- **A text the host no longer has.** IronBee keeps what a review quoted. When a force-push takes a committed key out of the branch, or someone deletes a comment, the public page can still show the finding's quote, masked only where its name or format gives it away. Turning sharing off closes the page.
+
+---
+
+## Turn sharing off
+
+Turn off the switch on the card, or click **Turn off sharing** while the card says the code reviews aren't shared now. Every public page of the project stops working at once. A link already posted then opens a page that says **No code review is shared at this address**, with **Open in console** for your team.
+
+You can always turn sharing off, on an archived project too.
+
+---
+
+## When sharing stops by itself
+
+Sharing stays on, and the public pages open nothing, while:
+
+- the repository is private. When it's made private, its pages stop working within 5 minutes on GitLab and Bitbucket. On GitHub they usually stop at once, and within the hour at the latest. On GitLab, limiting the repository or the merge requests to project members, or turning either off, counts the same as making it private
+- the project is archived
+
+The card then says why, such as **Only people with access to the repository can see it now, so its code reviews are not shared. Sharing comes back by itself when everyone can see it again.**, and offers only **Turn off sharing**. Sharing comes back by itself once that changes.
+
+Sharing is turned off when the repository is disabled under **Integrations**, taken out of the GitHub App's repositories or out of the GitLab group's or Bitbucket workspace's selection, or when its connection is removed. It stays off when the repository is connected again, until someone turns it on.
+
+---
+
+## What's next?
+
+<CardGroup cols={2}>
+  <Card title="Pull requests" icon="git-pull-request" href="/code-review/pull-requests">
+    Read a pull request's findings, summary and jobs in the console.
+  </Card>
+  <Card title="Share verifications" icon="share-2" href="/console/verification-share">
+    Open a public repository's verification runs to anyone.
+  </Card>
+</CardGroup>
