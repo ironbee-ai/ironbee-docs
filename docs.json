@@ -654,6 +654,14 @@
       {
         "label": "Website",
         "href": "https://ironbee.ai/"
+      },
+      {
+        "label": "Status",
+        "href": "https://status.ironbee.ai"
+      },
+      {
+        "label": "Trust Center",
+        "href": "https://trust.ironbee.ai"
       }
     ],
     "primary": {

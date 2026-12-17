@@ -169,7 +169,7 @@ A top-level group's own IP restriction holds on a tenant too, apart from the ten
 
 **Webhooks from the tenant.** Your tenant sends IronBee's webhooks from its own addresses, which GitLab can change. IronBee takes a delivery from any address, so there's nothing to allow on IronBee's side.
 
-**Data residency.** A Dedicated tenant's region covers what GitLab itself stores. IronBee processes your repositories' code in the United States (AWS us-west-2, Oregon), whichever region your tenant is in. To keep code review in your own network, use the [self-hosted runner](/code-review/self-hosted-runner/gitlab).
+**Data residency.** A Dedicated tenant's region covers what GitLab itself stores. IronBee runs its jobs on your repositories' code in the United States (AWS us-west-2, Oregon), whichever region your tenant is in, and stores your data there. AI model processing runs on AWS and may take place in AWS regions outside the United States, unless you [bring your own model](/byom/overview). To keep code review in your own network, use the [self-hosted runner](/code-review/self-hosted-runner/gitlab).
 
 ---
 

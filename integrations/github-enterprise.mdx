@@ -59,7 +59,7 @@ Under Enterprise Managed Users, GitHub lets no third-party App be installed on a
 
 A GitHub App made on github.com can't be installed on a GHE.com tenant or a GitHub Enterprise Server. So you register your host in the console, and IronBee creates its own App there, owned by one of your organizations. Code review, the code wiki, code security and verification then work on the host's repositories as on github.com.
 
-**Data residency.** A GHE.com tenant's data residency covers what GitHub itself stores. IronBee processes your repositories' code in the United States (AWS us-west-2, Oregon), whichever region your tenant is in.
+**Data residency.** A GHE.com tenant's data residency covers what GitHub itself stores. IronBee runs its jobs on your repositories' code in the United States (AWS us-west-2, Oregon), whichever region your tenant is in, and stores your data there. AI model processing runs on AWS and may take place in AWS regions outside the United States, unless you [bring your own model](/byom/overview).
 
 ### Before you start
 
