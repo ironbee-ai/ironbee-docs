@@ -19,7 +19,7 @@ The account page opens with [**Code security for this account**](#turn-code-secu
 
 | Setting | Options | Default |
 |---------|---------|---------|
-| [**Profile**](#profile) | **Auto**, **Quick**, **Standard**, **Deep** | **Auto** |
+| [**Profile**](#profile) | **Auto**, **Quick**, **Standard**, **Deep** | **Quick** on Free and Open Source, **Auto** on the other plans |
 | [**Execution**](#execution) | **Off**, **On** | **Off** |
 | [**Scheduled scan**](#scheduled-scan) | **Daily**, **Weekly**, **Every two weeks**, **Monthly** | **Weekly** |
 | [**Dependency check**](#dependency-check) | **Off**, **On** | **Off** |
@@ -39,7 +39,7 @@ Turning it off never changes a repository's own switch, stops a scan that's alre
 
 ### Profile
 
-The profile sets how far a scan follows what it finds. A deeper profile reads more, takes longer and costs more.
+The profile sets how far a scan follows what it finds. A deeper profile reads more, takes longer and costs more. The default is your plan's, and applies until the account or the repository sets a profile.
 
 | Profile | What it does |
 |---------|--------------|
@@ -125,7 +125,7 @@ The page opens with **Scan this repository**:
 - **On:** the default branch is scanned on its schedule, while [**Code security for this account**](#turn-code-security-off-for-the-account) is on.
 - **Off:** nothing is scanned. The records already found are kept, and the runs within your plan's retention, but they aren't shown.
 
-Turning the switch on starts no scan by itself, but a repository that has never been scanned is due at once: its first scheduled scan, a full scan, usually starts within minutes, once no other code security scan of your account is waiting or running and the team has credits left. You can also start one with [**Run full scan**](/console/code-security#run-a-full-scan).
+Turning the switch on starts no scan by itself, but a repository that has never been scanned is due at once: its first scheduled scan, a full scan, usually starts within minutes, once no other code security scan of your account is waiting or running and the team has credits to spend. You can also start one with [**Run full scan**](/console/code-security#run-a-full-scan).
 
 Under the switch, a line counts the settings this repository follows and the ones it sets itself, such as **6 of 6 settings follow the account, 0 set here.** When the repository sets something, it offers **Reset all to account settings**.
 

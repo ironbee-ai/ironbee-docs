@@ -293,8 +293,8 @@ A neutral check never holds a merge. Its title names what happened:
 |-------|---------------|
 | **IronBee review · too large to review** | The pull request changes more than 1,000 files, or more than 100,000 lines (additions and deletions together). Nothing was read. Split the change into smaller pull requests |
 | **IronBee review · already reviewed** | A pull request between two long-lived branches, such as `develop` into `main`, whose changes were all reviewed in their own pull requests. The summary lists them |
-| **IronBee review · out of credits this month** | The team's credits for the month are used up. See [When credits run out](#when-credits-run-out) |
-| **IronBee review · not enough credits** | This review needs more credits than the team has left this month |
+| **IronBee review · out of credits** | The team's credits are used up for now. See [When credits run out](#when-credits-run-out) |
+| **IronBee review · not enough credits** | This review needs more credits than the team has open now |
 | **IronBee review · could not complete** | An error on IronBee's side. The summary says why. A new push, or asking again, starts a new review |
 | **IronBee review · not published** | The review was written but couldn't be posted, and what was posted was taken back. A new push, or asking again, starts a new review |
 | **IronBee review**, with the summary "retracted" | Someone retracted the review with [`@ironbee-ai retract`](#commands) |
@@ -389,10 +389,10 @@ These use no credits:
 
 ### When credits run out
 
-When the team's credits for the month are used up, IronBee doesn't review, answer questions, or act on `pause` and `resume` until the credits reset or the team's allowance is raised. `retract` and the recheck still work.
+When the team's credits are used up, IronBee doesn't review, answer questions, or act on `pause` and `resume` until more credits open or the team's allowance is raised. `retract` and the recheck still work. The day more credits open is on the [Usage](/console/usage#when-credits-run-out) page.
 
-- A review, automatic or asked for, sets a neutral **IronBee review · out of credits this month** check and reads nothing. If the commit already has an **IronBee review** check, IronBee leaves that check as it is, so a refusal never lifts a blocking result, and replies on the pull request instead.
-- A question, `pause` or `resume` gets a reply: "This team's IronBee credits for this month are used up, so this pull request was not reviewed. Reviews start again when the credits reset or the team's allowance is raised."
+- A review, automatic or asked for, sets a neutral **IronBee review · out of credits** check and reads nothing. If the commit already has an **IronBee review** check, IronBee leaves that check as it is, so a refusal never lifts a blocking result, and replies on the pull request instead.
+- A question, `pause` or `resume` gets a reply: "This team's IronBee credits are used up for now, so this pull request was not reviewed. Reviews start again when more credits open or the team's allowance is raised."
 - A reply under one of IronBee's comments gets no answer.
 
 ---

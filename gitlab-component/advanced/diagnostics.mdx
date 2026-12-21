@@ -51,7 +51,7 @@ include:
 | **No verification ran** with `ENVIRONMENT_DOMAIN_NO_TUNNEL` | An app on the runner was verified against an environment that has Domain properties | Verify a deployed URL instead, or use an environment without domains |
 | The run fails with "speaks TLS" | The app on the runner answers with HTTPS | Serve the app over plain HTTP on `app_port` |
 | The app runs under Docker-in-Docker, but the tunnel finds nothing | `app_url` points at `localhost`, while the app publishes its ports on the `docker` service | Set `app_url` to the service's host, such as `http://docker:4000`. See [Docker-in-Docker](/gitlab-component/guides/verifying-your-app#docker-in-docker) |
-| **No verification ran** with `CREDITS_EXHAUSTED` | The team's credits for the month are used up | See [Credit usage](/console/usage) |
+| **No verification ran** with `CREDITS_EXHAUSTED` | The team's credits are used up for now | See [When credits run out](/console/usage#when-credits-run-out) |
 | "a tunnel target needs app_start_command to start the application" | On IronBee, `app_url` names a host on the runner, but there's no start command | Set `app_start_command`, or point `app_url` at a deployed URL |
 | "app_restart_command failed; the re-verification would run against the pre-fix application" | The restart command exited with an error after a fix | Fix the command; it has to replace the running app and return |
 | "ironbee_extra_config is not valid JSON" | The input isn't a JSON object | Fix the JSON |

@@ -91,7 +91,7 @@ An error answers with a status and a JSON body:
 | 400 | `BAD_REQUEST` | A query parameter or the body failed validation, or the JSON is malformed. `details` names each field. [List records](#list-records) and [List runs](#list-runs) also refuse a query parameter they don't read, or one given twice. The other routes ignore query parameters |
 | 400 | `INVALID_SETTINGS` | A settings change was refused, such as a value of `dependencyCheck` or `historyLens` where its `offered` is `false`. Nothing was changed. `details` names each field |
 | 401 | `UNAUTHORIZED` | The credential is missing or isn't valid |
-| 402 | `CREDITS_EXHAUSTED` | [Start a scan](#start-a-scan) and [Draft the threat model](#draft-the-threat-model) only: the team has no credits left this month |
+| 402 | `CREDITS_EXHAUSTED` | [Start a scan](#start-a-scan) and [Draft the threat model](#draft-the-threat-model) only: the team has no credits to spend now |
 | 403 | `FORBIDDEN` | The credential belongs to a member or a billing admin, or to a user who left the account |
 | 403 | `ACCOUNT_INACTIVE` | The account is disabled |
 | 403 | `PUBLIC_REPOSITORIES_ONLY` | [Start a scan](#start-a-scan) and [Draft the threat model](#draft-the-threat-model) only: the account is on the [Open Source plan](/console/pricing#public-repositories-only), which covers public repositories only, and the repository isn't public. Nothing is queued |
@@ -190,7 +190,7 @@ curl -s "https://api.service.ironbee.ai/v1/code-analysis/projects/$PROJECT_ID/se
 | `none` | **The first scan has not run yet** |
 | `queued` | **A scan is waiting to start** |
 | `running` | **A scan is getting ready**, or **A scan is running** |
-| `waiting_for_credits` | **The last scan did not have enough credits**. The team has no credits left, or the newest scan was refused for credits. When it was refused after the repository was counted, its `job.credits.estimated` is what it needed |
+| `waiting_for_credits` | **No credits open now**, or **The last scan did not have enough credits**. The team has no credits to spend now, or the newest scan was refused for credits. When it was refused after the repository was counted, its `job.credits.estimated` is what it needed |
 | `size_unsupported` | **This repository is larger than the rate card covers**. A scan at this size needs a contract with IronBee |
 | `execution_checkout_too_large` | **Too large to scan with execution**. Turn **Execution** off to scan it by reading only |
 | `failed` | **The last scan failed**. The newest entry of [List runs](#list-runs) gives the reason |
@@ -531,9 +531,9 @@ It answers `202 Accepted` with the waiting scan:
 - If a scan of the repository is already waiting, it's brought forward and answered instead of a second one. `full` makes it a full scan.
 - If a scan of the repository is running, the new one waits for it to end. The console's **Run full scan** isn't offered then, but the API takes the request.
 - A repository can be started by hand once an hour, the console and the API counted together. Sooner, the request is refused with `429 REFRESH_TOO_SOON`, and the `Retry-After` header gives the seconds until the next one can start.
-- With no credits left this month, the request is refused with `402 CREDITS_EXHAUSTED`, and nothing is queued. In `error.details`, `left` is the credits left, purchased ones included, `allowance` is the monthly allowance, `resetsAt` is when the credits reset, and `topUp` is how the team can get more: `add_seats`, `upgrade`, `pay_invoice`, `contact`, or `null`.
+- With no credits to spend now, the request is refused with `402 CREDITS_EXHAUSTED`, and nothing is queued. The message is "Out of credits for now. More credits open on" and the date. In `error.details`, `left` is what can be spent now, purchased credits included, `allowance` is the monthly allowance, `resetsAt` is when the month's credits reset, `opensAt` is when more credits open, and `topUp` is how the team can get more: `add_seats`, `upgrade`, `pay_invoice`, `contact`, or `null`. `opensAt` is earlier than `resetsAt` only while the credits [open weekly](/console/usage#credits-that-open-weekly).
 - On the [Open Source plan](/console/pricing#public-repositories-only), a repository that isn't public is refused with `403 PUBLIC_REPOSITORIES_ONLY`, and nothing is queued.
-- The scan's price is counted when it starts. If it's more than the credits left, the scan is refused then, free: it ends `failed` with `credits_exhausted`, and the repository's `status` reads `waiting_for_credits`.
+- The scan's price is counted when it starts. If it's more than the team can spend then, the scan is refused, free: it ends `failed` with `credits_exhausted`, and the repository's `status` reads `waiting_for_credits`.
 
 To follow the scan, call [Where a repository stands](#where-a-repository-stands) every minute or so. While `job.id` is the scan's ID, `job.status` says where it is. While an earlier scan of the repository runs, `job.id` names that one, and the scan waits behind it. The scan has ended once `job.status` is `succeeded` or `failed` while `job.id` is its ID, once `job.id` names a scan queued after it, or once its ID appears as `jobId` in [List runs](#list-runs). Find it there, and its records in [List records](#list-records). A scan takes up to two hours. Follow-up runs can come after it, each a scan of its own.
 
@@ -581,7 +581,7 @@ It answers `202 Accepted` with the waiting draft:
 
 - If a draft of the repository is already waiting, it's brought forward and answered instead of a second one.
 - A repository can be drafted once an hour, the console and the API counted together. Sooner, the request is refused with `429 REFRESH_TOO_SOON`, and the `Retry-After` header gives the seconds until the next one can start.
-- With no credits left this month, the request is refused with `402 CREDITS_EXHAUSTED`, and nothing is queued. `error.details` is as in [Start a scan](#start-a-scan).
+- With no credits to spend now, the request is refused with `402 CREDITS_EXHAUSTED`, and nothing is queued. `error.details` is as in [Start a scan](#start-a-scan).
 - On the [Open Source plan](/console/pricing#public-repositories-only), a repository that isn't public is refused with `403 PUBLIC_REPOSITORIES_ONLY`, and nothing is queued.
 - A draft that succeeds is charged one flat price, whatever the repository's size: the `threatModelDraft.credits` of [Where a repository stands](#where-a-repository-stands). A draft that fails costs nothing. A draft the credits left can't cover when it starts ends there, free: it's `failed`, with `credits_exhausted`.
 
@@ -656,7 +656,7 @@ The settings routes read and change what [Code security settings](/console/code-
 | `historyLens` | `false`, `true` | **Earlier fixes**: **Off**, **On** |
 | `fullScan` | `off`, `daily`, `weekly`, `biweekly`, `monthly` | **Full scan by age**: **Off**, **Daily**, **Weekly**, **Every two weeks**, **Monthly** |
 
-Each setting is answered with its `value` and its `source`: `repository` (set for this repository), `account` (the account's default) or `default` (IronBee's default). IronBee's defaults are `weekly`, `auto`, `false`, `false`, `false` and `off`.
+Each setting is answered with its `value` and its `source`: `repository` (set for this repository), `account` (the account's default) or `default` (IronBee's default for your plan). IronBee's default for `profile` is `quick` on Free and Open Source and `auto` on the other plans. For the other settings it's `weekly`, `false`, `false`, `false` and `off` on every plan.
 
 `dependencyCheck` and `historyLens` also carry `offered`: whether the setting acts on the repository's scans, or, at the account, on any of its repositories. A write of a value where `offered` is `false` is refused with `400 INVALID_SETTINGS`, naming the field. A reset with `null` is not.
 
@@ -710,7 +710,7 @@ Send at least one field:
 | Field | What it does |
 |-------|--------------|
 | `enabled` | `false` turns code security off for every repository of the account, `true` turns the account's switch back on. It takes `true` or `false` only: `null` is refused with `400 INVALID_SETTINGS` |
-| `settings.refresh`, `settings.profile`, `settings.execution`, `settings.dependencyCheck`, `settings.historyLens`, `settings.fullScan` | The account's default. `null` puts one back to IronBee's |
+| `settings.refresh`, `settings.profile`, `settings.execution`, `settings.dependencyCheck`, `settings.historyLens`, `settings.fullScan` | The account's default. `null` puts one back to IronBee's default for your plan |
 
 ```bash
 curl -s -X PATCH "https://api.service.ironbee.ai/v1/code-security/settings" \

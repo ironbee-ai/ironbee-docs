@@ -52,18 +52,32 @@ An open-source project can apply for a fourth plan, free: a public repository un
 - A review is priced by the lines it reads and the depth you choose. Up to 400 lines it costs 1 credit at Quick, 2 at Standard and 3 at Deep, and larger changes cost more: the full card is in the console. A follow-up push is priced on the new lines only, a review cancelled after it starts costs half, and a review that fails is free.
 - Verification costs one credit for each started minute of a run, setup included. A run that fails on our side before the agent first answers is free.
 - A security scan is priced by the size of the repository and the profile you choose. The size counts lines of code only. Documentation, large data files, lockfiles, tests, binaries, generated files and the paths to ignore are not counted. A full scan of a repository up to 10,000 lines of code costs 30 credits at Quick, 60 at Standard and 120 at Deep, and larger repositories cost more. After the first full scan, a scan reads only what changed and costs about a third. With execution on, a scan costs 1.5 times the price. The price is shown before a scan starts, and a scan that fails costs nothing. Neither does a period with no change, unless a full scan by age is due then or the dependency check finds a new advisory. A first draft of a repository's threat model costs 4 credits when it succeeds, and nothing when it fails.
-- When credits run out, new reviews and verifications wait until your credits reset or you add credits, and a run that has already started always finishes. A scheduled security scan waits for them too. On Team, each seat you add brings 100 more credits a month. Code wiki keeps working: it uses no credits.
+- When credits run out, new reviews and verifications wait until more credits open or you add credits, and a run that has already started always finishes. A scheduled security scan waits for them too. On Team, each seat you add brings 100 more credits a month. Code wiki keeps working: it uses no credits.
 
 In the console, **Settings > Usage** shows what your team spent and what a job costs. See [Credit usage](/console/usage).
 
 The code security rate card, size by size, is under [What a scan costs](/code-security/how-a-scan-works#what-a-scan-costs).
+
+#### How monthly credits open
+
+On Free, the month's 100 credits open weekly. The table gives how many are open in all:
+
+| | First week | Second week | Third week | From the fourth week |
+|---|---|---|---|---|
+| The first month of use | 50 | 67 | 84 | 100 |
+| Every later month | 25 | 50 | 75 | 100 |
+
+- The weeks are counted from the day your month starts. What a week doesn't use carries over to the next, until the month's credits reset.
+- The first month of use is the one in which your team runs its first code review, verification, security scan or threat model draft.
+
+On the other plans, the month's credits open at once. An owner or a billing admin can spread them across the weeks. See [Credits that open weekly](/console/usage#credits-that-open-weekly).
 
 #### Buy credits
 
 On Free, Team and Open Source, owners and billing admins can also buy credits in the console, beside the monthly pool:
 - A credit costs \$0.25, in US dollars.
 - One purchase is from 100 to 40,000 credits, up to \$10,000, in whole credits.
-- Purchased credits are spent after the month's own credits, the soonest to expire first, and stay valid for 12 months. They don't reset each month.
+- Purchased credits can be spent from the day you buy them, on Free too, unless the team [spreads them across the weeks](/console/usage#turn-weekly-pacing-on). They're spent after the monthly credits that are open, the soonest to expire first, and stay valid for 12 months. They don't reset each month.
 
 See [Add credits](#add-credits).
 
@@ -220,7 +234,7 @@ Refused: a private repository, a GitLab internal project, a GitLab project whose
 
 Under **More credits**, an owner or a billing admin can:
 
-- buy credits, as on the Usage page. See [Add credits](#add-credits). Purchased credits are spent after the month's own credits, the soonest to expire first, and stay valid for 12 months
+- buy credits, as on the Usage page. See [Add credits](#add-credits). Purchased credits are spent after the monthly credits that are open, the soonest to expire first, and stay valid for 12 months
 - **Ask for more credits**: write what you need and why, once a day. IronBee answers by hand
 
 Buying isn't offered when IronBee set the account's credits by hand.
@@ -248,13 +262,13 @@ The header shows the account's name and its current plan. The page has two tabs:
 
 The **Pricing Plans** tab shows:
 - **Sessions this period**: your session usage. See [Session usage](#session-usage)
-- **Credits this month**: the credits used, how many are left and when they reset. See [Credits this month](#credits-this-month)
+- **Credits this month**: the credits used, how many can still be spent and when they reset. See [Credits this month](#credits-this-month)
 - on Free, Team and Open Source, **Add credits**, to buy credits beside the plan's monthly credits. See [Add credits](#add-credits)
 - the **Monthly** and **Annual** switch, which shows Team's price for each billing interval
 - a card for each of Free, Team and Enterprise. **Current plan** marks yours; on the Open Source plan, none is marked. On Team, the Team card also shows your seats and billing interval, such as **15 seats · Monthly**
 
-<img className="ib-shot ib-shot-light" src="/images/console/settings/pricing-plans-light.png" alt="Pricing Plans tab on the Free plan, with the Sessions this period and Credits this month meters, the Monthly and Annual switch, and the Free, Team and Enterprise cards" />
-<img className="ib-shot ib-shot-dark" src="/images/console/settings/pricing-plans-dark.png" alt="Pricing Plans tab on the Free plan, with the Sessions this period and Credits this month meters, the Monthly and Annual switch, and the Free, Team and Enterprise cards" />
+<img className="ib-shot ib-shot-light" src="/images/console/settings/pricing-plans-light.png" alt="Pricing Plans tab on the Free plan, with the Sessions this period and Credits this month meters, how many credits have opened so far, Add credits, the Monthly and Annual switch, and the Free, Team and Enterprise cards" />
+<img className="ib-shot ib-shot-dark" src="/images/console/settings/pricing-plans-dark.png" alt="Pricing Plans tab on the Free plan, with the Sessions this period and Credits this month meters, how many credits have opened so far, Add credits, the Monthly and Annual switch, and the Free, Team and Enterprise cards" />
 
 The buttons on the Free and Team cards depend on your plan:
 
@@ -330,15 +344,17 @@ Until the first usage snapshot, the meter shows **Usage data is being collected*
 
 **Credits this month**, next to **Sessions this period**, shows how many of the month's credits your team used, how many are left, and **Resets** with the date. On Enterprise with credits by contract, it can read **Unlimited**.
 
+While the month's credits open weekly, the meter says how many are **open now** in place of how many are left. A line under it says how many have opened so far, and when more do. See [What the numbers mean](/console/usage#what-the-numbers-mean).
+
 When the account holds purchased credits, the meter counts them too: the total adds them to the monthly credits, and what's left says how many of them are purchased.
 
-When the team has used most of its credits, the meter warns with the share used. When none are left, it reads **No credits left**: new reviews and verifications are refused until the credits reset. A run that already started finishes. To get more, an owner or a billing admin can buy credits on Free, Team or Open Source, add seats on Team, upgrade to Team, or pay an open invoice, depending on the plan. See [Credit usage](/console/usage).
+When the team has used most of its credits, the meter warns with the share used. When there are none to spend, it reads **No credits left**, or **No credits open now** while they open weekly. New reviews and verifications are then refused until more credits open. A run that already started finishes. To get more, an owner or a billing admin can buy credits on Free, Team or Open Source, add seats on Team, upgrade to Team, or pay an open invoice, depending on the plan. See [Credit usage](/console/usage).
 
 ### Add credits
 
 On Free, Team and Open Source, a strip under the meters lets you buy credits beside the plan's monthly credits. Under **Add credits**, it says:
 - what a credit costs, and the smallest and the largest purchase. See [Buy credits](#buy-credits)
-- that bought credits are spent after the monthly ones, and how long they stay valid
+- that the monthly credits open to spend are spent before purchased ones, and how long purchased credits stay valid
 - once the account holds purchased credits, how many are left and the first to expire, with **See the purchases on the Usage page**
 
 Its **Add credits** button opens the dialog that picks the number of credits and goes on to Stripe Checkout. See [Buy credits](/console/usage#buy-credits).
@@ -354,7 +370,7 @@ A plan problem also shows as a banner at the top of every console page, one at a
 | Banner | When | Button |
 |--------|------|--------|
 | **Session limit reached** | The account used its sessions for the period. New telemetry is rejected until the period resets | **Upgrade**, for owners and billing admins |
-| "This team has used all of its IronBee credits for this month." | No credits are left, purchased ones included. New reviews and verifications are refused until the credits reset | **Add credits** for owners and billing admins on Free, Team and Open Source, and the way to add seats, upgrade or pay. Others read who can add credits |
+| "This team's IronBee credits are used up for now." | There are no credits to spend, purchased ones included. New reviews and verifications are refused until more open, on the date the banner gives | **Add credits** for owners and billing admins on Free, Team and Open Source, and the way to add seats, upgrade or pay. Others read who can add credits |
 | "This team has used 80% of its IronBee credits for this month." | 80% of the credits, purchased ones included, are used | **Add credits** for owners and billing admins on Free, Team and Open Source, otherwise the same as above, and **Dismiss** |
 | **Payment past due** | IronBee couldn't charge your card | **Update payment method**, for owners and billing admins |
 | **More people than seats** | More people use the account than its plan has seats | **Manage team** for owners and admins, **View pricing** for billing admins |

@@ -134,7 +134,7 @@ If a scan of the repository is already waiting, starting another brings that one
 
 ### When scans stop coming
 
-- **No credits left.** While the team has no credits left this month, no scheduled scan is queued. A scan whose counted price is more than the credits left is refused, free. See [Credits](/code-security/overview#credits).
+- **Not enough credits.** While the team has no credits to spend, no scheduled scan is queued. A scan that costs more than the team can spend now is refused, free, and a scheduled one is tried again one **Scheduled scan** period later. A scan that costs more than the team gets in a month is refused each time, until credits are added. See [Credits](/code-security/overview#credits).
 - **Repeated failures.** When a repository's last three scans all failed, whatever started them, and the newest of the three was scheduled, IronBee stops scheduling it until someone starts a scan, in the console or through the API. A scan refused for credits, for a size the rate card doesn't cover, or as too large to scan with execution is left out of those three.
 - **Code security turned off, for the repository or for the whole account, or the project archived.** Nothing is scanned. A scan that was waiting fails when it would start, and costs nothing.
 

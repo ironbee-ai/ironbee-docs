@@ -69,7 +69,7 @@ Code security is turned on one repository at a time. An owner or an admin does o
 
 No account setting turns it on for a repository. The account's settings hold the defaults each repository follows, such as the profile, execution and how often a scan comes. They also hold **Code security for this account**, a switch that turns code security off for every repository at once, whatever each one's own switch says, and keeps their records. See [Turn code security off for the account](/console/code-security-settings#turn-code-security-off-for-the-account).
 
-A repository that has never been scanned is due at once, so its first scan, a full scan, comes within minutes of turning code security on, once no other code security scan of your account is waiting or running and the team has credits left. See [When a scan runs](/code-security/how-a-scan-works#when-a-scan-runs).
+A repository that has never been scanned is due at once, so its first scan, a full scan, comes within minutes of turning code security on, once no other code security scan of your account is waiting or running and the team has credits to spend. See [When a scan runs](/code-security/how-a-scan-works#when-a-scan-runs).
 
 Once code security is off for a repository, or for the account, no scan of it starts. Its records are kept, and its runs within your plan's retention. They aren't shown, and come back when you turn it on again.
 
@@ -79,7 +79,7 @@ Once code security is off for a repository, or for the account, no scan of it st
 
 A scan reads the default branch and writes a record for each problem it finds. These settings shape it, at the account and for each repository:
 
-- **Profile:** how far a scan follows what it finds. **Auto** (the default) picks **Standard** for smaller repositories and **Quick** for larger ones, and never **Deep**. See [Profile](/console/code-security-settings#profile).
+- **Profile:** how far a scan follows what it finds. It starts at **Quick** on Free and Open Source and at **Auto** on the other plans. **Auto** picks **Standard** for smaller repositories and **Quick** for larger ones, and never **Deep**. See [Profile](/console/code-security-settings#profile).
 - **Execution:** whether a scan may run the repository's code to reproduce what it finds. Off by default. See [Running your code](/code-security/how-a-scan-works#running-your-code).
 - **Scheduled scan:** how often a scan comes: **Daily**, **Weekly** (the default), **Every two weeks** or **Monthly**.
 - **Dependency check:** whether a scan may look up the repository's locked packages in a public advisory database, and judge whether its code reaches an advisory. Off by default. See [Dependency check](/console/code-security-settings#dependency-check).
@@ -144,7 +144,7 @@ What's free:
 - a threat model draft that fails
 - reading records and runs, setting decisions and changing settings, in the console or through the API
 
-When the team has no credits left, no scheduled scan starts and **Run full scan** is unavailable until the credits reset or the team gets more. A repository larger than the rate card covers is scanned by contract with IronBee.
+When the team has no credits to spend, no scheduled scan starts and **Run full scan** is unavailable until more credits open or the team gets more. On Free, credits [open weekly](/console/usage#credits-that-open-weekly). A repository larger than the rate card covers is scanned by contract with IronBee.
 
 The rates are under **What a job costs** on [Credit usage](/console/usage#what-a-job-costs), with what a scan on [BYOM](/byom/overview) is charged. The rate card for each size and profile is under [What a scan costs](/code-security/how-a-scan-works#what-a-scan-costs). Each plan's credits are on [Pricing](/console/pricing).
 
