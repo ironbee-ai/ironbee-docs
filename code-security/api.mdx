@@ -94,7 +94,7 @@ An error answers with a status and a JSON body:
 | 402 | `CREDITS_EXHAUSTED` | [Start a scan](#start-a-scan) and [Draft the threat model](#draft-the-threat-model) only: the team has no credits to spend now |
 | 403 | `FORBIDDEN` | The credential belongs to a member or a billing admin, or to a user who left the account |
 | 403 | `ACCOUNT_INACTIVE` | The account is disabled |
-| 403 | `PUBLIC_REPOSITORIES_ONLY` | [Start a scan](#start-a-scan) and [Draft the threat model](#draft-the-threat-model) only: the account is on the [Open Source plan](/console/pricing#public-repositories-only), which covers public repositories only, and the repository isn't public. Nothing is queued |
+| 403 | `PUBLIC_REPOSITORIES_ONLY` | [Start a scan](#start-a-scan) and [Draft the threat model](#draft-the-threat-model) only: the account is on the [Open Source plan](/console/open-source#public-repositories-only), which covers public repositories only, and the repository isn't public. Nothing is queued |
 | 404 | `NOT_FOUND` | No such project or record in your account. The [threat model draft](#threat-model-draft) routes also answer it where the draft isn't offered for the repository |
 | 404 | `ROUTE_NOT_FOUND` | No such endpoint |
 | 409 | `CODE_SECURITY_DISABLED` | Code security is off for the repository, or for the whole account, and the message names which. Its records are kept, and its runs within your plan's retention, but they aren't served |
@@ -532,7 +532,7 @@ It answers `202 Accepted` with the waiting scan:
 - If a scan of the repository is running, the new one waits for it to end. The console's **Run full scan** isn't offered then, but the API takes the request.
 - A repository can be started by hand once an hour, the console and the API counted together. Sooner, the request is refused with `429 REFRESH_TOO_SOON`, and the `Retry-After` header gives the seconds until the next one can start.
 - With no credits to spend now, the request is refused with `402 CREDITS_EXHAUSTED`, and nothing is queued. The message is "Out of credits for now. More credits open on" and the date. In `error.details`, `left` is what can be spent now, purchased credits included, `allowance` is the monthly allowance, `resetsAt` is when the month's credits reset, `opensAt` is when more credits open, and `topUp` is how the team can get more: `add_seats`, `upgrade`, `pay_invoice`, `contact`, or `null`. `opensAt` is earlier than `resetsAt` only while the credits [open weekly](/console/usage#credits-that-open-weekly).
-- On the [Open Source plan](/console/pricing#public-repositories-only), a repository that isn't public is refused with `403 PUBLIC_REPOSITORIES_ONLY`, and nothing is queued.
+- On the [Open Source plan](/console/open-source#public-repositories-only), a repository that isn't public is refused with `403 PUBLIC_REPOSITORIES_ONLY`, and nothing is queued.
 - The scan's price is counted when it starts. If it's more than the team can spend then, the scan is refused, free: it ends `failed` with `credits_exhausted`, and the repository's `status` reads `waiting_for_credits`.
 
 To follow the scan, call [Where a repository stands](#where-a-repository-stands) every minute or so. While `job.id` is the scan's ID, `job.status` says where it is. While an earlier scan of the repository runs, `job.id` names that one, and the scan waits behind it. The scan has ended once `job.status` is `succeeded` or `failed` while `job.id` is its ID, once `job.id` names a scan queued after it, or once its ID appears as `jobId` in [List runs](#list-runs). Find it there, and its records in [List records](#list-records). A scan takes up to two hours. Follow-up runs can come after it, each a scan of its own.
@@ -582,7 +582,7 @@ It answers `202 Accepted` with the waiting draft:
 - If a draft of the repository is already waiting, it's brought forward and answered instead of a second one.
 - A repository can be drafted once an hour, the console and the API counted together. Sooner, the request is refused with `429 REFRESH_TOO_SOON`, and the `Retry-After` header gives the seconds until the next one can start.
 - With no credits to spend now, the request is refused with `402 CREDITS_EXHAUSTED`, and nothing is queued. `error.details` is as in [Start a scan](#start-a-scan).
-- On the [Open Source plan](/console/pricing#public-repositories-only), a repository that isn't public is refused with `403 PUBLIC_REPOSITORIES_ONLY`, and nothing is queued.
+- On the [Open Source plan](/console/open-source#public-repositories-only), a repository that isn't public is refused with `403 PUBLIC_REPOSITORIES_ONLY`, and nothing is queued.
 - A draft that succeeds is charged one flat price, whatever the repository's size: the `threatModelDraft.credits` of [Where a repository stands](#where-a-repository-stands). A draft that fails costs nothing. A draft the credits left can't cover when it starts ends there, free: it's `failed`, with `credits_exhausted`.
 
 To follow the draft, call [Get the latest draft](#get-the-latest-draft). The draft has ended once its `status` is `succeeded` or `failed` while `job.id` is its ID.

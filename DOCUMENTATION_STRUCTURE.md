@@ -324,6 +324,7 @@ Current structure as of the `docs.json` navigation configuration.
 | `console/account.mdx` | Account | ✅ |
 | `console/team.mdx` | Team | ✅ |
 | `console/pricing.mdx` | Pricing | ✅ |
+| `console/open-source.mdx` | Open Source plan | ✅ |
 | `console/usage.mdx` | Credit usage | ✅ |
 | `console/roles.mdx` | Roles and permissions | ✅ |
 

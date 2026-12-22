@@ -98,6 +98,152 @@ html:not(.dark) img.ib-mark-dark {
   display: none;
 }
 
+/* The Open Source plan's band, on its own page and on the Pricing page. It takes the look of the
+   "Sponsored by IronBee" banner badge, so it's dark in both themes. */
+.ib-oss {
+  margin: 1.5rem 0 2rem;
+  overflow: hidden;
+  border: 1px solid #27272a;
+  border-radius: 4px;
+  background-color: #09090b;
+  color: #fafafa;
+}
+
+.ib-oss-main {
+  position: relative;
+  isolation: isolate;
+  padding: 2.25rem 2rem 2rem;
+}
+
+.ib-oss-main::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='90' viewBox='0 0 52 90'%3E%3Cpath d='M26 0v15M26 15 0 30v30l26 15 26-15V30L26 15M26 75v15' fill='none' stroke='%2352525b'/%3E%3C/svg%3E") right top;
+  -webkit-mask-image: linear-gradient(to left, #000, transparent 48%);
+  mask-image: linear-gradient(to left, #000, transparent 48%);
+}
+
+.ib-oss p.ib-oss-title {
+  margin: 0;
+  max-width: 26rem;
+  font-size: clamp(1.6rem, 4vw, 2.1rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: #fafafa;
+}
+
+.ib-oss p.ib-oss-lead {
+  margin: 0.85rem 0 0;
+  max-width: 28rem;
+  line-height: 1.6;
+  color: #b4b4bd;
+}
+
+.ib-oss-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.ib-oss a.ib-oss-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 2.5rem;
+  padding: 0 1.1rem;
+  border: 1px solid #52525b;
+  border-radius: 4px;
+  background: #09090b;
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-decoration: none;
+  color: #fafafa;
+}
+
+.ib-oss a.ib-oss-btn:hover {
+  border-color: #a1a1aa;
+}
+
+.ib-oss a.ib-oss-btn-primary {
+  border-color: #d4d4d8;
+  background: linear-gradient(120deg, #c4c4c8, #fafafa 50%, #c4c4c8);
+  color: #09090b !important;
+}
+
+.ib-oss a.ib-oss-btn-primary:hover {
+  border-color: #fafafa;
+  background: #fafafa;
+}
+
+.ib-oss a.ib-oss-btn:focus-visible {
+  outline: 2px solid #fafafa;
+  outline-offset: 2px;
+}
+
+.ib-oss-facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  padding-top: 1px;
+  background: #27272a;
+}
+
+.ib-oss-facts > div {
+  padding: 1rem 1.1rem;
+  background: #111113;
+}
+
+/* The first fact lines up with the text above it. */
+.ib-oss-facts > div:first-child {
+  padding-left: 2rem;
+}
+
+.ib-oss-facts strong,
+.ib-oss-facts span {
+  display: block;
+}
+
+.ib-oss-facts strong {
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #fafafa;
+}
+
+.ib-oss-facts span {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: #a1a1aa;
+}
+
+@media (max-width: 640px) {
+  .ib-oss-main {
+    padding: 1.75rem 1.25rem 1.5rem;
+  }
+
+  /* The text runs the full width here, so the pattern steps back behind it. */
+  .ib-oss-main::before {
+    opacity: 0.35;
+  }
+
+  .ib-oss-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ib-oss-facts > div,
+  .ib-oss-facts > div:first-child {
+    padding-left: 1.25rem;
+  }
+}
+
+/* The card that leads to the band, from the plans table. */
+.ib-oss-card .card {
+  border-radius: 4px !important;
+}
+
 /* Top tabs (Get started, Integrations, Features, CLI, Console). Mintlify draws
    them as dim text over a hairline underline, which reads more like a caption
    than a menu. Give each tab an icon, a hit area and a hover state, and mark
