@@ -2,15 +2,15 @@
 title: Credit usage
 sidebarTitle: Usage
 description: See your team's IronBee credits this period, where they went by day, product and project, how to buy more, and what happens when they run out.
-keywords: ["quota", "consumption", "billing usage", "top up"]
+keywords: ["quota", "consumption", "billing usage", "top up", "credit pacing", "weekly credits"]
 ---
 
 Code reviews, verification runs and code security scans on IronBee spend one pool of credits, shared by the whole team. Your plan sets how many credits the team gets each month, and on Free, Team and Open Source, owners and billing admins can also buy credits beside them. See [Pricing](/console/pricing).
 
 The **Usage** page shows the credits this period, where they went by product, day, project and run, the credits the team bought, and what each job costs. Everyone in the account can open it: open **Settings**, then **Workspace > Usage**, or click the credits in the top bar.
 
-<img className="ib-shot ib-shot-light" src="/images/console/settings/usage-overview-light.png" alt="The Usage page with the credits used this period, a bar split by product with its hatched purchased part, Add credits, and By product with Code review, Verification and Code security" />
-<img className="ib-shot ib-shot-dark" src="/images/console/settings/usage-overview-dark.png" alt="The Usage page with the credits used this period, a bar split by product with its hatched purchased part, Add credits, and By product with Code review, Verification and Code security" />
+<img className="ib-shot ib-shot-light" src="/images/console/settings/usage-overview-light.png" alt="The Usage page with the credits used this period, a bar split by product with its hatched purchased part, Add credits, the Spread the monthly credits across the weeks switch, and By product with Code review, Verification and Code security" />
+<img className="ib-shot ib-shot-dark" src="/images/console/settings/usage-overview-dark.png" alt="The Usage page with the credits used this period, a bar split by product with its hatched purchased part, Add credits, the Spread the monthly credits across the weeks switch, and By product with Code review, Verification and Code security" />
 
 ---
 
@@ -34,7 +34,7 @@ The top of the page shows:
 - on the right, how many are left, or **No credits left**, and **Resets** with the date
 - a bar that fills as the team spends, split by product in the colors of **Code review**, **Verification** and **Code security**
 
-When the team has used 80% of its credits, a warning under the bar says what share is used. When they're all used, it says that new reviews and verifications are refused until the credits reset, with the date.
+When the team has used 80% of its credits, a warning under the bar says what share is used. When there are none left to spend, it says that new reviews and verifications are refused until more open, with the date.
 
 On a plan with unlimited credits, the top shows the credits used and **Unlimited**, and the bar only shows the split by product.
 
@@ -46,10 +46,55 @@ When the team holds [purchased credits](#buy-credits), the bar has a second, hat
 - The number is counted against the monthly credits alone: "of", the allowance, then "monthly credits used". Once purchased credits are being spent, the words after it read "credits used:" and split the number into monthly and purchased.
 - What's left counts both kinds, and a line under it splits them into monthly and purchased. The reset date reads **Monthly credits reset**, because purchased credits don't reset.
 - A legend under the bar names **Monthly** with the allowance, **Purchased** with the purchased credits and how many this month spent, and **First to expire:** with the credits and the date of the purchase that expires first.
-- Once the monthly credits are used up, a line says "This month's credits are used up. Runs now spend the purchased credits."
-- When the purchased credits are used up too, it says so: new reviews and verifications are refused until the monthly credits reset, with the date.
+- Once the monthly credits are used up, a line says "This month's credits are used up. Runs now spend the purchased credits." While the monthly credits [open weekly](#credits-that-open-weekly), the line can be about the week's share instead. See [What the numbers mean](#what-the-numbers-mean).
+- When the purchased credits are used up too, it says so: new reviews and verifications are refused until more credits open, with the date.
 
 The 80% warning counts the purchased credits: it appears when 80% of the monthly and purchased credits together are used.
+
+---
+
+## Credits that open weekly
+
+The month's credits can open a week at a time, so one busy week doesn't spend the whole month. What a week doesn't use carries over to the next, until the month's credits reset.
+
+- **On Free**, the month's credits open weekly. How many open each week is on [Pricing](/console/pricing#how-monthly-credits-open).
+- **On the other plans**, they open all at once, until an owner or a billing admin [turns weekly pacing on](#turn-weekly-pacing-on).
+
+### What the numbers mean
+
+While the credits open weekly, the console says what can be spent now, in place of what's left of the month:
+
+| You read | What it means |
+|----------|---------------|
+| **140 open now** | What a run can spend now, purchased credits included. It's at the top right of this page, in the top bar, and in **Credits this month** on [Pricing](/console/pricing#credits-this-month) |
+| **No credits open now** | Everything open so far is spent. New runs are refused until more credits open |
+| **200 of 400 released so far, 100 more open on Jan 8, 2027** | Under the bar: how many credits have opened since the period began, spent or not, then how many more open next, and when. Once the whole month is open, only the first part shows |
+| **This week's share of the monthly credits is used. Runs now spend the purchased credits.** | The monthly credits open so far are spent, so runs spend what the team bought. The date after it is when more monthly credits open. With no date, none open before the reset |
+| **The credits open now are used up. Purchased credits are spread across the weeks, and more open on Jan 8, 2027.** | The team still holds purchased credits, and **Include purchased credits** keeps the rest of them for later weeks |
+
+The credits used, the bar, the 80% warning and the reset date count the whole month.
+
+When a run uses more than was open, the rest comes out of the credits that open next. The date is then the day there's something to spend again, which can be a later week.
+
+[`ironbee credits`](/cli/guides/credits#ironbee-credits) prints the same numbers in the CLI.
+
+### Turn weekly pacing on
+
+Two switches under the bar set the pacing. Owners and billing admins can change them, and everyone else can see how they're set.
+
+| Switch | What it does |
+|--------|--------------|
+| **Spread the monthly credits across the weeks** | Opens a quarter of the month's credits each week. On Free, the line "On Free, the monthly credits open weekly." takes its place |
+| **Include purchased credits** | Puts purchased credits and the monthly ones in one total that opens week by week. It shows while the monthly credits open weekly, on Free too |
+
+1. Turn a switch on. A dialog shows **What can be spent once it is on**: the credits the team could spend right away, and when more open.
+2. Click **Turn on**.
+
+The change applies right away. The weeks are counted from the start of the period, so **Spread the monthly credits across the weeks**, turned on in the second week, leaves half of the month's credits open. On Free, purchased credits follow the shares on [Pricing](/console/pricing#how-monthly-credits-open). If the team has already spent more than what's open, nothing opens until a later week.
+
+Turning a switch off asks nothing, and what it held back can be spent right away. Turning **Spread the monthly credits across the weeks** off turns **Include purchased credits** off too, except on Free, where the monthly credits open weekly either way.
+
+Both switches stay as the team set them when the plan changes. A plan with unlimited credits offers neither.
 
 ---
 
@@ -98,7 +143,9 @@ If your role or the account's credits changed after you opened it, **Continue to
 
 ### How purchased credits are spent
 
-- Purchased credits are spent only after the month's credits are used up, the purchase that expires soonest first.
+- Purchased credits are spent after the monthly credits that are open, the purchase that expires soonest first.
+- They can be spent from the day you buy them. While the monthly credits [open weekly](#credits-that-open-weekly), runs spend them once the week's share is used.
+- With **Include purchased credits** on, only the week's share of a purchase can be spent right away, and all of the month's credits are spent before it.
 - They don't reset with the monthly credits. Each purchase stays valid for 12 months from the day you buy it, and what's left of it then expires.
 - Credits already spent are never taken back, even after a refund.
 
@@ -112,6 +159,7 @@ The top bar shows everyone what's left of the team's credits: the number and **c
 
 - At 80%, the number and the line turn amber.
 - When nothing is left, it reads **No credits left**, in red.
+- While the credits open weekly, it reads **open now**, or **No credits open now**. See [What the numbers mean](#what-the-numbers-mean).
 - On a plan with unlimited credits, it reads **Unlimited credits**.
 
 For owners and billing admins who can [buy credits](#buy-credits), **Add credits** sits at its end.
@@ -270,7 +318,9 @@ Each run shows what it used in the **Credits** column of [Verifications](/consol
 
 ## When credits run out
 
-When the credits are all used, purchased credits included, IronBee refuses new code reviews, new verification runs and new code security scans until the credits reset or the team gets more. Runs that already started finish.
+When the team has no credits to spend, purchased credits included, IronBee refuses new code reviews, new verification runs and new code security scans until more credits open or the team gets more. A code review or a scan that costs more than the team can spend now is refused too. Runs that already started finish.
+
+More credits open when the monthly credits reset, or in a later week while they [open weekly](#credits-that-open-weekly). The console, the CLI and the API give that date when they refuse a run.
 
 ### Across the console
 
@@ -279,22 +329,22 @@ A banner at the top of every console page warns the whole team:
 | Banner | When |
 |--------|------|
 | A warning with the share of the credits the team has used | 80% or more of the credits, purchased ones included, are used. You can close it; it comes back in a new browser session while it still applies |
-| **This team has used all of its IronBee credits for this month.** New reviews and verifications are refused until the credits reset, with the date | No credits are left |
+| **This team's IronBee credits are used up for now.** New reviews and verifications are refused until more open, with the date | There are no credits to spend |
 
-On both banners, an owner or billing admin who can buy credits gets **Add credits**, which opens this page with the [Add credits](#buy-credits) dialog. The banner for no credits left also shows the link or sentence from [Get more credits](#get-more-credits); so does the 80% warning, when **Add credits** isn't there.
+On both banners, an owner or billing admin who can buy credits gets **Add credits**, which opens this page with the [Add credits](#buy-credits) dialog. The banner for credits that are used up also shows the link or sentence from [Get more credits](#get-more-credits); so does the 80% warning, when **Add credits** isn't there.
 
 The console shows one banner at a time: a session limit or a payment that's past due comes first, then running out of credits, then more people than seats, then the 80% warning. See [Banners across the console](/console/pricing#banners-across-the-console).
 
-For owners and billing admins, the bell in the top bar also shows **IronBee credits: 80% used this month** or **IronBee credits: all used this month**, with **Open the usage page** under it. Click it to come here. The bell marks it unread again when the credits run out, and in the next month.
+For owners and billing admins, the bell in the top bar also shows **IronBee credits: 80% used this month** or **IronBee credits: used up for now**, with **Open the usage page** under it. Click it to come here. The bell marks it unread again when the credits run out, when they run out again in a later week, and in the next month.
 
 ### Starting runs
 
-- **Run instant verification**, **Run scenario** and **Run again** are disabled. Hover one to see why: "This team's IronBee credits for this month are used up; they reset on" and the date.
+- **Run instant verification**, **Run scenario** and **Run again** are disabled. Hover one to see why: "This team's IronBee credits are used up for now. More open on" and the date.
 - If a run dialog is open, the same sentence shows at the top and its run button stays disabled.
 - A run created before the credits ran out, but not started yet, is refused when it would start, and uses no credits. In the list its status is **Failed**, or **Run error** for a scenario run, whose page says **Stopped before it started**. **Run details** on its [verification detail](/console/verification-detail#header) page gives the reason under **Refused**.
-- A deployment from Vercel or Netlify isn't verified, and no run appears in the list. Its GitHub or Vercel check closes as neutral, and says **IronBee did not run this verification · out of credits this month**. On GitLab, the pipeline status with that description is passed, where IronBee writes one: on a project with **Pipelines must succeed** and **Block merges** off, it writes none. On Bitbucket, the build status with that description is successful.
-- A scenario's [schedule](/console/scenario-schedules) skips its times, and its **Schedules** tab says **Waiting for credits**, with the same actions as the banner for no credits left: **Add credits** for an owner or billing admin who can buy credits, then the link or sentence from [Get more credits](#get-more-credits). The first time after the credits reset, or after the team gets more, runs.
-- A scheduled code security scan doesn't start. The project's **Code security** tab says **The last scan did not have enough credits**. Once the credits reset or the team gets more, the next scheduled scan starts when it's due. **Run full scan** is unavailable, with **No credits left this month**. See [Where a scan stands](/console/code-security#where-a-scan-stands).
+- A deployment from Vercel or Netlify isn't verified, and no run appears in the list. Its GitHub or Vercel check closes as neutral, and says **IronBee did not run this verification · out of credits**. On GitLab, the pipeline status with that description is passed, where IronBee writes one: on a project with **Pipelines must succeed** and **Block merges** off, it writes none. On Bitbucket, the build status with that description is successful.
+- A scenario's [schedule](/console/scenario-schedules) skips its times, and its **Schedules** tab says **Waiting for credits**, with the same actions as the banner for credits that are used up: **Add credits** for an owner or billing admin who can buy credits, then the link or sentence from [Get more credits](#get-more-credits). The first time after more credits open, or after the team gets more, runs.
+- A scheduled code security scan doesn't start. The project's **Code security** tab says **No credits open now**, or **The last scan did not have enough credits** when a scan was refused. Once more credits open or the team gets more, the next scheduled scan starts when it's due. **Run full scan** is unavailable, with **No credits open now**. See [Where a scan stands](/console/code-security#where-a-scan-stands).
 - `ironbee verify` and `ironbee review` stop with an error. See [When credits run out](/cli/guides/credits#when-credits-run-out) in the CLI docs.
 
 For code review, see [When credits run out](/code-review/on-github#when-credits-run-out), and for GitLab merge requests and Bitbucket pull requests, Credits and when a review doesn't run on [GitLab](/code-review/on-gitlab#credits-and-when-a-review-doesnt-run) and [Bitbucket](/code-review/on-bitbucket#credits-and-when-a-review-doesnt-run).

@@ -43,7 +43,7 @@ Open the project's **Code security** tab. While it's off, the tab says **Code se
 <img className="ib-shot ib-shot-light" src="/images/console/code-security/security-off-light.png" alt="The band on the Code security tab that says Code security is off for this repository, with the Turn on button and the What a scan costs link" />
 <img className="ib-shot ib-shot-dark" src="/images/console/code-security/security-off-dark.png" alt="The band on the Code security tab that says Code security is off for this repository, with the Turn on button and the What a scan costs link" />
 
-Turning it on starts no scan by itself, but a repository that has never been scanned is due at once: its first scheduled scan, a full scan, usually starts within minutes, once no other code security scan of your account is waiting or running and the team has credits left. You can also start it now with [**Run full scan**](#run-a-full-scan). Connecting a repository or pushing to it doesn't start a scan.
+Turning it on starts no scan by itself, but a repository that has never been scanned is due at once: its first scheduled scan, a full scan, usually starts within minutes, once no other code security scan of your account is waiting or running and the team has credits to spend. You can also start it now with [**Run full scan**](#run-a-full-scan). Connecting a repository or pushing to it doesn't start a scan.
 
 ---
 
@@ -77,7 +77,8 @@ Until a scan has finished and its records are ready, a band at the top of the ta
 | **A scan is waiting to start** | It starts within a few minutes, or at the time the band shows. While a scan of another repository in your account runs, it waits for that one to end |
 | **A scan is getting ready** | The repository is being counted. The scan's price shows once it's counted, and nothing is charged before that |
 | **A scan is running** | The result shows on the tab when the scan ends |
-| **The last scan did not have enough credits** | The team has no credits left this month, or the last scan cost more than the credits left and didn't start. Nothing was charged. While no credits are left, no scheduled scan starts. Once the credits reset or the team gets more, the next one starts when it's due. After a scan refused for its price, the next scheduled scan comes one **Scheduled scan** period later, as after any scan. **Usage and credits** opens [Usage](/console/usage) |
+| **No credits open now** | The team has no credits to spend, so scheduled scans wait. They resume when more credits open, on the date the band gives, or sooner once the team adds credits. When the next scan would cost more than the team gets in a month, the band says so instead of a date. **Usage and credits** opens [Usage](/console/usage#when-credits-run-out) |
+| **The last scan did not have enough credits** | The last scan cost more than the team could spend, so it didn't start. Nothing was charged. The next scheduled scan comes one **Scheduled scan** period later, as after any scan. While no credits are open, no scheduled scan starts, and the band gives the date more open. When the next scan would cost more than the team gets in a month, the band says so, and scheduled scans are refused until credits are added |
 | **This repository is larger than the rate card covers** | A scan at this size needs a contract with IronBee. Nothing was charged. **Edit paths to ignore** opens the repository's settings, because ignored paths are left out of the count |
 | **Too large to scan with execution** | The checkout is too large to scan with **Execution** on. Nothing was charged. **Open scan settings** opens the repository's settings, where you can turn **Execution** off |
 | **The last scan failed** | The band gives the reason. Nothing was charged, and the records below are from the last scan that finished |
@@ -114,9 +115,9 @@ Click **Run full scan** on the **Next scan** card to scan the whole default bran
 A dialog asks **Run a full scan of** the project, and shows what the scan costs before you confirm:
 
 - the scan's price at the repository's size and profile, and what **Execution** adds when it's on
-- **This scan**, the total, and **Left this month, after it**
+- **This scan**, the total, and **Left this month, after it**, or **Open now, after it** while the credits [open weekly](/console/usage#credits-that-open-weekly)
 
-Before a repository's first scan, its size isn't known yet. The dialog then asks **Run the first scan of** the project, shows a table of the sizes with the price of a full scan at each, and the button reads **Count and scan**. The scan counts the repository first. If the counted price is higher than the credits left, the scan is refused and nothing is charged.
+Before a repository's first scan, its size isn't known yet. The dialog then asks **Run the first scan of** the project, shows a table of the sizes with the price of a full scan at each, and the button reads **Count and scan**. The scan counts the repository first. If the counted price is higher than the credits open now, the scan is refused and nothing is charged.
 
 Click the run button, which names the credits, to start. **Full scan queued** confirms it. The scan starts within a few minutes, after any scan your account queued before it, and the tab follows it.
 
@@ -124,7 +125,7 @@ You can run a full scan of a repository by hand once an hour. The button is unav
 
 - code security is off for the repository
 - a scan is already waiting or running
-- no credits are left this month
+- the team has no credits to spend: **No credits open now**
 - you ran one recently: **Run recently, again at** a time
 
 ---
@@ -173,9 +174,9 @@ The **Threat model draft** button shows only while code security is on for the r
 
 - the project is archived
 - a draft is already waiting or running
-- no credits are left this month
+- the team has no credits to spend: **No credits open now**
 
-It's also unavailable when the credits left this month are fewer than a draft needs, and the panel says so above it. A repository can be drafted once an hour, the console and the API counted together. Sooner, the console says **Drafted recently, again at** a time, and the button waits until then.
+It's also unavailable when the credits open now are fewer than a draft needs, and the panel says so above it. A repository can be drafted once an hour, the console and the API counted together. Sooner, the console says **Drafted recently, again at** a time, and the button waits until then.
 
 **Open pull request** is unavailable when the project is archived, the text is empty (**The text is empty**) or longer than 48 KiB (**The text is longer than 48 KiB**), or the host asked IronBee to wait (**Try again at** a time). It doesn't need credits.
 

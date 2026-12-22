@@ -52,7 +52,7 @@ Tick **Needs review** in the filter bar to list only the open pull requests Iron
 - The list reads the newest 100 open pull requests. When there are more, the box's count ends with `+`, such as `12+`, and the count at the end of the bar reads like **12 among the newest 100 open pull requests**.
 - On a project's **Code review** tab, for owners and admins, the console first asks GitHub, GitLab or Bitbucket for the repository's open pull requests. One IronBee never heard of, such as a pull request opened before the repository was connected, is listed too.
 
-In this list, the **Open Findings** cell of a pull request with no review holds a **Review** button. Click it to start the review without opening the pull request. Owners, admins and members see it. When the team's credits are used up, it's disabled and says when they reset.
+In this list, the **Open Findings** cell of a pull request with no review holds a **Review** button. Click it to start the review without opening the pull request. Owners, admins and members see it. When the team's credits are used up, it's disabled and says when more credits open.
 
 ---
 
@@ -289,7 +289,7 @@ The button is disabled, with the reason on hover, when:
 
 - the project is archived: **The project is archived**
 - code review is off: **Code review is off for this repository or for the whole account**
-- the team's credits are used up, with the date they reset
+- the team's credits are used up, with the date more credits open
 - a job is already running: **A job is already running on this pull request**
 
 Owners, admins and members see **Review now**. Billing admins don't.

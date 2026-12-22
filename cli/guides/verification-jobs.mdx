@@ -212,11 +212,11 @@ When the job is created, the CLI prints `created job <id>`. With `--timeout`, th
 A finished run prints:
 - the job's summary
 - its `checks`, `issues`, `fixes` and `reason` lists
-- a `credits` line: the credits the job used and what your team has left this month, `not charged`, or `unlimited`. When `CI` is set to any non-empty value, the team's balance is left out
+- a `credits` line: the credits the job used and what your team can spend now, `not charged`, or `unlimited`. When `CI` is set to any non-empty value, the team's balance is left out
 - a warning when the run **refused** or narrowed part of the request
 - a final banner: `PASS`, `FAIL`, `NOT APPLICABLE`, or `no verdict` with the job's status
 
-When your team is out of credits, the job isn't created: the command says when the credits reset and how to raise the allowance, and exits `1`. See [When credits run out](/cli/guides/credits#when-credits-run-out).
+When your team is out of credits, the job isn't created: the command says when more credits open and how to raise the allowance, and exits `1`. See [When credits run out](/cli/guides/credits#when-credits-run-out).
 
 | Exit code | Meaning |
 |-----------|---------|

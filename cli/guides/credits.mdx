@@ -4,7 +4,7 @@ sidebarTitle: Credits
 description: How ironbee review and ironbee verify spend your team's monthly credits, how to check the balance, and what happens when credits run out.
 ---
 
-[Code reviews](/cli/guides/code-review) and [verification jobs](/cli/guides/verification-jobs) spend one pool of credits per team, each month. The CLI tells you what a run used, and `ironbee credits` shows what your team has left. Your plan sets the monthly allowance; see [Pricing](/console/pricing). On Free, Team and Open Source, an owner or a billing admin can also [buy credits](/console/usage#buy-credits) in the console, which are spent once the monthly allowance is used up.
+[Code reviews](/cli/guides/code-review) and [verification jobs](/cli/guides/verification-jobs) spend one pool of credits per team, each month. The CLI tells you what a run used, and `ironbee credits` shows what your team has left. Your plan sets the monthly allowance; see [Pricing](/console/pricing). On Free, Team and Open Source, an owner or a billing admin can also [buy credits](/console/usage#buy-credits) in the console, which are spent after the monthly credits that are open.
 
 ---
 
@@ -24,10 +24,10 @@ While your account runs its jobs on its own model with [BYOM](/byom/overview), a
 
 | Command | What it does |
 |---------|--------------|
-| `ironbee credits` | This month's credits for your team |
+| `ironbee credits` | Your team's credits: what it used this month, and what it can spend now |
 | `ironbee credits --json` | The API's answer as JSON |
 
-It prints the month's use, the use by product, and the date the credits reset:
+It prints the month's use, what's left, the date the credits reset, and the use by product:
 
 ```
 credits   <used> of <allowance> used this month · <left> left · resets <date>
@@ -35,7 +35,15 @@ credits   <used> of <allowance> used this month · <left> left · resets <date>
           an owner or a billing admin can add seats
 ```
 
-`<left>` is what a run can still spend: what's left of the monthly allowance plus the purchased credits the team has left. With purchased credits, `<used>` can pass `<allowance>` while credits are still left. The second line shows code review and verification; the console's [Usage](/console/usage) page also shows code security.
+While your team's credits [open weekly](/console/usage#credits-that-open-weekly), as they do on Free, the first line says what's open now and what opens next:
+
+```
+credits   <used> of <allowance> used this month · <open> open now · next <n> on <date> · resets <date>
+```
+
+`next` is how many more credits open, and when. It isn't printed when no more open before the reset.
+
+`<left>` or `<open>` is what a run can spend now, purchased credits included. With purchased credits, `<used>` can pass `<allowance>` while credits are still left. The second line shows code review and verification; the console's [Usage](/console/usage) page also shows code security.
 
 The last line says how to raise the allowance, when there's a way. It doesn't mention buying credits, which an owner or a billing admin on Free, Team or Open Source can do in the console. An unlimited allowance reads `unlimited`, with no such line.
 
@@ -46,17 +54,21 @@ The last line says how to raise the allowance, when there's a way. It doesn't me
 | `--api-url <url>` | API base URL (default: the configured service domain) |
 | `--json` | Print the API's answer on stdout and nothing else |
 
+In the JSON, `left` is what can be spent now, `opensAt` is when more credits open, and `opensNext` is how many, `0` when no more open before the reset. `release` is `null` unless the credits open weekly. Its `released` is then how many have opened since the month began.
+
 The credential is resolved the same way as for [`ironbee review`](/cli/guides/code-review#where-the-review-goes-and-as-whom): the flags, the environment, the personal file and the global config, never a file inside the checkout. Outside a checkout, the flags, the environment and the global config are used. `ironbee credits` prints the balance under `CI` too. It exits `0`, or `1` on an error.
 
 ---
 
 ## Credits on each run
 
+While the credits [open weekly](/console/usage#credits-that-open-weekly), the lines below say `<n> open now` in place of what's left, and leave out the reset date. All but a review's final line then add `next <n> on <date>`, while more open before the reset.
+
 ### Code reviews
 
 | When | What the CLI prints |
 |------|---------------------|
-| `ironbee review --dry-run` | The price, with the depth, the size class and the reviewable lines, and what's left this month: `credits     <n> (Standard · L, <lines> lines) · <left> left this month`. On a follow-up, the size class and the lines are those priced, and the parenthesis adds what the price is on, such as `read delta` |
+| `ironbee review --dry-run` | The price, with the depth, the size class and the reviewable lines, and what's left: `credits     <n> (Standard · L, <lines> lines) · <left> left this month`. On a follow-up, the size class and the lines are those priced, and the parenthesis adds what the price is on, such as `read delta` |
 | The review is created | `review <id> created · <n> credits` |
 | The review ends | The final line adds the credits used and what's left: `… · <n> credits · <left> left` |
 | `ironbee review status` | The credits a finished review used, what's left, and the reset date |
@@ -66,7 +78,7 @@ A review cancelled after it started shows `(half price)` next to its credits, an
 ### Verification jobs
 
 - With `--timeout`, the `created job <id>` line also says the most credits the job can use at that timeout.
-- The finished job's report, and `ironbee verify status`, add a `credits` line: the credits used and what's left this month, `not charged`, or `unlimited`.
+- The finished job's report, and `ironbee verify status`, add a `credits` line: the credits used and what's left, `not charged`, or `unlimited`.
 
 ---
 
@@ -78,7 +90,7 @@ When `CI` is set to any non-empty value, `false` and `0` included, a run's lines
 
 ## When credits run out
 
-When your team is out of credits, purchased credits included, the API refuses to create the job with `402 CREDITS_EXHAUSTED`. The CLI says when the credits reset, how many are left, and how to raise the allowance, then exits `1`:
+When your team has no credits to spend, purchased credits included, the API refuses to create the job with `402 CREDITS_EXHAUSTED`. The CLI says `out of credits for now, more open on <date>`, how many are open now, and how to raise the allowance, then exits `1`:
 
 | The line ends with | Who can act |
 |--------------------|-------------|
@@ -89,16 +101,17 @@ When your team is out of credits, purchased credits included, the API refuses to
 
 On Free, Team and Open Source, an owner or a billing admin can also [buy credits](/console/usage#buy-credits) in the console, unless IronBee sets the account's credits by contract.
 
-A review the team can't afford in full reads `not enough credits left this month for this review`. A job that's refused for credits when it starts fails with `credits_exhausted` and says why. Under `CI`, the numbers are left out, and so is a hint about an unpaid invoice.
+A review that costs more than the team can spend now reads `not enough credits open now for this review, more open on <date>`. A job that's refused for credits when it starts fails with `credits_exhausted` and says why. Under `CI`, the numbers are left out, and so is a hint about an unpaid invoice.
 
 With `--json`, the failure envelope carries the numbers as `error.credits`, next to `error.code`. `ironbee verify` and `ironbee credits` also give the HTTP `status`; `ironbee review` doesn't:
 
 ```json
 { "error": { "status": 402, "code": "CREDITS_EXHAUSTED", "message": "…",
-             "credits": { "left": 0, "allowance": "…", "resetsAt": "…", "topUp": "add_seats" } } }
+             "credits": { "left": 0, "allowance": "…", "resetsAt": "…", "opensAt": "…", "topUp": "add_seats" } } }
 ```
 
-- `left` counts purchased credits too; `allowance` is the monthly allowance alone.
+- `left` is what can be spent now, purchased credits included. `allowance` is the monthly allowance alone.
+- `opensAt` is when more credits open, and `resetsAt` is when the month's credits reset. They differ only while the credits open weekly.
 - `needed` appears only on a code review, whose price is known before it's created.
 - `topUp` is `add_seats`, `upgrade`, `pay_invoice`, `contact`, or `null` when there's no way up.
 

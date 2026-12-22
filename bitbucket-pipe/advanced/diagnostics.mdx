@@ -49,7 +49,7 @@ Set `VERBOSE: "true"` to log each tool call's response, the prompt, the artifact
 | **No verification ran** with `PROJECT_ARCHIVED` | The project is archived in the console | Unarchive it, or report to another project with `IRONBEE_PROJECT` |
 | **No verification ran** with `TARGET_OUTSIDE_ENVIRONMENT_DOMAIN` | `APP_URL` is outside the Domain properties of the environment in `IRONBEE_ENVIRONMENT` | Point `APP_URL` at a host inside those domains, or change the environment's domains |
 | **No verification ran** with `ENVIRONMENT_DOMAIN_NO_TUNNEL` | An app in the pipe was verified against an environment that has Domain properties | Verify a deployed URL instead, or use an environment without domains |
-| **No verification ran** with `CREDITS_EXHAUSTED` | The team's credits for the month are used up | See [Credit usage](/console/usage) |
+| **No verification ran** with `CREDITS_EXHAUSTED` | The team's credits are used up for now | See [When credits run out](/console/usage#when-credits-run-out) |
 | The report's **No verification ran** banner names a code but no reason | The pipe's report carries the code only | The step log has the full message, in the line "verification did not produce a job" |
 | The run fails with "speaks TLS" | The app in the pipe answers with HTTPS | Serve the app over plain HTTP on `APP_PORT` |
 | The app runs under Docker Compose, but the tunnel finds nothing | `APP_URL` points at `localhost`, while the app publishes its ports on the step's Docker service | Set `APP_URL` to `http://host.docker.internal:<port>`. See [Docker Compose](/bitbucket-pipe/guides/verifying-your-app#docker-compose) |

@@ -26,7 +26,7 @@ description: Review your branch with ironbee review before you open a pull reque
 - IronBee can reach the repository the review targets: the GitHub App is installed for it, its GitLab group is connected, or its Bitbucket workspace is connected. Otherwise the API refuses it with `GITHUB_INSTALLATION_MISSING` on GitHub, or `VCS_NOT_CONNECTED` on GitLab or Bitbucket, where the CLI adds that the group, or the workspace, needs connecting in the IronBee console. Either way, the CLI lists your checkout's remotes on github.com, gitlab.com, bitbucket.org and your account's GitHub and GitLab hosts, by host, so you can pick another with `--remote`.
 - You're signed in with [`ironbee login`](/cli/guides/authentication), or a credential comes from the environment. See [Where the review goes, and as whom](#where-the-review-goes-and-as-whom).
 - With an OAuth token, your [role](/console/roles) in the account is owner, admin or member. A billing admin's token can't start or cancel a review: the API refuses it with `FORBIDDEN`. `--dry-run` works for every role, and the account API key isn't tied to a role.
-- Your team has [credits](/cli/guides/credits) left this month.
+- Your team has [credits](/cli/guides/credits) to spend.
 - git 2.25 or later, and the full history: in a shallow clone, run `git fetch --unshallow` first.
 
 ---
