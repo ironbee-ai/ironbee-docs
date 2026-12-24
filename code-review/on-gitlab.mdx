@@ -62,6 +62,7 @@ A review sets a commit status named **IronBee review** on the commit it reviewed
 | GitHub check conclusion | GitLab status |
 |-------------------------|---------------|
 | In progress | Running |
+| Waiting for [the next review](/code-review/on-github#while-a-push-waits) | Pending |
 | Success | Passed |
 | Action required | Failed |
 | Neutral | Passed |
@@ -78,7 +79,7 @@ What the status does to a merge depends on the project's **Pipelines must succee
 | **Pipelines must succeed** | **Block merges** | What IronBee does |
 |----------------------------|------------------|-------------------|
 | On | Off, the default | IronBee writes no new status, and releases any status of its own that is running or failed as passed, with the description **IronBee review · not holding this merge**. It never holds the merge. Its findings stay in the comments and the summary note |
-| On | On | A running review or verification holds the merge until it ends, and a blocking result holds it until it's fixed. **Block merging when** set to **Never** lifts the result, but not the hold while a review runs |
+| On | On | A running review or verification, or a push [waiting for its review](/code-review/on-github#while-a-push-waits), holds the merge until the review or verification ends, and a blocking result holds it until it's fixed. **Block merging when** set to **Never** lifts the result, but not the hold while a review runs |
 | Off | Either | IronBee writes its statuses. They don't stop a manual merge, but a merge request set to auto-merge waits while a review runs and stops at a failed status. **Block merging when** set to **Never** lifts a review's result |
 
 With **Block merges** off, on a project with **Pipelines must succeed**, a failed status from an earlier review clears at the next review, a reply under a finding, a resolved thread or a push. **Block merges** is on the account's **Code review** settings as **Block merges on GitLab**, and on each GitLab repository's. See [Code review settings](/code-review/settings).

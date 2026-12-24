@@ -31,7 +31,7 @@ To stop reviewing one repository, an owner or admin opens the project's **Settin
 
 ## What starts a review
 
-- **A pull request opens, or gets a new push.** **Automatic reviews** decides which of these start a review: **On open and every push** (the default), **On open only**, or **Only when asked**. By default, a draft waits until it's ready for review, and a pull request opened by a bot isn't reviewed.
+- **A pull request opens, or gets a new push.** **Automatic reviews** decides which of these start a review: **On open and every push** (the default), **On open only**, or **Only when asked**. By default, a draft waits until it's ready for review, and a pull request opened by a bot isn't reviewed. After five automatic follow-up reviews, IronBee pauses the ones a push starts until you comment `@ironbee-ai resume`. The settings change that number, and can also [space reviews out](/code-review/on-github#space-out-and-pause-automatic-reviews).
 - **You ask for one.** Comment `@ironbee-ai review` on the pull request or merge request, on GitHub, GitLab or Bitbucket. On GitLab, the group's IronBee account, `@ironbee-<group path> review`, works too. On a GHE.com tenant or a GitHub Enterprise Server, mention the App's slug: `@ironbee-ai` with the default App name. You can also click **Review now** on its page in the console, or **Review** on a pull request that [needs review](/code-review/pull-requests).
 
 A follow-up review reads only what changed since the last one, and answers the threads it opened before. See [Code review on GitHub](/code-review/on-github), [Code review on GitLab](/code-review/on-gitlab) and [Code review on Bitbucket](/code-review/on-bitbucket).

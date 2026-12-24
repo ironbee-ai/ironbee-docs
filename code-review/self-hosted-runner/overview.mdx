@@ -172,6 +172,7 @@ A self-hosted run takes the [code review settings](/code-review/settings) of the
 | **Review depth**, **Focus areas**, **Extra checks**, **Comment on findings of**, **Comment language** | Apply |
 | **Pull request summary**, **Suggested fixes**, **Diagrams** | Apply |
 | **Automatic reviews**, **Draft pull requests**, **Pull requests opened by bots** | Apply. The runner checks them against the pull request itself, and tells IronBee only which one stopped a run |
+| **Time between automatic reviews**, **Pause automatic reviews after**, **Pause automatic reviews once the pull request can merge** | Don't apply: the runner reviews every push the other settings allow, until someone comments `@ironbee-ai pause` |
 | **Target branches**, **Skip by label**, **Skip by title**, **Paths to ignore** | Apply, from the repository's project. Bitbucket has no labels |
 | **Block merging when** | Applies, through the **Code Review Result** status |
 | **Block merges** | Applies on GitLab |

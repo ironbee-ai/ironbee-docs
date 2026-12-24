@@ -115,13 +115,18 @@ The switch takes effect at once, apart from **Save changes**. Owners and admins 
 |---------|---------|---------|--------------|
 | **Review new repositories automatically** | On, Off | On | Account page only. When a repository is connected, IronBee starts reviewing its pull requests right away |
 | **Automatic reviews** | **On open and every push**, **On open only**, **Only when asked** | **On open and every push** | When a review starts by itself. Reopening a pull request and marking a draft ready count as opening it. `@ironbee-ai review` and **Review now** always work |
+| **Time between automatic reviews** | **Off**, **10 minutes**, **15 minutes**, **30 minutes**, **1 hour** | **Off** | A push's review waits until this long after the last review started, and reads every push made meanwhile |
+| **Pause automatic reviews after** | **3 follow-up reviews**, **5 follow-up reviews**, **10 follow-up reviews**, **Never** | **5 follow-up reviews** | After this many automatic follow-up reviews of a pull request, IronBee stops reviewing its pushes until someone comments `@ironbee-ai resume` |
+| **Pause automatic reviews once the pull request can merge** | On, Off | Off | Stops reviewing the pushes to a pull request once a review leaves nothing open that reaches **Block merging when**. Not shown while **Block merging when** is **Never** |
 | **Draft pull requests** | **Wait until ready**, **Review drafts too** | **Wait until ready** | Whether a draft gets automatic reviews |
 | **Pull requests opened by bots** | **Not reviewed**, **Reviewed** | **Not reviewed** | Dependency updates and the like. A person's push to a bot's pull request is reviewed either way |
 
+The two pauses and the time between reviews apply while **Automatic reviews** is **On open and every push**, and only to automatic reviews: a person who asks always gets one. See [Space out and pause automatic reviews](/code-review/on-github#space-out-and-pause-automatic-reviews) for what the pull request shows meanwhile.
+
 On a repository's page, this group also holds [Target branches, Skip by label and Skip by title](#repository-only-lists).
 
-<img className="ib-shot ib-shot-light" src="/images/console/code-review/settings-triggers-light.png" alt="The account Code review page marked All repositories, with the section tabs and the Triggers section: Review new repositories automatically, Automatic reviews, Draft pull requests and Pull requests opened by bots" />
-<img className="ib-shot ib-shot-dark" src="/images/console/code-review/settings-triggers-dark.png" alt="The account Code review page marked All repositories, with the section tabs and the Triggers section: Review new repositories automatically, Automatic reviews, Draft pull requests and Pull requests opened by bots" />
+<img className="ib-shot ib-shot-light" src="/images/console/code-review/settings-triggers-light.png" alt="The When a review runs group on the account's Code review page, with Pause automatic reviews after open on its explanation and its four choices" />
+<img className="ib-shot ib-shot-dark" src="/images/console/code-review/settings-triggers-dark.png" alt="The When a review runs group on the account's Code review page, with Pause automatic reviews after open on its explanation and its four choices" />
 
 ---
 

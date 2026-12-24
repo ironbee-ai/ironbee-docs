@@ -66,6 +66,7 @@ A review sets a build status named **IronBee review** on the commit it reviewed,
 | GitHub check conclusion | Bitbucket build status |
 |-------------------------|------------------------|
 | In progress | In progress |
+| Waiting for [the next review](/code-review/on-github#while-a-push-waits) | In progress |
 | Success | Successful |
 | Action required | Failed |
 | Neutral | Successful |
@@ -103,7 +104,7 @@ Once both are on, the pull request's last commit decides:
 
 | On the last commit | The merge |
 |--------------------|-----------|
-| An IronBee review or verification is running | Waits |
+| An IronBee review or verification is running, or a push [waits for its review](/code-review/on-github#while-a-push-waits) | Waits |
 | An IronBee review or verification failed | Is refused |
 | An IronBee review or verification ended without failing: it passed, had nothing to say, was cancelled, or met an error on IronBee's side | Isn't held by IronBee's status, which is successful |
 | The pipeline that runs the [Bitbucket Pipe](/bitbucket-pipe/guides/running-in-pipelines#the-step-result) or the [self-hosted runner](/code-review/self-hosted-runner/bitbucket) is running, or failed | Waits, or is refused |

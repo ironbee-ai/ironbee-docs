@@ -60,7 +60,7 @@ In this list, the **Open Findings** cell of a pull request with no review holds 
 
 | Column | What it shows |
 |--------|---------------|
-| **Pull Request** | The pull request's state icon (open, merged or closed, with a dashed icon for a draft), its number and title. **paused** marks a pull request whose reviews are paused |
+| **Pull Request** | The pull request's state icon (open, merged or closed, with a dashed icon for a draft), its number and title. **paused** marks a pull request whose automatic reviews are paused, and hovering over it says why. **next review** with a time marks one with a push that [waits for its review](/code-review/on-github#while-a-push-waits) |
 | **Repository** | Sidebar list only. The repository the pull request belongs to |
 | **Author** | The GitHub login that opened it |
 | **Branches** | The head branch and the base branch it merges into |
@@ -101,7 +101,8 @@ For **Changes requested** and **Passed**, the detail line names the commit the c
 |-------------|-----|
 | **a draft** | The pull request is a draft. Whether drafts are reviewed is the **Draft pull requests** setting |
 | **a bot's pull request** | A bot opened it. Whether bots' pull requests are reviewed is the **Pull requests opened by bots** setting |
-| **reviews paused** | Someone paused IronBee's reviews on this pull request from GitHub. See [Code review on GitHub](/code-review/on-github) |
+| **reviews paused** | Automatic reviews are paused on this pull request, by a person's comment or by the repository's settings. See [When reviews pause](/code-review/on-github#when-reviews-pause) |
+| **automatic reviews were paused** | The newest push came while automatic reviews were paused, so it wasn't reviewed |
 | **no review yet** | IronBee hasn't published a review of this pull request |
 
 ---
@@ -164,7 +165,8 @@ The page's title is the pull request's number and title. The line under it gives
 - the head and base branches
 - when it was opened, or merged
 - when it was last updated
-- **paused**, when reviews are paused on it
+- **Automatic reviews paused** and why, when they're paused on it: **paused by a person**, **the follow-up review limit was reached** or **the pull request can merge**
+- **Next review at** a time, when a push [waits for its review](/code-review/on-github#while-a-push-waits)
 - **Open on GitHub**
 
 If GitHub hasn't sent the pull request's details yet, the line says **GitHub has not described this pull request yet**.
@@ -275,7 +277,7 @@ A value the repository sets for itself, rather than taking the account's, is mar
 | **Review what changed** | Reviews what changed since the last review, as a push would |
 | **Full review** | Reads every file of the pull request again |
 
-A review you ask for runs even when reviews are paused on the pull request. It spends the account's credits; see [Pricing](/console/pricing).
+A review you ask for runs even when reviews are paused on the pull request, and right away when a push waits for its review. It spends the account's credits; see [Pricing](/console/pricing).
 
 After you pick one, a message confirms what happened:
 

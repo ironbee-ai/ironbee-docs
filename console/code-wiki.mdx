@@ -5,7 +5,7 @@ description: IronBee writes a wiki of each connected GitHub, GitLab or Bitbucket
 keywords: ["repository documentation", "codebase wiki", "architecture overview", "onboarding docs"]
 ---
 
-IronBee writes a wiki of each GitHub repository the [IronBee GitHub App](/integrations/github) covers, and of each repository you pick in a [connected GitLab group](/integrations/gitlab) or [Bitbucket workspace](/integrations/bitbucket). It reads the repository's default branch and writes pages that explain the code: what the repository does, where to start, how its parts depend on each other, and one page for each area of the code. As pull requests or merge requests merge, the wiki is written again. Writing the wiki uses no credits. While your account runs its jobs on its own model with [BYOM](/byom/overview), the wiki is written on that model. Repositories on a [GitHub Enterprise](/integrations/github-enterprise) host or a [GitLab Self-Managed or Dedicated](/integrations/gitlab-self-managed) instance registered to your account get a wiki too, and its links open on that host.
+IronBee writes a wiki of each GitHub repository the [IronBee GitHub App](/integrations/github) covers, and of each repository you pick in a [connected GitLab group](/integrations/gitlab) or [Bitbucket workspace](/integrations/bitbucket). It reads the repository's default branch and writes pages that explain the code: what the repository does, where to start, how its parts depend on each other, one page for each area of the code, and one for each topic that runs through it. As pull requests or merge requests merge, the wiki is written again. Writing the wiki uses no credits. While your account runs its jobs on its own model with [BYOM](/byom/overview), the wiki is written on that model. Repositories on a [GitHub Enterprise](/integrations/github-enterprise) host or a [GitLab Self-Managed or Dedicated](/integrations/gitlab-self-managed) instance registered to your account get a wiki too, and its links open on that host.
 
 The wiki is on each project's **Code wiki** tab, after **Code review**. The project's card on the [Projects](/console/projects) page shows how many pages it has and when it was written. To choose which repositories get a wiki and in which language, see [Code wiki settings](/console/code-wiki-settings).
 
@@ -26,7 +26,7 @@ Each page shows the commit it was written from and when, such as **from b317e16 
 
 ## The pages
 
-The page list on the left groups the pages under **Start here**, **Architecture** and **Areas**. Type in **Filter pages** to narrow it. On a narrow screen, the list becomes a menu at the top that shows the current page's title.
+The page list on the left groups the pages under **Start here**, **Architecture**, **Topics** and **Areas**, with the [parts of a large area](#areas) under it. Type in **Filter pages** to narrow it. On a narrow screen, the list becomes a menu at the top that shows the current page's title.
 
 <img className="ib-shot ib-shot-light" src="/images/console/code-wiki/wiki-overview-light.png" alt="The Code wiki tab on the Overview page, with the page list, the At a glance counts and languages, and the start of the summary" />
 <img className="ib-shot ib-shot-dark" src="/images/console/code-wiki/wiki-overview-dark.png" alt="The Code wiki tab on the Overview page, with the page list, the At a glance counts and languages, and the start of the summary" />
@@ -56,19 +56,36 @@ For someone new to the repository:
 How the repository's areas fit together:
 
 - **The areas and how they depend on each other:** a diagram of the areas, with an edge for each dependency, such as imports or HTTP calls. On a large repository, it draws the strongest edges of each kind and says how many it left out.
-- **Areas:** every area with its purpose, its paths and its size in files and lines.
+- **Areas:** every area, and the parts of a large one, with its purpose, its paths and its size in files and lines.
 - **Areas at a glance:** how many commands and configuration files each area has.
 - **Flows:** the paths that cross areas, step by step, each step linked to the code it runs.
 
 <img className="ib-shot ib-shot-light" src="/images/console/code-wiki/wiki-architecture-light.png" alt="The Architecture page with the diagram of how the areas depend on each other and the Areas table" />
 <img className="ib-shot ib-shot-dark" src="/images/console/code-wiki/wiki-architecture-dark.png" alt="The Architecture page with the diagram of how the areas depend on each other and the Areas table" />
 
+### Topics
+
+A topic follows one subject through the code from start to end, such as how an order gets from the cart to the warehouse. Most run across several areas, so no area's page tells them whole. A topic's page opens with the question it answers and **Runs through**, the areas it touches. Then come:
+
+- **What it is** and **How it works**
+- **What it keeps:** the data behind it
+- **Where it lives:** the files to look at
+- **How to change it** and **Where to be careful**
+- **Flows**, drawn step by step
+
+<img className="ib-shot ib-shot-light" src="/images/console/code-wiki/wiki-topic-light.png" alt="A topic page with the question it answers, the areas it runs through, its sections with source marks and a flow drawn step by step" />
+<img className="ib-shot ib-shot-dark" src="/images/console/code-wiki/wiki-topic-dark.png" alt="A topic page with the question it answers, the areas it runs through, its sections with source marks and a flow drawn step by step" />
+
+IronBee picks the topics from the code. A repository with a single area has none.
+
 ### Areas
 
-An area is one part of the repository, such as a service, an app, the infrastructure or the docs. Each area has its own page under **Areas**, and keeps the same color on every page.
+An area is one part of the repository, such as a service, an app, the infrastructure or the docs. Each area has its own page under **Areas**, and keeps the same color on every page. A large area is divided into parts. Each part has a page of its own, listed under its area, that starts with **Part of** and the area's name.
 
 - **Under the title:** what the area does, its paths, its size, its activity in the last 90 days, and its test framework.
 - **Summary:** **What it is for**, **How it works**, **How it fits in** and **Where things are**.
+- **Parts**, on a divided area: each part with what it does.
+- **Topics through this area:** links to the topics that touch it.
 - **Files to open first**, each with why.
 - **Important flows**, drawn step by step.
 - **Where to be careful:** what's easy to break, and why.
@@ -77,7 +94,7 @@ An area is one part of the repository, such as a service, an app, the infrastruc
 <img className="ib-shot ib-shot-light" src="/images/console/code-wiki/wiki-area-light.png" alt="An area page with its description, paths and activity, the summary with source marks, and the On this page list" />
 <img className="ib-shot ib-shot-dark" src="/images/console/code-wiki/wiki-area-dark.png" alt="An area page with its description, paths and activity, the summary with source marks, and the On this page list" />
 
-The areas are decided again on every run. If an area you had open is gone, the tab says **This page is no longer in the wiki**; pick a page from the list.
+The areas and topics can change from one run to the next. If a page you had open is gone, the tab says **This page is no longer in the wiki**; pick a page from the list.
 
 ---
 
@@ -109,7 +126,7 @@ The link shows every page of the wiki: how the repository is laid out, its file 
 
 1. Click **Share**, next to **Refresh**.
 2. **Share this wiki** says what the link shows. Click **Create public link**.
-3. Click **Copy link** to copy the address, or **Open** to open it in a new tab.
+3. Click **Copy link** to copy the address, or **Open page** to open it in a new tab.
 
 <img className="ib-shot ib-shot-light" src="/images/console/code-wiki/wiki-share-create-light.png" alt="The Share this wiki dialog before sharing is on, with what the link shows and the Create public link button" />
 <img className="ib-shot ib-shot-dark" src="/images/console/code-wiki/wiki-share-create-dark.png" alt="The Share this wiki dialog before sharing is on, with what the link shows and the Create public link button" />
@@ -120,12 +137,44 @@ While the wiki is shared, the button reads **Public link**. Members and billing 
 
 ### Turn sharing off
 
-Click **Public link** to open the dialog again. It shows the address with **Copy link** and **Open**, the day sharing was turned on, and **Turn off sharing**.
+Click **Public link** to open the dialog again. It shows the address with **Copy link** and **Open page**, the day sharing was turned on, [an image for the README](#show-the-wiki-in-the-readme) and **Turn off sharing**.
 
-<img className="ib-shot ib-shot-light" src="/images/console/code-wiki/wiki-share-manage-light.png" alt="The Share this wiki dialog while sharing is on, with the Public link address, Copy link, Open, the date it was created and Turn off sharing" />
-<img className="ib-shot ib-shot-dark" src="/images/console/code-wiki/wiki-share-manage-dark.png" alt="The Share this wiki dialog while sharing is on, with the Public link address, Copy link, Open, the date it was created and Turn off sharing" />
+<img className="ib-shot ib-shot-light" src="/images/console/code-wiki/wiki-share-manage-light.png" alt="The Share this wiki dialog while sharing is on, with the Public link address, Copy link and Open page, the Show it in the README section with its designs, choices, preview and line to copy, and Turn off sharing" />
+<img className="ib-shot ib-shot-dark" src="/images/console/code-wiki/wiki-share-manage-dark.png" alt="The Share this wiki dialog while sharing is on, with the Public link address, Copy link and Open page, the Show it in the README section with its designs, choices, preview and line to copy, and Turn off sharing" />
 
 **Turn off sharing** asks you to confirm first. The link then stops working for everyone who has it.
+
+### Show the wiki in the README
+
+While the wiki is shared, the same dialog makes one image that sums it up, for the repository's README. Click **Public link** and go to **Show it in the README**:
+
+1. Pick a **Design**: **Underground**, **Metro** or **Desktop**.
+2. When the wiki has more than one flow across its areas, pick the one the image follows under **Main flow**. At first it's the flow through the most areas.
+3. Under **What it shows**, choose whether the image has the **Links between areas**, the **Line counts** and the **Steps of the flow**.
+4. Under **In the README**, choose whether the image is **Open at first**. Readers open and close it with a click either way.
+5. Click **Copy line** and paste the line into the README.
+
+<Tabs>
+<Tab title="Underground">
+Each area is a place in a city, and a train carries one flow from area to area.
+
+<img src="/images/console/code-wiki/readme-underground.svg" alt="The Underground design: the repository's areas as a building and the stations of a metro under it, with the numbered steps of one flow" />
+</Tab>
+<Tab title="Metro">
+Each flow is a line and each area a station, with up to three flows at once.
+
+<img src="/images/console/code-wiki/readme-metro.svg" alt="The Metro design: a metro map with a station for each area, and the steps of the red line under it" />
+</Tab>
+<Tab title="Desktop">
+Each area is an icon on an old computer's desktop, and a pointer drags one flow's files from area to area.
+
+<img src="/images/console/code-wiki/readme-desktop.svg" alt="The Desktop design: an old computer's desktop with an icon for each area and windows with the flow's steps and the line counts" />
+</Tab>
+</Tabs>
+
+A click on the image opens the wiki's public page. You paste the line once: the image is drawn from the wiki as it is now, so it changes when the wiki does. GitHub shows its own copy of the image, so a change can take a few hours to appear there.
+
+While the link opens no wiki, the image says **No wiki is shared at this address yet**. It never shows as a broken picture.
 
 ### What a visitor sees
 
