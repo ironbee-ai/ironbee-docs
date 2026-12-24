@@ -38,7 +38,7 @@ Click a row in either list to open its [pull request page](#the-pull-request-pag
 - **Number or title** finds a pull request by its number, with or without `#`, or by words from its title.
 - **Repositories** (sidebar list only) and **States** (**Open**, **Merged**, **Closed**) take several values at once. Each option shows how many pull requests it has.
 - **Author** and **Base branch** take one value. Pick it from the menu, which shows each one's count, or type a GitHub login or a branch name. **Any author** and **Any branch** clear them.
-- **Needs review** shows only the open pull requests whose **Review** column reads **Not reviewed**, and those whose first review is running. See [Pull requests that need a review](#pull-requests-that-need-a-review).
+- **Needs review** shows only the open pull requests whose **Review** column reads **Not reviewed**, and those whose first review is running or waiting. See [Pull requests that need a review](#pull-requests-that-need-a-review).
 - **Clear filters** resets them all. The count at the end of the bar says how many pull requests are left, such as **12 of 40 pull requests**.
 
 In the sidebar list, click a repository's name in a row to show only that repository's pull requests.
@@ -48,7 +48,7 @@ In the sidebar list, click a repository's name in a row to show only that reposi
 Tick **Needs review** in the filter bar to list only the open pull requests IronBee hasn't reviewed, and those whose newest push wasn't reviewed because [automatic reviews were paused](/code-review/on-github#when-reviews-pause), whatever the dates. A paused pull request where an open finding still blocks the merge reads **Changes requested** and isn't listed. The box shows how many there are.
 
 - The date filter is hidden and **States** is disabled, since the list holds open pull requests only.
-- A pull request whose first review is running stays listed until the review ends.
+- A pull request whose first review is running or waiting stays listed until the review ends.
 - The list reads the newest 100 open pull requests. When there are more, the box's count ends with `+`, such as `12+`, and the count at the end of the bar reads like **12 among the newest 100 open pull requests**.
 - On a project's **Code review** tab, for owners and admins, the console first asks GitHub, GitLab or Bitbucket for the repository's open pull requests. One IronBee never heard of, such as a pull request opened before the repository was connected, is listed too.
 
@@ -84,7 +84,8 @@ The **Review** column, and the band on the pull request page, show one of these 
 
 | Review | Detail line | Meaning |
 |--------|-------------|---------|
-| **Reviewing** | **started 2m ago** | A review is running, or a push [waits for its review](/code-review/on-github#while-a-push-waits). **next review** beside the title marks the second |
+| **Reviewing** | **started 2m ago** | A review is queued or running |
+| **Waiting** | **for the next review** | A push [waits for its review](/code-review/on-github#while-a-push-waits), and no other review is running. **next review** beside the title says when it starts |
 | **Changes requested** | **on a1b2c3d** | IronBee's check on GitHub is blocking: an open finding reaches the repository's merge block severity |
 | **Passed** | **on a1b2c3d** | IronBee's check passed: no open finding reaches the merge block severity |
 | **Could not complete** | **the review could not finish** | The review failed or gave up, and the check says so |
@@ -251,7 +252,7 @@ Each job shows its kind, its status, and a line with what started it, what came 
 
 What came of a job reads **4 comments** or **2 answers**, the reviewer's own word for the run, or why it failed. A cancelled job adds nothing there. A job that met a failure of your BYOM endpoint shows what the endpoint answered under its line, with **BYOM settings**; see [When a job fails](/byom/when-a-job-fails).
 
-The status is one of **queued**, **starting**, **running**, **publishing**, **succeeded**, **failed** or **cancelled**. A job that hasn't ended has a **Cancel** link; see [Cancel a job](#cancel-a-job).
+The status is one of **queued**, **starting**, **running**, **publishing**, **succeeded**, **failed** or **cancelled**. The review of a push that [waits](/code-review/on-github#while-a-push-waits) reads **waiting**, with the time it starts. A job that hasn't ended has a **Cancel** link; see [Cancel a job](#cancel-a-job).
 
 ### In effect for the next review
 
@@ -282,7 +283,7 @@ A review you ask for runs even when reviews are paused on the pull request. It s
 After you pick one, a message confirms what happened:
 
 - **Review queued**: **IronBee reads the pull request and posts what it finds on GitHub.** The job appears at the top of the rail as **Review** with **asked · from the console**, and the band and the list's **Review** column read **Reviewing**.
-- **A review is already queued**: the review already waiting covers your ask, and nothing more was queued.
+- **A review is already queued**: that review covers your ask, and nothing more was queued.
 - **A review is already running**: ask again once it has ended.
 
 If the review can't start, **Couldn't start the review** says why: code review is off for the repository or for the [account](/code-review/settings#turn-code-review-off-for-the-account), the team's credits are used up, or too many reviews were started in a minute.
@@ -292,7 +293,9 @@ The button is disabled, with the reason on hover, when:
 - the project is archived: **The project is archived**
 - code review is off: **Code review is off for this repository or for the whole account**
 - the team's credits are used up, with the date more credits open
-- a job is already running, or a push waits for its review: **A job is already running on this pull request**. To have a waiting push reviewed now, comment `@ironbee-ai review`
+- a job is already running: **A job is already running on this pull request**
+
+A push that [waits for its review](/code-review/on-github#while-a-push-waits) doesn't disable the button. The review you ask for starts right away and covers the waiting push.
 
 Owners, admins and members see **Review now**. Billing admins don't.
 
@@ -358,7 +361,7 @@ With no findings, the list says why:
 | The list says | When |
 |---------------|------|
 | **Reviewing this pull request**, **Findings show up here once the review ends.** | A review is running |
-| **Looks good to me**, with the commit IronBee reviewed and **found nothing to change** | The pull request's status is **Passed** or **Reviewed** |
+| **Looks good to me**, with the commit IronBee reviewed and **found nothing to change** | The pull request's status is **Passed** or **Reviewed**, or it's **Waiting** and its last review ended as one of these |
 | **No findings on this pull request** | Anything else: IronBee hasn't published a review here, or it had nothing to say |
 
 When the filters hide every finding, the list says **No finding matches these filters**.
