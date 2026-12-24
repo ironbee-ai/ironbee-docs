@@ -72,7 +72,7 @@ A review sets a build status named **IronBee review** on the commit it reviewed,
 | Neutral | Successful |
 | Cancelled | Successful |
 
-The status's description is the check's title on GitHub, such as `3 findings · 1 high · 2 low`, `Nothing to add` or **IronBee review · too large to review**. See [When the review is done](/code-review/on-github#when-the-review-is-done) for the titles. A status that would read only **IronBee review** adds the first line of the check's summary, such as **IronBee review · retracted**. A running status shows no progress.
+The status's description is the check's title on GitHub, such as `3 findings · 1 high · 2 low`, `Nothing to add` or **IronBee review · too large to review**. See [When the review is done](/code-review/on-github#when-the-review-is-done) for the titles. A status that would read only **IronBee review** adds the first line of the check's summary, such as **IronBee review · retracted**. A running status shows no progress, and a waiting one adds when the next review starts.
 
 A neutral or cancelled outcome is successful on Bitbucket, so it never fails a build. Only an open finding that reaches **Block merging when** turns the status to failed, counted at its severity now: the newest rating a later review gave it, or else the one it was written with. See [Conclusions](/code-review/on-github#conclusions).
 
@@ -82,7 +82,7 @@ IronBee always writes its build statuses on Bitbucket. The **Block merges** sett
 
 The status counts toward Bitbucket's merge check **Minimum number of successful builds for the last commit**, set in a branch restriction's merge settings:
 - On every plan, a running or failed **IronBee review** status shows as a warning on the pull request.
-- On a Premium plan, where the merge check is turned on and enforced, it holds the merge: a running review until it ends, and a blocking result until it's fixed.
+- On a Premium plan, where the merge check is turned on and enforced, it holds the merge: a running or waiting review until it ends, and a blocking result until it's fixed.
 
 **Block merging when** decides which findings make the result blocking. Set to **Never**, a review's result never fails the status. See [Code review settings](/code-review/settings).
 

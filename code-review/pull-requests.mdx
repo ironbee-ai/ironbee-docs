@@ -38,21 +38,21 @@ Click a row in either list to open its [pull request page](#the-pull-request-pag
 - **Number or title** finds a pull request by its number, with or without `#`, or by words from its title.
 - **Repositories** (sidebar list only) and **States** (**Open**, **Merged**, **Closed**) take several values at once. Each option shows how many pull requests it has.
 - **Author** and **Base branch** take one value. Pick it from the menu, which shows each one's count, or type a GitHub login or a branch name. **Any author** and **Any branch** clear them.
-- **Needs review** shows only the open pull requests IronBee hasn't reviewed. See [Pull requests that need a review](#pull-requests-that-need-a-review).
+- **Needs review** shows only the open pull requests whose **Review** column reads **Not reviewed**. See [Pull requests that need a review](#pull-requests-that-need-a-review).
 - **Clear filters** resets them all. The count at the end of the bar says how many pull requests are left, such as **12 of 40 pull requests**.
 
 In the sidebar list, click a repository's name in a row to show only that repository's pull requests.
 
 ### Pull requests that need a review
 
-Tick **Needs review** in the filter bar to list only the open pull requests IronBee hasn't reviewed, whatever the dates. The box shows how many there are.
+Tick **Needs review** in the filter bar to list only the open pull requests IronBee hasn't reviewed, and those whose newest push wasn't reviewed because [automatic reviews were paused](/code-review/on-github#when-reviews-pause), whatever the dates. The box shows how many there are.
 
 - The date filter is hidden and **States** is disabled, since the list holds open pull requests only.
 - A pull request whose first review is running stays listed until the review ends.
 - The list reads the newest 100 open pull requests. When there are more, the box's count ends with `+`, such as `12+`, and the count at the end of the bar reads like **12 among the newest 100 open pull requests**.
 - On a project's **Code review** tab, for owners and admins, the console first asks GitHub, GitLab or Bitbucket for the repository's open pull requests. One IronBee never heard of, such as a pull request opened before the repository was connected, is listed too.
 
-In this list, the **Open Findings** cell of a pull request with no review holds a **Review** button. Click it to start the review without opening the pull request. Owners, admins and members see it. When the team's credits are used up, it's disabled and says when more credits open.
+In this list, the **Open Findings** cell of each pull request holds a **Review** button. Click it to start the review without opening the pull request. Owners, admins and members see it. When the team's credits are used up, it's disabled and says when more credits open.
 
 ---
 
@@ -84,14 +84,14 @@ The **Review** column, and the band on the pull request page, show one of these 
 
 | Review | Detail line | Meaning |
 |--------|-------------|---------|
-| **Reviewing** | **started 2m ago** | A review is running |
+| **Reviewing** | **started 2m ago** | A review is running, or a push [waits for its review](/code-review/on-github#while-a-push-waits). **next review** beside the title marks the second |
 | **Changes requested** | **on a1b2c3d** | IronBee's check on GitHub is blocking: an open finding reaches the repository's merge block severity |
 | **Passed** | **on a1b2c3d** | IronBee's check passed: no open finding reaches the merge block severity |
 | **Could not complete** | **the review could not finish** | The review failed or gave up, and the check says so |
 | **Cancelled** | **the review was stopped** | The review was cancelled before it finished |
 | **Retracted** | **taken back** | IronBee took back everything it had posted on the pull request |
 | **Reviewed** | **no check written** | IronBee published a review but wrote no check |
-| **Not reviewed** | The reason | No review was published. The reasons are below |
+| **Not reviewed** | The reason | No review was published, or the newest push came while automatic reviews were paused. The reasons are below |
 
 For **Changes requested** and **Passed**, the detail line names the commit the check is on. It adds **an earlier commit**, as in **on a1b2c3d, an earlier commit**, when that isn't the commit IronBee last reviewed. The merge block severity is the **Block merging when** setting; see [Code review settings](/code-review/settings). A finding a later review rated again counts at its new severity there, as in [Open findings](#open-findings).
 
@@ -99,10 +99,10 @@ For **Changes requested** and **Passed**, the detail line names the commit the c
 
 | Detail line | Why |
 |-------------|-----|
+| **automatic reviews were paused** | The newest push came while automatic reviews were paused, so it wasn't reviewed. While an open finding still blocks the merge, the column reads **Changes requested** instead |
 | **a draft** | The pull request is a draft. Whether drafts are reviewed is the **Draft pull requests** setting |
 | **a bot's pull request** | A bot opened it. Whether bots' pull requests are reviewed is the **Pull requests opened by bots** setting |
 | **reviews paused** | Automatic reviews are paused on this pull request, by a person's comment or by the repository's settings. See [When reviews pause](/code-review/on-github#when-reviews-pause) |
-| **automatic reviews were paused** | The newest push came while automatic reviews were paused, so it wasn't reviewed |
 | **no review yet** | IronBee hasn't published a review of this pull request |
 
 ---
@@ -111,7 +111,7 @@ For **Changes requested** and **Passed**, the detail line names the commit the c
 
 The **Open Findings** column shows four counts, always in this order: critical, high, medium and low. A zero is drawn hollow. Hover a count to read it, such as **2 High open** or **no Medium finding open**. A finding counts at its severity now: the newest rating a later review gave it, or else the severity it was written with, as its [row](#a-findings-row) shows.
 
-Before IronBee has published a review, the column shows `-`, or **after the review** while the first one runs. With **Needs review** ticked, an open pull request with no review shows a **Review** button there instead; see [Pull requests that need a review](#pull-requests-that-need-a-review).
+Before IronBee has published a review, the column shows `-`, or **after the review** while the first one runs. With **Needs review** ticked, the column shows a **Review** button instead; see [Pull requests that need a review](#pull-requests-that-need-a-review).
 
 ---
 
@@ -121,7 +121,7 @@ Before IronBee has published a review, the column shows `-`, or **after the revi
 |---------------|------|
 | **No pull requests yet** | The repository, or the account, has no pull requests yet. They appear as the repository's host tells IronBee about them |
 | **No reviews in this window** | There are pull requests, but IronBee reviewed none of them in the selected dates. Pick a longer window |
-| **Nothing needs a review** | **Needs review** is ticked, and every open pull request has a review. "An open pull request IronBee has not reviewed appears here." |
+| **Nothing needs a review** | **Needs review** is ticked, and no open pull request is waiting for one. "An open pull request IronBee has not reviewed appears here." |
 | **Nothing matches** | The filters leave no pull request. **Clear filters** resets them |
 | **No repository connected** | Sidebar list: "Code review runs on repositories connected through the GitHub App, a GitLab group or a Bitbucket workspace." **Integrations** opens the integrations page |
 | **Code review runs on GitHub, GitLab and Bitbucket repositories** | **Code review** tab of a Vercel, Netlify or CLI project: "This project is not one. Pick a repository above." **Open integrations** leads to setting one up |
@@ -277,7 +277,7 @@ A value the repository sets for itself, rather than taking the account's, is mar
 | **Review what changed** | Reviews what changed since the last review, as a push would |
 | **Full review** | Reads every file of the pull request again |
 
-A review you ask for runs even when reviews are paused on the pull request, and right away when a push waits for its review. It spends the account's credits; see [Pricing](/console/pricing).
+A review you ask for runs even when reviews are paused on the pull request. It spends the account's credits; see [Pricing](/console/pricing).
 
 After you pick one, a message confirms what happened:
 
@@ -292,7 +292,7 @@ The button is disabled, with the reason on hover, when:
 - the project is archived: **The project is archived**
 - code review is off: **Code review is off for this repository or for the whole account**
 - the team's credits are used up, with the date more credits open
-- a job is already running: **A job is already running on this pull request**
+- a job is already running, or a push waits for its review: **A job is already running on this pull request**. To have a waiting push reviewed now, comment `@ironbee-ai review`
 
 Owners, admins and members see **Review now**. Billing admins don't.
 

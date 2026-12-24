@@ -68,7 +68,7 @@ A review sets a commit status named **IronBee review** on the commit it reviewed
 | Neutral | Passed |
 | Cancelled | Passed |
 
-The status's description is the check's title on GitHub, such as `3 findings · 1 high · 2 low`, `Nothing to add` or **IronBee review · too large to review**. See [When the review is done](/code-review/on-github#when-the-review-is-done) for the titles. A status that would read only **IronBee review** adds the first line of the check's summary, such as **IronBee review · retracted**. A running status shows no progress.
+The status's description is the check's title on GitHub, such as `3 findings · 1 high · 2 low`, `Nothing to add` or **IronBee review · too large to review**. See [When the review is done](/code-review/on-github#when-the-review-is-done) for the titles. A status that would read only **IronBee review** adds the first line of the check's summary, such as **IronBee review · retracted**. A running status shows no progress, and a waiting one adds when the next review starts.
 
 A neutral or cancelled outcome is passed on GitLab, so it never holds a merge. Only an open finding that reaches **Block merging when** turns the status to failed, counted at its severity now: the newest rating a later review gave it, or else the one it was written with. See [Conclusions](/code-review/on-github#conclusions).
 
@@ -80,7 +80,7 @@ What the status does to a merge depends on the project's **Pipelines must succee
 |----------------------------|------------------|-------------------|
 | On | Off, the default | IronBee writes no new status, and releases any status of its own that is running or failed as passed, with the description **IronBee review · not holding this merge**. It never holds the merge. Its findings stay in the comments and the summary note |
 | On | On | A running review or verification, or a push [waiting for its review](/code-review/on-github#while-a-push-waits), holds the merge until the review or verification ends, and a blocking result holds it until it's fixed. **Block merging when** set to **Never** lifts the result, but not the hold while a review runs |
-| Off | Either | IronBee writes its statuses. They don't stop a manual merge, but a merge request set to auto-merge waits while a review runs and stops at a failed status. **Block merging when** set to **Never** lifts a review's result |
+| Off | Either | IronBee writes its statuses. They don't stop a manual merge, but a merge request set to auto-merge waits while a review runs or a push waits for one, and stops at a failed status. **Block merging when** set to **Never** lifts a review's result |
 
 With **Block merges** off, on a project with **Pipelines must succeed**, a failed status from an earlier review clears at the next review, a reply under a finding, a resolved thread or a push. **Block merges** is on the account's **Code review** settings as **Block merges on GitLab**, and on each GitLab repository's. See [Code review settings](/code-review/settings).
 
@@ -121,7 +121,7 @@ IronBee reads what people do with its comments, as on GitHub. See [Replies, reac
 
 ## Credits and when a review doesn't run
 
-Credits, the situations in which no review runs, and what happens when the team's credits run out are the same as on GitHub, with the **IronBee review** status in place of the check. A review refused for credits reads **IronBee review · out of credits** or **IronBee review · not enough credits**. See [When a review doesn't run](/code-review/on-github#when-a-review-doesnt-run) and [Credits](/code-review/on-github#credits). On a project with **Pipelines must succeed** and **Block merges** off, IronBee writes no status, so a review refused for credits says so in a reply on the merge request. A review that's too large or already reviewed shows only in the console there.
+Credits, the situations in which no review runs, and what happens when the team's credits run out are the same as on GitHub, with the **IronBee review** status in place of the check. A review refused for credits reads **IronBee review · out of credits** or **IronBee review · not enough credits**. See [When a review doesn't run](/code-review/on-github#when-a-review-doesnt-run) and [Credits](/code-review/on-github#credits). On a project with **Pipelines must succeed** and **Block merges** off, IronBee writes no status, so a review refused for credits says so in a reply on the merge request. A review that's too large or already reviewed shows only in the console there. A push that waits for its review, or that isn't reviewed because reviews are paused, shows in the review comment's [status line](/code-review/on-github#the-status-line) and in the console.
 
 ---
 
