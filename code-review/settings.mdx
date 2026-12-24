@@ -114,7 +114,7 @@ The switch takes effect at once, apart from **Save changes**. Owners and admins 
 | Setting | Options | Default | What it does |
 |---------|---------|---------|--------------|
 | **Review new repositories automatically** | On, Off | On | Account page only. When a repository is connected, IronBee starts reviewing its pull requests right away |
-| **Automatic reviews** | **On open and every push**, **On open only**, **Only when asked** | **On open and every push** | When a review starts by itself. Reopening a pull request and marking a draft ready count as opening it. `@ironbee-ai review` and **Review now** always work |
+| **Automatic reviews** | **On open and every push**, **On open only**, **Only when asked** | **On open and every push** | When a review starts by itself. Reopening a pull request and marking a draft ready count as opening it. Whichever you pick, a person can still ask with `@ironbee-ai review` or **Review now** |
 | **Time between automatic reviews** | **Off**, **10 minutes**, **15 minutes**, **30 minutes**, **1 hour** | **Off** | A push's review waits until this long after the last review started, and reads every push made meanwhile |
 | **Pause automatic reviews after** | **3 follow-up reviews**, **5 follow-up reviews**, **10 follow-up reviews**, **Never** | **5 follow-up reviews** | After this many automatic follow-up reviews of a pull request, IronBee stops reviewing its pushes until someone comments `@ironbee-ai resume` |
 | **Pause automatic reviews once the pull request can merge** | On, Off | Off | Stops reviewing the pushes to a pull request once a review leaves nothing open that reaches **Block merging when**. Not shown while **Block merging when** is **Never** |
