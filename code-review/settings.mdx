@@ -114,14 +114,19 @@ The switch takes effect at once, apart from **Save changes**. Owners and admins 
 | Setting | Options | Default | What it does |
 |---------|---------|---------|--------------|
 | **Review new repositories automatically** | On, Off | On | Account page only. When a repository is connected, IronBee starts reviewing its pull requests right away |
-| **Automatic reviews** | **On open and every push**, **On open only**, **Only when asked** | **On open and every push** | When a review starts by itself. Reopening a pull request and marking a draft ready count as opening it. `@ironbee-ai review` and **Review now** always work |
+| **Automatic reviews** | **On open and every push**, **On open only**, **Only when asked** | **On open and every push** | When a review starts by itself. Reopening a pull request and marking a draft ready count as opening it. Whichever you pick, a person can still ask with `@ironbee-ai review` or **Review now** |
+| **Time between automatic reviews** | **Off**, **10 minutes**, **15 minutes**, **30 minutes**, **1 hour** | **Off** | A push's review waits until this long after the last review started, and reads every push made meanwhile |
+| **Pause automatic reviews after** | **3 follow-up reviews**, **5 follow-up reviews**, **10 follow-up reviews**, **Never** | **5 follow-up reviews** | After this many automatic follow-up reviews of a pull request, IronBee stops reviewing its pushes until someone comments `@ironbee-ai resume` |
+| **Pause automatic reviews once the pull request can merge** | On, Off | Off | Stops reviewing the pushes to a pull request once a review leaves nothing open that reaches **Block merging when**. Not shown while **Block merging when** is **Never** |
 | **Draft pull requests** | **Wait until ready**, **Review drafts too** | **Wait until ready** | Whether a draft gets automatic reviews |
 | **Pull requests opened by bots** | **Not reviewed**, **Reviewed** | **Not reviewed** | Dependency updates and the like. A person's push to a bot's pull request is reviewed either way |
 
+The two pauses and the time between reviews apply while **Automatic reviews** is **On open and every push**, and only to automatic reviews: a person who asks always gets one. See [Space out and pause automatic reviews](/code-review/on-github#space-out-and-pause-automatic-reviews) for what the pull request shows meanwhile.
+
 On a repository's page, this group also holds [Target branches, Skip by label and Skip by title](#repository-only-lists).
 
-<img className="ib-shot ib-shot-light" src="/images/console/code-review/settings-triggers-light.png" alt="The account Code review page marked All repositories, with the section tabs and the Triggers section: Review new repositories automatically, Automatic reviews, Draft pull requests and Pull requests opened by bots" />
-<img className="ib-shot ib-shot-dark" src="/images/console/code-review/settings-triggers-dark.png" alt="The account Code review page marked All repositories, with the section tabs and the Triggers section: Review new repositories automatically, Automatic reviews, Draft pull requests and Pull requests opened by bots" />
+<img className="ib-shot ib-shot-light" src="/images/console/code-review/settings-triggers-light.png" alt="The When a review runs group on the account's Code review page, with Pause automatic reviews after open on its explanation and its four choices" />
+<img className="ib-shot ib-shot-dark" src="/images/console/code-review/settings-triggers-dark.png" alt="The When a review runs group on the account's Code review page, with Pause automatic reviews after open on its explanation and its four choices" />
 
 ---
 
@@ -176,7 +181,7 @@ Merging, replies and what the team teaches the review.
 | Setting | Options | Default | What it does |
 |---------|---------|---------|--------------|
 | **Block merging when** | **Medium or worse open**, **High or worse open**, **Never** | **Medium or worse open** | IronBee's check doesn't pass while a finding at or above that severity is open. A finding counts at its severity now: the newest rating a later review gave it, or else the severity it was written with. It holds a merge only where the repository requires it: branch protection on GitHub; on Bitbucket, a merge check on successful builds, which blocks on a Premium plan only; or on GitLab, **Pipelines must succeed** with **Block merges** on. On GitLab, a merge request set to auto-merge also stops at a blocking result, unless this is **Never** |
-| **Block merges** | On, Off | Off | GitLab repositories only; the account page calls it **Block merges on GitLab**. Off: on a project with **Pipelines must succeed**, IronBee writes no new status and releases the statuses it has open, and an earlier red status of IronBee's clears at the next review, a reply under a finding, a resolved thread or a push. On: there, a running review or verification and a blocking result hold the merge. **Block merging when** on **Never** lifts a review's result, not the hold while the review runs. See [Merges on GitLab](/code-review/on-gitlab#merges) |
+| **Block merges** | On, Off | Off | GitLab repositories only; the account page calls it **Block merges on GitLab**. Off: on a project with **Pipelines must succeed**, IronBee writes no new status and releases the statuses it has open, and an earlier red status of IronBee's clears at the next review, a reply under a finding, a resolved thread or a push. On: there, a running review or verification, a push waiting for its review and a blocking result hold the merge. **Block merging when** on **Never** lifts a review's result, not the hold while the review runs. See [Merges on GitLab](/code-review/on-gitlab#merges) |
 | **Answer questions** | On, Off | On | A question asked in a reply under an IronBee comment gets an answer |
 | **Close fixed threads** | **Resolve the thread**, **Reply only** | **Resolve the thread** | When a later review finds a finding fixed, IronBee says so in its thread. **Resolve the thread** also resolves it. With **Resolve the thread**, a finding a person [turned down](/code-review/on-github#replies-reactions-and-resolved-threads) has its thread resolved too |
 | **Learn from the team's reactions** | On, Off | On | A thumbs-down, a thread resolved without a fix or a hidden comment tells the review not to say this again |
