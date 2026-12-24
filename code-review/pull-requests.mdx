@@ -84,7 +84,8 @@ The **Review** column, and the band on the pull request page, show one of these 
 
 | Review | Detail line | Meaning |
 |--------|-------------|---------|
-| **Reviewing** | **started 2m ago** | A review is running, or a push [waits for its review](/code-review/on-github#while-a-push-waits). **next review** beside the title marks the second |
+| **Reviewing** | **started 2m ago** | A review is queued or running |
+| **Waiting** | **for the next review** | A push [waits for its review](/code-review/on-github#while-a-push-waits), and no other review is running. **next review** beside the title says when it starts |
 | **Changes requested** | **on a1b2c3d** | IronBee's check on GitHub is blocking: an open finding reaches the repository's merge block severity |
 | **Passed** | **on a1b2c3d** | IronBee's check passed: no open finding reaches the merge block severity |
 | **Could not complete** | **the review could not finish** | The review failed or gave up, and the check says so |
@@ -251,7 +252,7 @@ Each job shows its kind, its status, and a line with what started it, what came 
 
 What came of a job reads **4 comments** or **2 answers**, the reviewer's own word for the run, or why it failed. A cancelled job adds nothing there. A job that met a failure of your BYOM endpoint shows what the endpoint answered under its line, with **BYOM settings**; see [When a job fails](/byom/when-a-job-fails).
 
-The status is one of **queued**, **starting**, **running**, **publishing**, **succeeded**, **failed** or **cancelled**. A job that hasn't ended has a **Cancel** link; see [Cancel a job](#cancel-a-job).
+The status is one of **queued**, **starting**, **running**, **publishing**, **succeeded**, **failed** or **cancelled**. The review of a push that [waits](/code-review/on-github#while-a-push-waits) reads **waiting**, with the time it starts. A job that hasn't ended has a **Cancel** link; see [Cancel a job](#cancel-a-job).
 
 ### In effect for the next review
 
@@ -292,7 +293,9 @@ The button is disabled, with the reason on hover, when:
 - the project is archived: **The project is archived**
 - code review is off: **Code review is off for this repository or for the whole account**
 - the team's credits are used up, with the date more credits open
-- a job is already running, or a push waits for its review: **A job is already running on this pull request**. To have a waiting push reviewed now, comment `@ironbee-ai review`
+- a job is already running: **A job is already running on this pull request**
+
+A push that [waits for its review](/code-review/on-github#while-a-push-waits) doesn't disable the button. The review you ask for starts right away and covers the waiting push.
 
 Owners, admins and members see **Review now**. Billing admins don't.
 
