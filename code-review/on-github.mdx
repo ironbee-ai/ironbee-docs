@@ -58,7 +58,7 @@ With **Time between automatic reviews** on, a push that comes too soon after the
 
 The check on the newest commit reads **IronBee review · waiting**, and its summary says when the next review starts, in UTC. Where the branch's protection rules require the check, the merge waits for that review too. When a newer push takes over the wait, the earlier commit's check turns to **IronBee review · moved**, which is neutral, and names the commit that waits now.
 
-To have the waiting pushes reviewed now, comment `@ironbee-ai review` or click [**Review now**](/code-review/pull-requests#review-now).
+To have the waiting pushes reviewed now, comment `@ironbee-ai review`.
 
 ### When reviews pause
 
@@ -67,7 +67,7 @@ IronBee pauses a pull request's automatic reviews in two cases:
 - **After the number of follow-up reviews you set.** Only automatic reviews of new pushes count: not the pull request's first review, and not one a person asked for. A review that read several pushes counts once.
 - **When the pull request can merge,** if you turned that setting on. Any review can pause it, including one a person asked for. A review that couldn't read the whole change doesn't.
 
-The check of the review that paused them says so in its summary, and so does the [review comment](#the-status-line). From then on, a push isn't reviewed and uses no credits. The check on its commit reads **IronBee review · not reviewed**. It's neutral, unless a finding that reaches **Block merging when** is still open: then it stays **Action required** and the title counts what's open, such as **IronBee review · not reviewed · 2 open**. Pushing to a paused pull request never clears a finding.
+The check of the review that paused them says so in its summary, and so does the [review comment](#the-status-line). From then on, a push isn't reviewed and uses no credits. Reopening the pull request or marking a draft ready starts no review either. The check on the newest commit reads **IronBee review · not reviewed**. It's neutral, unless a finding that reaches **Block merging when** is still open: then it stays **Action required** and the title counts what's open, such as **IronBee review · not reviewed · 2 open**. Pushing to a paused pull request never clears a finding.
 
 The same check appears when a person pauses the pull request with `@ironbee-ai pause`.
 
@@ -91,7 +91,7 @@ While one of the three settings is on, the review comment has a small line under
 | **Automatic reviews paused by a comment** | A person paused them with `@ironbee-ai pause` |
 | **Nothing holds the merge: nothing open is medium or above** | No open finding reaches **Block merging when** |
 
-While reviews are paused or a push waits, the line also gives the command that resumes them or reviews now. It's in English, whatever the **Comment language**.
+IronBee writes the line again with each review, and when a push starts to wait. While reviews are paused or a push waits, it also gives the command that resumes them or reviews now. It's in English, whatever the **Comment language**.
 
 ---
 
@@ -428,7 +428,7 @@ With **Answer questions** off, IronBee doesn't answer replies under its comments
 | Too large, already reviewed, out of credits, or an error | A neutral [IronBee review check](#conclusions) that says why |
 | A private repository of an account on the [Open Source plan](/console/open-source#public-repositories-only) | A neutral **IronBee review · not on the Open Source plan** check, once for the pull request |
 
-Asking with `@ironbee-ai review` or **Review now** reviews a pull request that the first seven rows hold back.
+Asking with `@ironbee-ai review` or **Review now** reviews a pull request that the first seven rows hold back. While a push waits for its review, use the comment.
 
 ---
 

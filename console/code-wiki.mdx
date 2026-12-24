@@ -37,7 +37,7 @@ A page shows only the sections it has something to say in.
 
 What the repository is and what it's made of:
 
-- **At a glance:** the number of areas, files, lines, languages, declared packages and test files, and a bar of the languages by lines.
+- **At a glance:** the number of areas, with the parts of a divided one counted too, and of files, lines, languages, declared packages and test files, and a bar of the languages by lines.
 - **Repository types**, such as service or infrastructure as code, and any **Documentation sites** the repository builds.
 - **Summary:** **What it does**, **Main parts**, **Data in and out**, **Running and deploying**, **Building and releasing** and **What is notable**.
 - **Top-level directories**, **Languages**, **Stack**, **Commands** and **Recent changes**.
@@ -80,7 +80,7 @@ IronBee picks the topics from the code. A repository with a single area has none
 
 ### Areas
 
-An area is one part of the repository, such as a service, an app, the infrastructure or the docs. Each area has its own page under **Areas**, and keeps the same color on every page. A large area is divided into parts. Each part has a page of its own, listed under its area, that starts with **Part of** and the area's name.
+An area is one part of the repository, such as a service, an app, the infrastructure or the docs. Each area has its own page under **Areas**, and keeps the same color on every page. A large area can be divided into parts. Each part has a page of its own, listed under its area, that starts with **Part of** and the area's name.
 
 - **Under the title:** what the area does, its paths, its size, its activity in the last 90 days, and its test framework.
 - **Summary:** **What it is for**, **How it works**, **How it fits in** and **Where things are**.
@@ -149,10 +149,10 @@ Click **Public link** to open the dialog again. It shows the address with **Copy
 While the wiki is shared, the same dialog makes one image that sums it up, for the repository's README. Click **Public link** and go to **Show it in the README**:
 
 1. Pick a **Design**: **Underground**, **Metro** or **Desktop**.
-2. When the wiki has more than one flow across its areas, pick the one the image follows under **Main flow**. At first it's the flow through the most areas.
+2. When the wiki has more than one flow across its areas, pick the one the image follows under **Main flow**. At first it's the flow through the most areas. **Metro** draws up to three flows, and there the choice is **Main flow (red line)**.
 3. Under **What it shows**, choose whether the image has the **Links between areas**, the **Line counts** and the **Steps of the flow**.
 4. Under **In the README**, choose whether the image is **Open at first**. Readers open and close it with a click either way.
-5. Click **Copy line** and paste the line into the README.
+5. Click **Copy line** and paste the line into the README. The line is HTML, which a README on GitHub or GitLab shows. Bitbucket shows it as text instead of the image.
 
 <Tabs>
 <Tab title="Underground">
@@ -172,7 +172,9 @@ Each area is an icon on an old computer's desktop, and a pointer drags one flow'
 </Tab>
 </Tabs>
 
-A click on the image opens the wiki's public page. You paste the line once: the image is drawn from the wiki as it is now, so it changes when the wiki does. GitHub shows its own copy of the image, so a change can take a few hours to appear there.
+The parts of a divided area count as that area. On a large repository, the image groups the areas it has no room for, such as **5 more areas**, and shows a flow's first seven steps.
+
+A click on the image opens the wiki's public page. You paste the line once: the image is drawn from the wiki as it is now, so it changes when the wiki does. If you picked another main flow, look at the image again when the wiki's flows change: the line keeps the flow's place in the list, not its name. GitHub shows its own copy of the image, so a change can take a few hours to appear there.
 
 While the link opens no wiki, the image says **No wiki is shared at this address yet**. It never shows as a broken picture.
 
