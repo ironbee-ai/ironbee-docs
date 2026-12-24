@@ -201,7 +201,7 @@ Until the first usage snapshot, the meter shows **Usage data is being collected*
 
 While the month's credits open weekly, the meter says how many are **open now** in place of how many are left. A line under it says how many have opened so far, and when more do. See [What the numbers mean](/console/usage#what-the-numbers-mean).
 
-When the account holds purchased credits, the meter counts them too: the total adds them to the monthly credits, and what's left says how many of them are purchased.
+When the account holds [extra credits](/console/usage#extra-credits), bought or given by IronBee, the meter counts them too: the total adds them to the monthly credits, and what's left says how many of them are extra.
 
 When the team has used most of its credits, the meter warns with the share used. When there are none to spend, it reads **No credits left**, or **No credits open now** while they open weekly. New reviews and verifications are then refused until more credits open. A run that already started finishes. To get more, an owner or a billing admin can buy credits on Free, Team or Open Source, add seats on Team, upgrade to Team, or pay an open invoice, depending on the plan. See [Credit usage](/console/usage).
 
@@ -209,8 +209,8 @@ When the team has used most of its credits, the meter warns with the share used.
 
 On Free, Team and Open Source, a strip under the meters lets you buy credits beside the plan's monthly credits. Under **Add credits**, it says:
 - what a credit costs, and the smallest and the largest purchase. See [Buy credits](#buy-credits)
-- that the monthly credits open to spend are spent before purchased ones, and how long purchased credits stay valid
-- once the account holds purchased credits, how many are left and the first to expire, with **See the purchases on the Usage page**
+- that the monthly credits open to spend are spent before extra ones, and how long purchased credits stay valid
+- once the account holds extra credits, how many are left and the first to expire, with **See them on the Usage page**
 
 Its **Add credits** button opens the dialog that picks the number of credits and goes on to Stripe Checkout. See [Buy credits](/console/usage#buy-credits).
 
@@ -225,8 +225,8 @@ A plan problem also shows as a banner at the top of every console page, one at a
 | Banner | When | Button |
 |--------|------|--------|
 | **Session limit reached** | The account used its sessions for the period. New telemetry is rejected until the period resets | **Upgrade**, for owners and billing admins |
-| "This team's IronBee credits are used up for now." | There are no credits to spend, purchased ones included. New reviews and verifications are refused until more open, on the date the banner gives | **Add credits** for owners and billing admins on Free, Team and Open Source, and the way to add seats, upgrade or pay. Others read who can add credits |
-| "This team has used 80% of its IronBee credits for this month." | 80% of the credits, purchased ones included, are used | **Add credits** for owners and billing admins on Free, Team and Open Source, otherwise the same as above, and **Dismiss** |
+| "This team's IronBee credits are used up for now." | There are no credits to spend, extra ones included. New reviews and verifications are refused until more open, on the date the banner gives | **Add credits** for owners and billing admins on Free, Team and Open Source, and the way to add seats, upgrade or pay. Others read who can add credits |
+| "This team has used 80% of its IronBee credits for this month." | 80% of the credits, extra ones included, are used | **Add credits** for owners and billing admins on Free, Team and Open Source, otherwise the same as above, and **Dismiss** |
 | **Payment past due** | IronBee couldn't charge your card | **Update payment method**, for owners and billing admins |
 | **More people than seats** | More people use the account than its plan has seats | **Manage team** for owners and admins, **View pricing** for billing admins |
 
