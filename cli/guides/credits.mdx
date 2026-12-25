@@ -43,7 +43,7 @@ credits   <used> of <allowance> used this month · <open> open now · next <n> o
 
 `next` is how many more credits open, and when. It isn't printed when no more open before the reset.
 
-`<left>` or `<open>` is what a run can spend now, purchased credits included. With purchased credits, `<used>` can pass `<allowance>` while credits are still left. The second line shows code review and verification; the console's [Usage](/console/usage) page also shows code security.
+`<left>` or `<open>` is what a run can spend now, [extra credits](/console/usage#extra-credits) included. With extra credits, `<used>` can pass `<allowance>` while credits are still left. The second line shows code review and verification; the console's [Usage](/console/usage) page also shows code security.
 
 The last line says how to raise the allowance, when there's a way. It doesn't mention buying credits, which an owner or a billing admin on Free, Team or Open Source can do in the console. An unlimited allowance reads `unlimited`, with no such line.
 
@@ -90,7 +90,7 @@ When `CI` is set to any non-empty value, `false` and `0` included, a run's lines
 
 ## When credits run out
 
-When your team has no credits to spend, purchased credits included, the API refuses to create the job with `402 CREDITS_EXHAUSTED`. The CLI says `out of credits for now, more open on <date>`, how many are open now, and how to raise the allowance, then exits `1`:
+When your team has no credits to spend, extra credits included, the API refuses to create the job with `402 CREDITS_EXHAUSTED`. The CLI says `out of credits for now, more open on <date>`, how many are open now, and how to raise the allowance, then exits `1`:
 
 | The line ends with | Who can act |
 |--------------------|-------------|
@@ -110,7 +110,7 @@ With `--json`, the failure envelope carries the numbers as `error.credits`, next
              "credits": { "left": 0, "allowance": "…", "resetsAt": "…", "opensAt": "…", "topUp": "add_seats" } } }
 ```
 
-- `left` is what can be spent now, purchased credits included. `allowance` is the monthly allowance alone.
+- `left` is what can be spent now, extra credits included. `allowance` is the monthly allowance alone.
 - `opensAt` is when more credits open, and `resetsAt` is when the month's credits reset. They differ only while the credits open weekly.
 - `needed` appears only on a code review, whose price is known before it's created.
 - `topUp` is `add_seats`, `upgrade`, `pay_invoice`, `contact`, or `null` when there's no way up.

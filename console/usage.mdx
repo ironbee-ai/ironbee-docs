@@ -7,10 +7,10 @@ keywords: ["quota", "consumption", "billing usage", "top up", "credit pacing", "
 
 Code reviews, verification runs and code security scans on IronBee spend one pool of credits, shared by the whole team. Your plan sets how many credits the team gets each month, and on Free, Team and Open Source, owners and billing admins can also buy credits beside them. See [Pricing](/console/pricing).
 
-The **Usage** page shows the credits this period, where they went by product, day, project and run, the credits the team bought, and what each job costs. Everyone in the account can open it: open **Settings**, then **Workspace > Usage**, or click the credits in the top bar.
+The **Usage** page shows the credits this period, where they went by product, day, project and run, the [extra credits](#extra-credits) the team has beside the monthly ones, and what each job costs. Everyone in the account can open it: open **Settings**, then **Workspace > Usage**, or click the credits in the top bar.
 
-<img className="ib-shot ib-shot-light" src="/images/console/settings/usage-overview-light.png" alt="The Usage page with the credits used this period, a bar split by product with its hatched purchased part, Add credits, the Spread the monthly credits across the weeks switch, and By product with Code review, Verification and Code security" />
-<img className="ib-shot ib-shot-dark" src="/images/console/settings/usage-overview-dark.png" alt="The Usage page with the credits used this period, a bar split by product with its hatched purchased part, Add credits, the Spread the monthly credits across the weeks switch, and By product with Code review, Verification and Code security" />
+<img className="ib-shot ib-shot-light" src="/images/console/settings/usage-overview-light.png" alt="The Usage page with the credits used this period, a bar split by product with its hatched extra part, Add credits, the Spread the monthly credits across the weeks switch, and By product with Code review, Verification and Code security" />
+<img className="ib-shot ib-shot-dark" src="/images/console/settings/usage-overview-dark.png" alt="The Usage page with the credits used this period, a bar split by product with its hatched extra part, Add credits, the Spread the monthly credits across the weeks switch, and By product with Code review, Verification and Code security" />
 
 ---
 
@@ -40,16 +40,16 @@ On a plan with unlimited credits, the top shows the credits used and **Unlimited
 
 A run that has already started is never stopped for credits, so the credits used can end up above what the team had.
 
-### With purchased credits
+### With extra credits
 
-When the team holds [purchased credits](#buy-credits), the bar has a second, hatched part for them after the monthly part. The rest of the top changes with it:
-- The number is counted against the monthly credits alone: "of", the allowance, then "monthly credits used". Once purchased credits are being spent, the words after it read "credits used:" and split the number into monthly and purchased.
-- What's left counts both kinds, and a line under it splits them into monthly and purchased. The reset date reads **Monthly credits reset**, because purchased credits don't reset.
-- A legend under the bar names **Monthly** with the allowance, **Purchased** with the purchased credits and how many this month spent, and **First to expire:** with the credits and the date of the purchase that expires first.
-- Once the monthly credits are used up, a line says "This month's credits are used up. Runs now spend the purchased credits." While the monthly credits [open weekly](#credits-that-open-weekly), the line can be about the week's share instead. See [What the numbers mean](#what-the-numbers-mean).
-- When the purchased credits are used up too, it says so: new reviews and verifications are refused until more credits open, with the date.
+Extra credits are the ones the team has beside its monthly credits: credits it [bought](#buy-credits), and credits IronBee gave it. When the team holds some, the bar has a second, hatched part for them after the monthly part. The rest of the top changes with it:
+- The number is counted against the monthly credits alone: "of", the allowance, then "monthly credits used". Once extra credits are being spent, the words after it read "credits used:" and split the number into monthly and extra.
+- What's left counts both kinds, and a line under it splits them into monthly and extra. The reset date reads **Monthly credits reset**, because extra credits don't reset.
+- A legend under the bar names **Monthly** with the allowance, **Extra** with the extra credits and how many this month spent, and **First to expire:** with the credits that expire first and their date.
+- Once the monthly credits are used up, a line says "This month's credits are used up. Runs now spend the extra credits." While the monthly credits [open weekly](#credits-that-open-weekly), the line can be about the week's share instead. See [What the numbers mean](#what-the-numbers-mean).
+- When the extra credits are used up too, it says so: new reviews and verifications are refused until more credits open, with the date.
 
-The 80% warning counts the purchased credits: it appears when 80% of the monthly and purchased credits together are used.
+The 80% warning counts the extra credits: it appears when 80% of the monthly and extra credits together are used.
 
 ---
 
@@ -66,11 +66,11 @@ While the credits open weekly, the console says what can be spent now, in place 
 
 | You read | What it means |
 |----------|---------------|
-| **140 open now** | What a run can spend now, purchased credits included. It's at the top right of this page, in the top bar, and in **Credits this month** on [Pricing](/console/pricing#credits-this-month) |
+| **140 open now** | What a run can spend now, extra credits included. It's at the top right of this page, in the top bar, and in **Credits this month** on [Pricing](/console/pricing#credits-this-month) |
 | **No credits open now** | Everything open so far is spent. New runs are refused until more credits open |
 | **200 of 400 released so far, 100 more open on Jan 8, 2027** | Under the bar: how many credits have opened since the period began, spent or not, then how many more open next, and when. Once the whole month is open, only the first part shows |
-| **This week's share of the monthly credits is used. Runs now spend the purchased credits.** | The monthly credits open so far are spent, so runs spend what the team bought. The date after it is when more monthly credits open. With no date, none open before the reset |
-| **The credits open now are used up. Purchased credits are spread across the weeks, and more open on Jan 8, 2027.** | The team still holds purchased credits, and **Include purchased credits** keeps the rest of them for later weeks |
+| **This week's share of the monthly credits is used. Runs now spend the extra credits.** | The monthly credits open so far are spent, so runs spend the extra ones. The date after it is when more monthly credits open. With no date, none open before the reset |
+| **The credits open now are used up. Extra credits are spread across the weeks, and more open on Jan 8, 2027.** | The team still holds extra credits, and **Include extra credits** keeps the rest of them for later weeks |
 
 The credits used, the bar, the 80% warning and the reset date count the whole month.
 
@@ -85,14 +85,14 @@ Two switches under the bar set the pacing. Owners and billing admins can change 
 | Switch | What it does |
 |--------|--------------|
 | **Spread the monthly credits across the weeks** | Opens a quarter of the month's credits each week. On Free, the line "On Free, the monthly credits open weekly." takes its place |
-| **Include purchased credits** | Puts purchased credits and the monthly ones in one total that opens week by week. It shows while the monthly credits open weekly, on Free too |
+| **Include extra credits** | Puts extra credits and the monthly ones in one total that opens week by week. It shows while the monthly credits open weekly, on Free too |
 
 1. Turn a switch on. A dialog shows **What can be spent once it is on**: the credits the team could spend right away, and when more open.
 2. Click **Turn on**.
 
-The change applies right away. The weeks are counted from the start of the period, so **Spread the monthly credits across the weeks**, turned on in the second week, leaves half of the month's credits open. On Free, purchased credits follow the shares on [Pricing](/console/pricing#how-monthly-credits-open). If the team has already spent more than what's open, nothing opens until a later week.
+The change applies right away. The weeks are counted from the start of the period, so **Spread the monthly credits across the weeks**, turned on in the second week, leaves half of the month's credits open. On Free, extra credits follow the shares on [Pricing](/console/pricing#how-monthly-credits-open). If the team has already spent more than what's open, nothing opens until a later week.
 
-Turning a switch off asks nothing, and what it held back can be spent right away. Turning **Spread the monthly credits across the weeks** off turns **Include purchased credits** off too, except on Free, where the monthly credits open weekly either way.
+Turning a switch off asks nothing, and what it held back can be spent right away. Turning **Spread the monthly credits across the weeks** off turns **Include extra credits** off too, except on Free, where the monthly credits open weekly either way.
 
 Both switches stay as the team set them when the plan changes. A plan with unlimited credits offers neither.
 
@@ -104,7 +104,7 @@ Under the bar, the page shows what you can do to get more credits. It depends on
 
 | You are | The page shows |
 |---------|----------------|
-| An owner or billing admin, on Free, Team or Open Source | **Add credits**, which opens the [Add credits](#buy-credits) dialog. While the team holds no purchased credits and has spent none this period, a line beside it says how purchased credits are spent and how long they stay valid |
+| An owner or billing admin, on Free, Team or Open Source | **Add credits**, which opens the [Add credits](#buy-credits) dialog. While the team holds no extra credits and has spent none this period, a line beside it says how extra credits are spent and how long the ones it buys stay valid |
 | An owner or billing admin, on a plan with seats | A link that starts with **Add seats** and says what each seat adds. It opens **Change seats** on [Pricing](/console/pricing#change-seats) |
 | An owner or billing admin, on a plan you can upgrade | **Upgrade to Team**, which opens [Pricing](/console/pricing#upgrade-to-team) |
 | An owner or billing admin, with a payment past due | **Pay the open invoice**, which opens [Pricing](/console/pricing#billing-details-and-payments). While the payment is past due, the allowance is lower |
@@ -141,21 +141,22 @@ Each purchase has an invoice on the **History** tab of [Pricing](/console/pricin
 
 If your role or the account's credits changed after you opened it, **Continue to payment** closes the dialog and says **Credits can no longer be bought here**.
 
-### How purchased credits are spent
+### How extra credits are spent
 
-- Purchased credits are spent after the monthly credits that are open, the purchase that expires soonest first.
-- They can be spent from the day you buy them. While the monthly credits [open weekly](#credits-that-open-weekly), runs spend them once the week's share is used.
-- With **Include purchased credits** on, only the week's share of a purchase can be spent right away, and all of the month's credits are spent before it.
-- They don't reset with the monthly credits. Each purchase stays valid for 12 months from the day you buy it, and what's left of it then expires.
+Credits the team bought and credits IronBee gave it are spent the same way:
+- They're spent after the monthly credits that are open, the soonest to expire first.
+- They can be spent from the day they're added. While the monthly credits [open weekly](#credits-that-open-weekly), runs spend them once the week's share is used.
+- With **Include extra credits** on, only the week's share of them can be spent right away, and all of the month's credits are spent before them.
+- They don't reset with the monthly credits. A purchase stays valid for 12 months from the day you buy it, and a gift until the date in the [list](#extra-credits). What's left then expires.
 - Credits already spent are never taken back, even after a refund.
 
-For owners and billing admins, the bell in the top bar says when purchased credits expire within the next 30 days, with the credits and the date.
+For owners and billing admins, the bell in the top bar says when extra credits expire within the next 30 days, with the credits and the date.
 
 ---
 
 ## Credits in the top bar
 
-The top bar shows everyone what's left of the team's credits: the number and **credits left**, over a thin line of what this period has used. What's left counts purchased credits. Click it to open **Usage**.
+The top bar shows everyone what's left of the team's credits: the number and **credits left**, over a thin line of what this period has used. What's left counts extra credits. Click it to open **Usage**.
 
 - At 80%, the number and the line turn amber.
 - When nothing is left, it reads **No credits left**, in red.
@@ -216,20 +217,22 @@ The list shows the first runs and how many there are in all, such as "Showing 8 
 
 ---
 
-## Purchased credits
+## Extra credits
 
-Once the team has bought credits, **Purchased credits** lists the purchases, newest first. Everyone in the account sees it. Each purchase shows:
-- **Bought**: the date
-- **Credits**: how many were bought
+Once the team has bought credits, or IronBee has given it some, **Extra credits** lists them, newest first. Everyone in the account sees it. Each row shows:
+- **Added**: the date
+- **Credits**: how many were added
 - **Left**: how many are left, with a bar of what's spent
-- **Expires**: the date the purchase expires
-- **Bought by**: who bought it, or **A former member** when they've left the account
-- **Paid**: the amount
+- **Expires**: the date what's left expires
+- **Added by**: who bought them, or **A former member** when they've left the account. For credits IronBee gave, it reads **Gift from IronBee**
+- **Paid**: the amount, or **-** for a gift
 
-<img className="ib-shot ib-shot-light" src="/images/console/settings/purchased-credits-light.png" alt="The Purchased credits list with Bought, Credits, Left with its bar, Expires and Bought by, and a purchase marked Used up" />
-<img className="ib-shot ib-shot-dark" src="/images/console/settings/purchased-credits-dark.png" alt="The Purchased credits list with Bought, Credits, Left with its bar, Expires and Bought by, and a purchase marked Used up" />
+IronBee can also give an account credits as a one-time gift. It isn't part of the monthly credits and doesn't come back the next month.
 
-A note under **Left** says when a purchase is set apart:
+<img className="ib-shot ib-shot-light" src="/images/console/settings/extra-credits-light.png" alt="The Extra credits list with Added, Credits, Left with its bar, Expires and Added by, a gift from IronBee above two purchases, and the older purchase marked Used up" />
+<img className="ib-shot ib-shot-dark" src="/images/console/settings/extra-credits-dark.png" alt="The Extra credits list with Added, Credits, Left with its bar, Expires and Added by, a gift from IronBee above two purchases, and the older purchase marked Used up" />
+
+A note under **Left** says when a row is set apart:
 
 | Note | What it means |
 |------|---------------|
@@ -237,12 +240,13 @@ A note under **Left** says when a purchase is set apart:
 | **Expired with** and the credits left, such as **Expired with 120 left** | It expired before its credits were all spent |
 | **Refunded** | The payment was refunded in full, and what was left of the purchase is gone |
 | The credits refunded, such as **40 credits refunded** | Part of the payment was refunded, and the purchase lost the same share of its credits |
+| **Taken back by IronBee** | IronBee took back what was left of a gift. What was already spent stays spent |
 | **On hold: the payment is disputed** | The payment is disputed. What's left can't be spent until the dispute closes |
 | **Taken back: the dispute was lost** | The dispute closed against the payment, and what was left is gone |
 
 When a dispute closes in your favor, the credits on hold can be spent again. While a purchase is on hold, owners and billing admins also see **A credit purchase is on hold: its payment is disputed** in the bell.
 
-For owners and billing admins, the line under the list links to the invoices: **Invoices are in Pricing, under History**.
+Once the team has bought credits, the line under the list also links owners and billing admins to the invoices: **Invoices are in Pricing, under History**.
 
 ---
 
@@ -318,7 +322,7 @@ Each run shows what it used in the **Credits** column of [Verifications](/consol
 
 ## When credits run out
 
-When the team has no credits to spend, purchased credits included, IronBee refuses new code reviews, new verification runs and new code security scans until more credits open or the team gets more. A code review or a scan that costs more than the team can spend now is refused too. Runs that already started finish.
+When the team has no credits to spend, extra credits included, IronBee refuses new code reviews, new verification runs and new code security scans until more credits open or the team gets more. A code review or a scan that costs more than the team can spend now is refused too. Runs that already started finish.
 
 More credits open when the monthly credits reset, or in a later week while they [open weekly](#credits-that-open-weekly). The console, the CLI and the API give that date when they refuse a run.
 
@@ -328,7 +332,7 @@ A banner at the top of every console page warns the whole team:
 
 | Banner | When |
 |--------|------|
-| A warning with the share of the credits the team has used | 80% or more of the credits, purchased ones included, are used. You can close it; it comes back in a new browser session while it still applies |
+| A warning with the share of the credits the team has used | 80% or more of the credits, extra ones included, are used. You can close it; it comes back in a new browser session while it still applies |
 | **This team's IronBee credits are used up for now.** New reviews and verifications are refused until more open, with the date | There are no credits to spend |
 
 On both banners, an owner or billing admin who can buy credits gets **Add credits**, which opens this page with the [Add credits](#buy-credits) dialog. The banner for credits that are used up also shows the link or sentence from [Get more credits](#get-more-credits); so does the 80% warning, when **Add credits** isn't there.
